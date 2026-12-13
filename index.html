@@ -305,6 +305,27 @@ details p{color:var(--mut);margin:12px 0 0;max-width:70ch;animation:up .4s}
 .svc small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.svc em{font-style:normal;font-weight:600;white-space:nowrap}
 .plzrow{margin-top:6px}.plzrow label{font-weight:500;font-size:15px}.plzrow .cm{max-width:200px}
 .wksumt{border-top:1px solid var(--line);padding-top:10px;font-size:18px}
+.wkwa{text-align:center;text-decoration:underline}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 22px;counter-reset:st;flex-wrap:wrap}
+.steps li{counter-increment:st;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--mut);font-size:14px;font-weight:500}
+.steps li::before{content:counter(st) ". "}.steps li.on{background:var(--acc);color:#fff}.steps li.ok{color:var(--ink)}.steps a{color:inherit}
+.kbox{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:20px;margin:0 0 16px}
+.kbox legend{font:400 20px Marcellus,serif;padding:0 8px}.kbox h3{margin:18px 0 8px;font-size:17px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.frow.f31{grid-template-columns:3fr 1fr}.frow.f13{grid-template-columns:1fr 2fr}
+@media(max-width:560px){.frow,.frow.f31,.frow.f13{grid-template-columns:1fr}}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:12px;font:500 16px Inter,sans-serif;background:var(--card);color:var(--ink)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--acc);outline:none}.fld.bad input{border-color:#c0392b}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}.chk a{color:var(--acc)}
+.chk.bad{color:#c0392b}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.pays{grid-template-columns:1fr}}
+.pay{display:flex;gap:12px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:14px;cursor:pointer}
+.pay:has(input:checked){border-color:var(--acc);background:rgba(184,137,90,.08)}.pay input{width:20px;height:20px;accent-color:var(--acc)}.pay small{display:block;color:var(--mut);font-size:13px}
+.pays.bad .pay{border-color:#e7b3ad}
+.ksit{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kerr{color:#c0392b;font-size:14px;margin:0}.kdone{max-width:720px;padding-top:20px}
+#ksForm{display:block;padding:0;border:0;background:none;box-shadow:none}.pay input{flex:none;width:20px!important;height:20px;margin:0}.kbox{min-width:0}
+#ks,#kd{padding:110px 0 80px;min-height:80vh}
 .wkempty{padding:40px;border:1px dashed var(--line);border-radius:18px;text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:90;display:flex;gap:16px;align-items:center;background:#292a2b;color:#fff;padding:14px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:15px}
 .toast a{color:#e0b88a;font-weight:600}
@@ -566,6 +587,10 @@ footer a{color:#fff}
  <h2 id="datenschutz" style="margin-top:40px">Datenschutz</h2>
  <p>Diese Website setzt keine Cookies und lädt keine Inhalte von Drittanbietern; Schriftarten werden lokal ausgeliefert. Fotos, die Sie im Bereich „Am eigenen Fenster testen“ verwenden, werden nur in Ihrem Browser verarbeitet und nicht hochgeladen. Anfragen senden Sie selbst über WhatsApp; dafür gelten die Datenschutzbestimmungen von WhatsApp.</p>
  <p class="note">Die vollständige Datenschutzerklärung wird vor der Veröffentlichung ergänzt.</p>
+ <h2 id="agb" style="margin-top:40px">AGB</h2>
+ <p class="note">Die Allgemeinen Geschäftsbedingungen werden vor der Veröffentlichung ergänzt.</p>
+ <h2 id="widerruf" style="margin-top:40px">Widerrufsbelehrung</h2>
+ <p class="note">Die Widerrufsbelehrung wird vor der Veröffentlichung ergänzt.</p>
 </div></section>
 </main>
 
@@ -590,11 +615,70 @@ footer a{color:#fff}
    <div class="wkrow" id="wkSvcRowM" hidden><span>Montage-Service</span><b id="wkSvcM"></b></div>
    <div class="wkrow wksumt"><span>Gesamt</span><b id="wkGrand">0 €</b></div>
    <p class="note" id="wkNote">Beispielpreise inkl. MwSt. – die aktuelle Preisliste folgt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.</p>
-   <a class="btn pri" id="wkSend" href="#" target="_blank" rel="noopener">Bestellung per WhatsApp senden</a>
+   <a class="btn pri" id="wkGo" href="#kasse">Zur Kasse</a>
    <a class="btn ghost2" href="#produkte">Weiter einkaufen</a>
-   <p class="note">Online-Bezahlung folgt in Kürze.</p>
+   <a class="note wkwa" id="wkSend" href="#" target="_blank" rel="noopener">Lieber per WhatsApp bestellen</a>
   </aside>
  </div>
+</div></section>
+
+<section id="ks" hidden><div class="wrap">
+ <div class="crumb"><a href="#top">Startseite</a> / <a href="#warenkorb">Warenkorb</a> / <span>Kasse</span></div>
+ <ol class="steps"><li class="ok"><a href="#warenkorb">Warenkorb</a></li><li class="on">Daten &amp; Zahlung</li><li>Bestätigung</li></ol>
+ <div class="wkgrid">
+  <form id="ksForm" novalidate>
+   <fieldset class="kbox"><legend>1. Kontakt</legend>
+    <div class="frow"><label class="fld"><span>E-Mail *</span><input id="kEmail" type="email" required autocomplete="email"></label><label class="fld"><span>Telefon (für Terminabsprache) *</span><input id="kTel" type="tel" required autocomplete="tel"></label></div>
+   </fieldset>
+   <fieldset class="kbox"><legend>2. Liefer- und Montageadresse</legend>
+    <div class="frow"><label class="fld"><span>Anrede</span><select id="kAnr" autocomplete="honorific-prefix"><option value="">–</option><option>Frau</option><option>Herr</option><option>Divers</option></select></label><label class="fld"><span>Firma (optional)</span><input id="kFirma" autocomplete="organization"></label></div>
+    <div class="frow"><label class="fld"><span>Vorname *</span><input id="kVor" required autocomplete="given-name"></label><label class="fld"><span>Nachname *</span><input id="kNach" required autocomplete="family-name"></label></div>
+    <div class="frow f31"><label class="fld"><span>Straße *</span><input id="kStr" required autocomplete="address-line1"></label><label class="fld"><span>Hausnr. *</span><input id="kNr" required></label></div>
+    <div class="frow f13"><label class="fld"><span>PLZ *</span><input id="kPlz" required inputmode="numeric" maxlength="5" pattern="[0-9]{{5}}" autocomplete="postal-code"></label><label class="fld"><span>Ort *</span><input id="kOrt" required autocomplete="address-level2"></label></div>
+    <label class="fld"><span>Adresszusatz (Etage, Hinterhaus …)</span><input id="kZus" autocomplete="address-line2"></label>
+    <label class="chk"><input type="checkbox" id="kSame" checked><span>Rechnungsadresse ist gleich der Lieferadresse</span></label>
+    <div id="kBill" hidden>
+     <h3>Rechnungsadresse</h3>
+     <div class="frow"><label class="fld"><span>Vorname *</span><input id="bVor" required></label><label class="fld"><span>Nachname *</span><input id="bNach" required></label></div>
+     <label class="fld"><span>Firma (optional)</span><input id="bFirma" ></label>
+     <div class="frow f31"><label class="fld"><span>Straße *</span><input id="bStr" required></label><label class="fld"><span>Hausnr. *</span><input id="bNr" required></label></div>
+     <div class="frow f13"><label class="fld"><span>PLZ *</span><input id="bPlz" required inputmode="numeric" maxlength="5" pattern="[0-9]{{5}}"></label><label class="fld"><span>Ort *</span><input id="bOrt" required></label></div>
+     <label class="fld"><span>USt-IdNr. (für Firmen, optional)</span><input id="bUst" ></label>
+    </div>
+   </fieldset>
+   <fieldset class="kbox"><legend>3. Zahlungsart</legend>
+    <div class="pays" id="kPay">
+     <label class="pay"><input type="radio" name="pay" value="Kredit- oder Debitkarte" required><span><b>Kredit- oder Debitkarte</b><small>Visa, Mastercard, American Express</small></span></label>
+     <label class="pay"><input type="radio" name="pay" value="PayPal"><span><b>PayPal</b><small>Bezahlen mit Ihrem PayPal-Konto</small></span></label>
+     <label class="pay"><input type="radio" name="pay" value="Klarna"><span><b>Klarna</b><small>Rechnung oder Ratenkauf</small></span></label>
+     <label class="pay"><input type="radio" name="pay" value="Apple Pay / Google Pay"><span><b>Apple Pay / Google Pay</b><small>Schnell mit dem Smartphone</small></span></label>
+     <label class="pay"><input type="radio" name="pay" value="SEPA-Lastschrift"><span><b>SEPA-Lastschrift</b><small>Abbuchung von Ihrem Konto</small></span></label>
+     <label class="pay"><input type="radio" name="pay" value="Vorkasse (Überweisung)"><span><b>Vorkasse (Überweisung)</b><small>Sie erhalten unsere Bankverbindung mit der Bestätigung</small></span></label>
+    </div>
+    <p class="note">Die Online-Zahlung wird in Kürze freigeschaltet. Bis dahin bestätigen wir Ihre Bestellung persönlich und senden Ihnen den Zahlungslink bzw. die Bankverbindung.</p>
+   </fieldset>
+   <fieldset class="kbox"><legend>4. Hinweise (optional)</legend>
+    <label class="fld"><span>Nachricht an uns, Wunschtermin …</span><textarea id="kMsg" rows="3"></textarea></label>
+   </fieldset>
+  </form>
+  <aside class="wksum">
+   <h2>Ihre Bestellung</h2>
+   <div id="ksItems"></div>
+   <div id="ksRows"></div>
+   <label class="chk"><input type="checkbox" id="kAgb"><span>Ich habe die <a href="#agb">AGB</a> und die <a href="#widerruf">Widerrufsbelehrung</a> gelesen. Mir ist bekannt, dass nach Maß gefertigte Plissees vom Widerruf ausgeschlossen sind. *</span></label>
+   <label class="chk"><input type="checkbox" id="kDs"><span>Ich habe die <a href="#datenschutz">Datenschutzhinweise</a> zur Kenntnis genommen. *</span></label>
+   <p class="kerr" id="kErr" role="alert" hidden></p>
+   <button class="btn pri" id="kBuy" type="button">Zahlungspflichtig bestellen</button>
+   <p class="note">Bis die Online-Zahlung aktiv ist, wird Ihre Bestellung per WhatsApp an uns übermittelt.</p>
+  </aside>
+ </div>
+</div></section>
+
+<section id="kd" hidden><div class="wrap kdone">
+ <ol class="steps"><li class="ok">Warenkorb</li><li class="ok">Daten &amp; Zahlung</li><li class="on">Bestätigung</li></ol>
+ <h1 class="wkh">Vielen Dank!</h1>
+ <p class="lead">Ihre Bestellung wurde in WhatsApp vorbereitet. Bitte senden Sie die Nachricht dort ab – wir melden uns schnell mit der Bestätigung und dem Termin.</p>
+ <p><a class="btn pri" id="kdWa" href="#" target="_blank" rel="noopener">WhatsApp erneut öffnen</a> <a class="btn ghost2" href="#top">Zur Startseite</a></p>
 </div></section>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><a href="#warenkorb">Zum Warenkorb</a></div>
@@ -741,7 +825,7 @@ $('#yr').textContent = new Date().getFullYear();
 // nav + progress bar + steps track
 const nav = $('#nav'), menu = $('#menu'), bur = $('#burger'), bar = $('#bar'), steps = $('#steps');
 function onScroll() {
- nav.classList.toggle('on', scrollY > 40 || !$('#pd').hidden || !$('#wk').hidden);
+ nav.classList.toggle('on', scrollY > 40 || !$('#pd').hidden || !$('#wk').hidden || !$('#ks').hidden || !$('#kd').hidden);
  const h = document.documentElement.scrollHeight - innerHeight;
  bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
  const b = steps.getBoundingClientRect();
@@ -1810,11 +1894,45 @@ $('#sAdd').addEventListener('click', () => {
  if (!ok) hint('Im Warenkorb. Tragen Sie unter „Ihre Maße“ alle Breiten und Höhen ein, dann berechnen wir den Preis.');
 });
 updCartBadge();
+// ---------- Kasse ----------
+function renderKasse() {
+ const tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);
+ $('#ksItems').innerHTML = cart.map(it => `<div class="ksit"><span>${it.q} × ${esc(it.name)}</span><b>${it.unit != null ? tl(it.unit * it.q) : 'nach Aufmaß'}</b></div>`).join('');
+ const rows = [['Plissees', eur(tot)]];
+ if (SVC.v) rows.push(['Video-Aufmaß', eur(svcV())]);
+ if (SVC.a) rows.push(['Aufmaß-Service', eur(svcA())]);
+ if (SVC.m) rows.push([`Montage-Service (${plissees()} Plissees)`, eur(svcM())]);
+ rows.push(['Gesamt inkl. MwSt.', eur(tot + svcV() + svcA() + svcM())]);
+ $('#ksRows').innerHTML = rows.map((r, i) => `<div class="wkrow${i === rows.length - 1 ? ' wksumt' : ''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ if (!$('#kPlz').value && SVC.plz) $('#kPlz').value = SVC.plz;
+}
+$('#kSame').addEventListener('change', e => { $('#kBill').hidden = e.target.checked; });
+const kv = id => $('#' + id).value.trim();
+function kasseOk() {
+ let bad = [];
+ const need = ['kEmail', 'kTel', 'kVor', 'kNach', 'kStr', 'kNr', 'kPlz', 'kOrt'].concat($('#kSame').checked ? [] : ['bVor', 'bNach', 'bStr', 'bNr', 'bPlz', 'bOrt']);
+ $$('#ksForm .fld').forEach(f => f.classList.remove('bad'));
+ need.forEach(id => { const el = $('#' + id); if (!el.value.trim() || !el.checkValidity()) { bad.push(id); el.closest('.fld').classList.add('bad'); } });
+ const pay = $('#kPay input:checked'); $('#kPay').classList.toggle('bad', !pay);
+ ['kAgb', 'kDs'].forEach(id => $('#' + id).closest('.chk').classList.toggle('bad', !$('#' + id).checked));
+ const msg = bad.length ? 'Bitte füllen Sie alle Pflichtfelder (*) korrekt aus.' : !pay ? 'Bitte wählen Sie eine Zahlungsart.' : !($('#kAgb').checked && $('#kDs').checked) ? 'Bitte bestätigen Sie AGB/Widerruf und Datenschutz.' : '';
+ $('#kErr').textContent = msg; $('#kErr').hidden = !msg;
+ if (bad.length) $('#' + bad[0]).focus();
+ return !msg;
+}
+$('#kBuy').addEventListener('click', () => {
+ if (!kasseOk()) return;
+ const adr = p => `${kv(p + 'Vor')} ${kv(p + 'Nach')}${kv(p + 'Firma') ? ', ' + kv(p + 'Firma') : ''}\n${kv(p + 'Str')} ${kv(p + 'Nr')}\n${kv(p + 'Plz')} ${kv(p + 'Ort')}`;
+ const msg = `${cartMsg()}\n\n— Kundendaten —\n${kv('kAnr') ? kv('kAnr') + ' ' : ''}${adr('k')}${kv('kZus') ? '\n' + kv('kZus') : ''}\nE-Mail: ${kv('kEmail')}\nTelefon: ${kv('kTel')}\nRechnungsadresse: ${$('#kSame').checked ? 'wie Lieferadresse' : '\n' + adr('b') + (kv('bUst') ? '\nUSt-IdNr.: ' + kv('bUst') : '')}\nZahlungsart: ${$('#kPay input:checked').value}${kv('kMsg') ? '\nHinweis: ' + kv('kMsg') : ''}\n\nAGB/Widerruf und Datenschutz bestätigt.`;
+ const url = waUrl(msg); $('#kdWa').href = url; window.open(url, '_blank', 'noopener'); location.hash = 'danke';
+});
 function route() {
  const h = location.hash.slice(1);
- const isP = h.startsWith('produkt-') && openProduct(h.slice(8)), isW = h === 'warenkorb';
- $('#pd').hidden = !isP; $('#wk').hidden = !isW; $('#home').hidden = isP || isW;
- if (isW) { $('#toast').hidden = true; renderCart(); document.title = 'Warenkorb · Masal Plissee Studio'; scrollTo(0, 0); }
+ const isP = h.startsWith('produkt-') && openProduct(h.slice(8)), isW = h === 'warenkorb', isK = h === 'kasse' && cart.length > 0, isD = h === 'danke';
+ $('#pd').hidden = !isP; $('#wk').hidden = !(isW || (h === 'kasse' && !isK)); $('#ks').hidden = !isK; $('#kd').hidden = !isD; $('#home').hidden = isP || isW || h === 'kasse' || isD;
+ if (isK) { $('#toast').hidden = true; renderKasse(); document.title = 'Kasse · Masal Plissee Studio'; scrollTo(0, 0); }
+ else if (isD) { document.title = 'Vielen Dank · Masal Plissee Studio'; scrollTo(0, 0); }
+ else if (isW || h === 'kasse') { $('#toast').hidden = true; renderCart(); document.title = 'Warenkorb · Masal Plissee Studio'; scrollTo(0, 0); }
  else if (isP) { scrollTo(0, 0); }
  else {
   document.title = 'Masal Plissee Studio';
