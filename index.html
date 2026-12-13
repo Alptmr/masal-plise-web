@@ -348,7 +348,7 @@ table{border-collapse:collapse;width:100%}
 td,th{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{width:40%;color:var(--mut);font-weight:500}
 .measure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
-.measure svg{width:100%;height:auto}
+.measure svg,.measure video{width:100%;height:auto;border-radius:16px;display:block;background:#ddd}
 .measure .ar{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 2s forwards}
 .measure .ar2{animation-delay:1s}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -854,10 +854,8 @@ function calc() {
 const TABS = [
  ['Beschreibung', P => `<p>${P[3]}</p><p>Alle Plissees von Masal Plissee Studio werden nach den Maßen Ihres Fensters gefertigt. Der Stoff ist zwischen zwei Schienen gespannt – so bleibt das Plissee in jeder Höhe stehen und lässt sich von oben wie von unten öffnen.</p>`],
  ['Technische Daten', P => `<table class="stack"><tbody><tr><th>Produkt</th><td>${P[1]}</td></tr><tr><th>Stoff</th><td>Plisseestoff aus Polyester (Beispielangabe)</td></tr><tr><th>Maßbereich</th><td>Breite 30–300 cm, Höhe 30–300 cm</td></tr><tr><th>Farben</th><td>${COLORS.length} Farben</td></tr><tr><th>Montage</th><td>${MOUNT.map(m => m[0]).join(', ')}</td></tr><tr><th>Bedienung</th><td>${MECH.map(m => m[0]).join(', ')}</td></tr><tr><th>Druck</th><td>Logo- oder Fotodruck möglich</td></tr></tbody></table><p class="note">Beispielangaben – die echten Produktdaten folgen.</p>`],
- ['Richtig messen', () => `<div class="measure"><svg viewBox="0 0 300 260" aria-label="Skizze zum Ausmessen"><rect x="50" y="20" width="200" height="210" rx="4" fill="none" stroke="currentColor" stroke-width="6" opacity=".25"/><rect x="62" y="32" width="176" height="186" fill="#bfe0f2"/>
-  <path class="ar" d="M62 246 H238 M62 238 v16 M238 238 v16" stroke="#b8895a" stroke-width="3" fill="none"/><path class="ar ar2" d="M266 32 V218 M258 32 h16 M258 218 h16" stroke="#b8895a" stroke-width="3" fill="none"/>
-  <text x="150" y="258" text-anchor="middle" font-size="12" fill="currentColor">Breite</text><text x="284" y="128" font-size="12" fill="currentColor" transform="rotate(90 284 128)" text-anchor="middle">Höhe</text></svg>
-  <ol><li>Messen Sie die Breite von Innenkante zu Innenkante der Glasleiste.</li><li>Messen Sie ebenso die Höhe von oben nach unten.</li><li>Notieren Sie die Maße in Zentimetern – das genaue Aufmaß übernehmen wir vor Ort.</li></ol></div>`],
+ ['Richtig messen', () => `<div class="measure"><video src="assets/video/richtig-messen.mp4" poster="assets/video/richtig-messen.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Video: Glasmaß von Innenkante zu Innenkante der Glasleiste messen"></video>
+  <ol><li>Messen Sie die Breite auf dem Glas: von der Innenkante der linken Glasleiste bis zur Innenkante der rechten Glasleiste – nicht den Fensterrahmen.</li><li>Messen Sie ebenso die Höhe: von der Innenkante der oberen bis zur Innenkante der unteren Glasleiste.</li><li>Messen Sie bei mehreren Flügeln jede Scheibe einzeln.</li><li>Notieren Sie die Maße in Zentimetern – das genaue Aufmaß übernehmen wir vor Ort.</li></ol></div>`],
  ['Lieferung und Montage', () => `<p>Nach Ihrer Bestellung vereinbaren wir einen Montagetermin. Unser Team montiert das Plissee und zeigt Ihnen die Bedienung.</p><p class="note">Lieferzeit und Einzugsgebiet folgen.</p>`]];
 let tab = 0;
 function drawTabs() {
