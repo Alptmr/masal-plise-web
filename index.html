@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masal Plissee Studio</title>
-<meta name="claude:search" content="Deutschsprachige, animierte Website für ein Plissee-Studio mit 3D-Fenster, in dem sich ein Plissee im Tagesverlauf öffnet und schließt. Produktseiten mit Maß-, Stoff-, Montage- und Druckauswahl und Beispielpreis; im Bereich Am eigenen Fenster testen lädt man ein Fensterfoto hoch und sieht Stoff und Logo-Druck darauf. Galerie mit echten Montagefotos, Anthrazit, Bronze und Elfenbein wie ein Onlineshop.">
+<meta name="claude:search" content="Deutschsprachige, Website für ein Plissee-Studio: echtes Fensterfoto, auf dem das Plissee in der gewählten Farbe hoch- und runterfährt. Produktseiten mit Maß-, Stoff-, Montage- und Druckauswahl und Beispielpreis; im Bereich Am eigenen Fenster testen lädt man ein Fensterfoto hoch und sieht Stoff und Logo-Druck darauf. Galerie mit echten Montagefotos, Anthrazit, Bronze und Elfenbein wie ein Onlineshop.">
 <meta name="description" content="Masal Plissee Studio in Hagen: Plissees und Plissee-Insektenschutz nach Maß. Aufmaß, Fertigung und Montage.">
 <link rel="icon" href="assets/emblem.png">
 <style>
@@ -149,8 +149,7 @@ nav .btn{min-height:42px;padding:0 18px;box-shadow:none}
 .hero .acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px;opacity:0;animation:up .9s .9s forwards}
 .stage{position:relative;aspect-ratio:4/4.4;width:100%;max-height:74svh}
 #rig{position:absolute;inset:0}
-#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
-#c3d:active{cursor:grabbing}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 45%;border-radius:24px;touch-action:pan-y}
 .ctrl{position:absolute;left:50%;bottom:6px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:rgba(20,20,21,.65);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;font-size:14px;white-space:nowrap;color:#fff}
 .ctrl input{accent-color:var(--acc);width:min(170px,34vw);height:28px}
 .chip{position:absolute;top:8px;right:8px;background:rgba(20,20,21,.65);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;display:flex;gap:8px;align-items:center}
@@ -174,7 +173,7 @@ nav .btn{min-height:42px;padding:0 18px;box-shadow:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px;margin-top:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .35s,box-shadow .35s;text-decoration:none;color:inherit;display:flex;flex-direction:column;transform-style:preserve-3d}
 .card:hover{box-shadow:0 22px 50px rgba(41,42,43,.2)}
-.card .pic{height:190px;display:block;width:100%}
+.card .pic{height:190px;display:block;width:100%;object-fit:cover;object-position:50% 40%;background:#3a3b3d}
 .card .pl{transform-box:fill-box;transform-origin:top;animation:fold 5s ease-in-out infinite}
 .card:hover .pl{animation-duration:1.4s}
 @keyframes fold{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.42)}}
@@ -340,6 +339,8 @@ th{width:40%;color:var(--mut);font-weight:500}
 .cwrap{position:relative;border-radius:14px;overflow:hidden;background:#1d1e1f}
 .cwrap canvas{display:block;width:100%;height:auto;touch-action:pan-y}
 .cwrap.fab canvas{cursor:move;max-height:380px;object-fit:contain}
+.prtgt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.prtgt b{margin-right:4px;font-size:14px}
+#prSplit{margin:0 0 10px}#prSplit[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .flrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
 .srange{display:grid;gap:6px;margin-top:12px;font-size:14px}
 .srange input{accent-color:var(--acc);min-height:28px;padding:0;border:0;background:none}
@@ -395,9 +396,9 @@ footer a{color:#fff}
  </div>
  <div class="stage" id="stage">
   <div id="rig">
-   <canvas id="c3d" aria-label="3D-Plissee, das sich im Tagesverlauf öffnet und schließt"></canvas>
-   <div class="chip" id="chip"><i></i><span>Morgen</span></div>
-   <div class="ctrl"><span>Zu</span><input type="range" id="drop" min="0" max="100" value="70" aria-label="Plissee-Höhe"><span>Auf</span></div>
+   <canvas id="c3d" aria-label="Echtes Fensterfoto mit Plissee in der gewählten Farbe"></canvas>
+   <div class="chip"><i></i><span>Echtes Fenster</span></div>
+   <div class="ctrl"><span>Auf</span><input type="range" id="drop" min="0" max="100" value="62" aria-label="Plissee-Höhe"><span>Zu</span></div>
   </div>
  </div>
  </div>
@@ -408,7 +409,7 @@ footer a{color:#fff}
 
 <section class="sec" id="produkte"><div class="wrap">
  <h2 class="rv">Unsere Produkte</h2>
- <p class="lead rv">Für jedes Fenster das passende Plissee. Produkt wählen, Maße eingeben und Ihr Plissee direkt in der 3D-Vorschau sehen.</p>
+ <p class="lead rv">Für jedes Fenster das passende Plissee. Produkt wählen, Maße eingeben und Ihr Plissee direkt an einem echten Fenster sehen.</p>
  <div class="grid" id="prods"></div>
  <p class="note">Beispielpreise – die aktuelle Preisliste folgt.</p>
 </div></section>
@@ -423,7 +424,7 @@ footer a{color:#fff}
 
 <section class="sec" id="farben"><div class="wrap">
  <h2 class="rv">Farben und Stoffe</h2>
- <p class="lead rv">Tippen Sie auf eine Farbe – das 3D-Plissee oben wird sofort mit diesem Stoff bezogen.</p>
+ <p class="lead rv">Tippen Sie auf eine Farbe – das Plissee im Fensterfoto oben wird sofort mit diesem Stoff bezogen.</p>
  <div class="sw" id="sw"></div>
  <p class="note">Beispielfarben mit generierter Stoffstruktur – echte Stofffotos folgen.</p>
 </div></section>
@@ -434,7 +435,7 @@ footer a{color:#fff}
  <div class="sgrid">
   <div class="spane">
    <div class="shead"><b>1. Ihr Fenster</b>
-    <label class="btn sm"><input type="file" id="winUp" accept="image/*" hidden>Foto hochladen</label>
+    <label class="btn sm"><input type="file" id="winUp" accept="image/*,.heic,.heif" hidden>Foto hochladen</label>
     <button class="btn sm ghost" id="winReset" type="button">Standardfenster</button></div>
    <div class="cwrap"><canvas id="winCv" aria-label="Plissee-Vorschau auf dem Fenster"></canvas></div>
    <div class="flrow"><div class="seg" id="sfl" aria-label="Fensteraufteilung"><button type="button" data-c="1" data-r="1" title="1 Feld"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="3" width="22" height="24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="1" title="2 Flügel nebeneinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="1" data-r="2" title="2 Felder übereinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="2" title="4 Felder (2 × 2)"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24M4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
@@ -447,10 +448,12 @@ footer a{color:#fff}
    <div class="cdots" id="scols"></div>
    <div class="seg" id="slight" style="margin-top:12px"></div>
    <div class="shead" style="margin-top:22px"><b>3. Druck (optional)</b>
-    <label class="btn sm"><input type="file" id="prUp" accept="image/*" hidden>Logo / Foto hinzufügen</label>
+    <label class="btn sm"><input type="file" id="prUp" accept="image/*,.heic,.heif" hidden>Logo / Foto hinzufügen</label>
     <button class="btn sm ghost" id="prDel" type="button" hidden>Entfernen</button></div>
+   <div class="prtgt seg" id="prTgt" hidden></div>
+   <button type="button" class="btn sm ghost" id="prSplit" aria-pressed="false" hidden>Ein Foto auf die gewählten Scheiben aufteilen</button>
    <div class="cwrap fab"><canvas id="fabCv" aria-label="Druckmotiv auf dem Stoff platzieren"></canvas></div>
-   <p class="note" id="prHint">Nach dem Hinzufügen können Sie das Motiv auf dem Stoff verschieben.</p>
+   <p class="note" id="prHint">Nach dem Hinzufügen verschieben Sie das Motiv mit dem Finger – direkt auf dem Fenster oder hier auf dem Stoff. Größe: an der Ecke ziehen, mit zwei Fingern zoomen oder den Regler nutzen.</p>
    <label class="srange" id="prSizeL" hidden>Druckgröße · Logodruck: <b id="prPrice"></b><input type="range" id="prSize" min="10" max="100" value="45"></label>
    <a class="btn pri" id="sOrder" href="#" target="_blank" rel="noopener" style="margin-top:14px">Diesen Entwurf per WhatsApp senden</a>
    <p class="note">Senden Sie Ihr Druckmotiv bitte im Anschluss separat per WhatsApp. Ihre Fotos bleiben auf Ihrem Gerät und werden nirgendwo hochgeladen.</p>
@@ -554,7 +557,6 @@ footer a{color:#fff}
 
 <a class="wa" id="wa" href="https://wa.me/4923259087580" target="_blank" rel="noopener" aria-label="Per WhatsApp schreiben"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg></a>
 
-<script src="vendor/three.min.js"></script>
 <script>
 {
 const WA = '4923259087580'; // WhatsApp-Hotline
@@ -568,14 +570,13 @@ const PRODUCTS = [
  ['plissee-insektenschutz','Plissee-Insektenschutz','Für den Sommer','Faltbares Insektenschutzgitter: an der Balkontür seitlich, am Fenster nach oben verschiebbar.','#4a4f58',109],
  ['wabenplissee','Wabenplissee (Duette)','Wärmedämmung','Die doppellagige Wabenstruktur hilft, den Raum im Sommer kühl und im Winter warm zu halten.','#cdb48e',139],
  ['dachfenster-plissee','Dachfenster-Plissee','Schräge Fenster','Läuft in Seitenschienen und hängt auch an schrägen und waagerechten Fenstern nicht durch.','#c98f8b',159],
- ['motor-plissee','Plissee mit Motor','Mit Fernbedienung','Öffnet und schließt per Fernbedienung oder Smart-Home-System.','#3f74a3',249],
  ['wintergarten-plissee','Wintergarten-Plissee','Große Flächen','Maßgefertigte Lösungen für Glasdächer und große Glasflächen.','#d9a62e',189]];
 const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','Blackout',1.35]];
 const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Klemmträger','Ohne Bohren',12]];
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
 // Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
 const printPrice = ps => Math.round((60 + 40 * Math.min(1, Math.max(0, (ps - .1) / .9))) / 5) * 5;
-const MECH = [['Griff','Manuell',0],['Kette','Für große Fenster',19],['Motor','Fernbedienung',169]];
+const MECH = [['Griff','Manuell',0],['Kette','Für große Fenster',19]];
 const FEATS = [
  ['Jedes Maß','Maßanfertigung für quadratische, rechteckige, schräge oder dreieckige Fenster.','<rect class="m" x="10" y="12" width="36" height="32" rx="2"/><path class="a" d="M8 50h40M8 47v6M48 47v6"/>'],
  ['Von oben und unten','Stoppen Sie das Plissee in der Mitte: Licht von oben, Sichtschutz unten.','<rect x="10" y="8" width="36" height="40" rx="2"/><path class="a m" d="M10 22h36M10 34h36M14 26l28 2M14 30l28 2"/>'],
@@ -628,10 +629,7 @@ function pleats(col, w, h, n, x0, y0, cls) {
  return r + '</g>';
 }
 const card = ([slug, t, g, p, c, base], i) => `<a class="card rv" href="#produkt-${slug}">
- <svg class="pic" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice"><rect width="300" height="190" fill="${i % 2 ? '#3a3b3d' : '#f5f3ef'}"/>
- <circle cx="${200 - i * 12}" cy="130" r="26" fill="#ffd36b" opacity=".9"/>
- <rect x="80" y="22" width="140" height="150" rx="4" fill="#bfe0f2" opacity=".85"/><rect x="74" y="16" width="152" height="9" rx="3" fill="#292a2b"/>
- ${pleats(c, 140, 120, 16, 80, 25, 'pl')}</svg>
+ <img class="pic" data-col="${c}" alt="${t} an einem echten Fenster" width="300" height="190">
  <div class="tx"><span class="tag">${g}</span><h3>${t}</h3><p>${p}</p><div class="more"><b>ab ${tl(base)} / m²</b><i>Ansehen →</i></div></div></a>`;
 
 $('#prods').innerHTML = PRODUCTS.map(card).join('');
@@ -702,137 +700,38 @@ $('#qf').addEventListener('submit', e => {
  out.innerHTML = `<p><b>Ihre Nachricht ist bereit.</b>${m2 ? ' Gesamtfläche ca. ' + m2.replace('.', ',') + ' m².' : ''}</p><p style="white-space:pre-line;margin:0 0 10px">${esc(msg)}</p><a href="${waUrl(msg)}" target="_blank" rel="noopener">In WhatsApp senden →</a>`;
 });
 
-// ---------- 3D scene ----------
-let scene3d = {setColor() {}, setDims() {}, mount() {}, setAuto() {}};
-const rig = $('#rig'), cv = $('#c3d'), drop = $('#drop'), chip = $('#chip span');
-if (window.THREE) try {
- const T = THREE;
- const r = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
- r.setPixelRatio(Math.min(devicePixelRatio, 2));
- const sc = new T.Scene();
- const cam = new T.PerspectiveCamera(34, 1, .1, 100);
- cam.position.set(0, 0, 9.4);
- const hemi = new T.HemisphereLight(0xfff4e0, 0x292a2b, .75); sc.add(hemi);
- const key = new T.DirectionalLight(0xfff1d6, 1.1); key.position.set(3, 4, 6); sc.add(key);
- const back = new T.PointLight(0xffd27a, 1.6, 20); back.position.set(0, 1, -3); sc.add(back);
+// ---------- Echtes Fensterfoto mit Plissee (keine 3D-Zeichnung) ----------
+// Eigenes Foto von Masal Plissee; die Scheiben sind fest eingemessen, der Stoff wird perspektivisch eingesetzt.
+const STD = {src: 'assets/fenster/standard.jpg', w: 1200, h: 1600, frame: '#e8e6e1',
+ panes: [[[103, 175], [556, 335], [556, 1217], [165, 1373]], [[648, 313], [901, 416], [881, 1107], [648, 1204]]]};
+const stdImg = new Image(); stdImg.src = STD.src;
+const stdReady = stdImg.decode().then(() => true, () => false);
+const rig = $('#rig'), cv = $('#c3d'), drop = $('#drop'), hx = cv.getContext('2d');
+cv.width = STD.w; cv.height = STD.h;
+const HS = {col: COLORS[0][1], drop: .62, l: 0};
+function paintHero() { if (!stdImg.complete || !stdImg.naturalWidth) return; paintBlinds(hx, stdImg, STD.panes, {drop: HS.drop, col: HS.col, l: HS.l, frame: STD.frame}); }
+drop.value = HS.drop * 100;
+drop.addEventListener('input', () => { HS.drop = Math.max(.05, drop.value / 100); paintHero(); });
+let scene3d = {
+ setColor(c) { HS.col = c; paintHero(); },
+ setDims() {},
+ setLight(l) { HS.l = l; paintHero(); },
+ mount(el) { el.prepend(rig); },
+ setAuto() {}
+};
+// Produktbilder: dasselbe echte Fenster, Plissee in der Produktfarbe
+const thumbCache = {};
+function thumb(col) {
+ if (thumbCache[col]) return thumbCache[col];
+ const c = document.createElement('canvas'); c.width = 600; c.height = 800;
+ paintBlinds(c.getContext('2d'), stdImg, STD.panes.map(q => q.map(p => [p[0] / 2, p[1] / 2])), {drop: .55, col, l: 0, frame: STD.frame});
+ return thumbCache[col] = c.toDataURL('image/jpeg', .8);
+}
+function fillThumbs() { if (!stdImg.naturalWidth) return; $$('img.pic[data-col]').forEach(im => { if (!im.src) im.src = thumb(im.dataset.col); }); }
+stdReady.then(ok => { if (!ok) return; paintHero(); fillThumbs(); });
 
- const root = new T.Group(); sc.add(root);
- const g = new T.Group(); root.add(g);
- const W = 3.2, H = 4.2, TOP = H / 2;
- const skyM = new T.MeshBasicMaterial({color: 0xffe2a8});
- const sky = new T.Mesh(new T.PlaneGeometry(W, H), skyM); sky.position.z = -.35; g.add(sky);
- // distant hills
- const hillM = new T.MeshBasicMaterial({color: 0x7fb88d});
- const hillGeo = (h, ph, amp) => { const sh = new T.Shape(); sh.moveTo(-W / 2, -TOP); for (let i = 0; i <= 24; i++) { const x = -W / 2 + W * i / 24; sh.lineTo(x, -TOP + h + Math.sin(i / 24 * Math.PI * 2 + ph) * amp); } sh.lineTo(W / 2, -TOP); return new T.ShapeGeometry(sh); };
- const hill = new T.Mesh(hillGeo(1.1, 0, .35), hillM); hill.position.z = -.34; g.add(hill);
- const hill2 = new T.Mesh(hillGeo(.6, 2, .25), new T.MeshBasicMaterial({color: 0x5f9c70})); hill2.position.z = -.335; g.add(hill2);
- const sunM = new T.MeshBasicMaterial({color: 0xfff3c4});
- const sun = new T.Mesh(new T.CircleGeometry(.42, 40), sunM); sun.position.z = -.345; g.add(sun);
- // stars
- const stG = new T.BufferGeometry(), stP = [];
- for (let i = 0; i < 60; i++) stP.push((Math.random() - .5) * W * .95, Math.random() * H * .45 + .1, -.33);
- stG.setAttribute('position', new T.Float32BufferAttribute(stP, 3));
- const stM = new T.PointsMaterial({color: 0xffffff, size: .04, transparent: true, opacity: 0});
- g.add(new T.Points(stG, stM));
- // mask outside window so sun/hills don't leak: frame boxes cover edges
- const fm = new T.MeshStandardMaterial({color: 0xf4f0f6, roughness: .5});
- const box = (w, h, d, x, y, z, m = fm) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
- box(W + .5, .25, .5, 0, TOP + .125, -.1); box(W + .5, .25, .5, 0, -TOP - .125, -.1);
- box(.25, H + .5, .5, -W / 2 - .125, 0, -.1); box(.25, H + .5, .5, W / 2 + .125, 0, -.1);
- box(.06, H, .08, 0, 0, -.3); box(W + 1, .12, .8, 0, -TOP - .3, .1);
- const rm = new T.MeshStandardMaterial({color: 0x292a2b, roughness: .35, metalness: .4});
- box(W, .16, .22, 0, TOP - .08, .12, rm);
- const bottom = box(W, .14, .22, 0, 0, .12, rm);
- const N = 46;
- const geo = new T.PlaneGeometry(W - .06, 1, 1, N), pos = geo.attributes.position;
- const fab = new T.MeshStandardMaterial({color: COLORS[0][1], roughness: .9, side: T.DoubleSide, flatShading: true, transparent: true, opacity: .96});
- g.add(new T.Mesh(geo, fab));
- const P = (H - .3) / N * 1.02;
- function build(len) {
-  const s = len / N, z = Math.sqrt(Math.max(P * P - s * s, 0)) * .9;
-  for (let i = 0; i <= N; i++) {
-   const y = TOP - .16 - i * s, zz = .12 + (i % 2 ? z : 0) - z / 2;
-   pos.setY(i * 2, y); pos.setY(i * 2 + 1, y); pos.setZ(i * 2, zz); pos.setZ(i * 2 + 1, zz);
-  }
-  pos.needsUpdate = true; geo.computeVertexNormals();
-  bottom.position.y = TOP - .16 - len - .07;
- }
- // light beam + dust
- const beamM = new T.MeshBasicMaterial({color: 0xffd27a, transparent: true, opacity: .1, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide});
- const DN = 240, dG = new T.BufferGeometry(), dP = new Float32Array(DN * 3), dV = [];
- for (let i = 0; i < DN; i++) { dP[i * 3] = (Math.random() - .5) * 4; dP[i * 3 + 1] = (Math.random() - .5) * 5; dP[i * 3 + 2] = Math.random() * 3; dV.push(.002 + Math.random() * .004); }
- dG.setAttribute('position', new T.BufferAttribute(dP, 3));
- const dM = new T.PointsMaterial({color: 0xffe6a8, size: .045, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false});
- root.add(new T.Points(dG, dM));
-
- // day cycle palette: [phase, sky, sun opacity, beam, label]
- const C = (h) => new T.Color(h);
- const KEYS = [[0, C(0x1d2450), 'Nacht'], [.18, C(0xffb38a), 'Morgen'], [.35, C(0xbfe3ff), 'Mittag'], [.62, C(0xffc98a), 'Nachmittag'], [.8, C(0xff8a6b), 'Abend'], [1, C(0x1d2450), 'Nacht']];
- const tmp = new T.Color();
- function day(ph) {
-  let i = 0; while (i < KEYS.length - 2 && ph > KEYS[i + 1][0]) i++;
-  const [a, ca, la] = KEYS[i], [b, cb, lb] = KEYS[i + 1], k = (ph - a) / (b - a);
-  tmp.copy(ca).lerp(cb, k); skyM.color.copy(tmp);
-  const light = Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (ph - .12) / .76))));
-  sun.position.x = -W * .35 + W * .7 * Math.min(1, Math.max(0, (ph - .12) / .76));
-  sun.position.y = -TOP + .3 + light * (H * .55);
-  sunM.opacity = 1; sun.visible = light > .02;
-  stM.opacity = 1 - Math.min(1, light * 4);
-  hillM.color.setHSL(.38, .3, .2 + light * .3);
-  beamM.opacity = .02 + light * .12; dM.opacity = .15 + light * .7;
-  back.intensity = .3 + light * 1.6; key.intensity = .4 + light * .8; hemi.intensity = .35 + light * .5;
-  const lab = k < .5 ? la : lb;
-  if (chip.textContent !== lab) chip.textContent = lab;
-  return light;
- }
-
- const MINL = .25, MAXL = H - .34;
- let target = .7, cur = .7, auto = !reduce, mx = 0, my = 0, rotY = 0, rotX = 0, phase = .3, sx = 1, sy = 1;
- drop.addEventListener('input', () => { auto = false; target = drop.value / 100; });
- let dragging = false;
- cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { dragging = true; auto = false; cv.setPointerCapture(e.pointerId); } });
- cv.addEventListener('pointerup', () => dragging = false);
- cv.addEventListener('pointermove', e => {
-  const b = cv.getBoundingClientRect();
-  mx = (e.clientX - b.left) / b.width - .5; my = (e.clientY - b.top) / b.height - .5;
-  if (dragging) { target = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height * 1.15 - .05)); drop.value = target * 100; }
- });
- cv.addEventListener('pointerleave', () => { mx = my = 0; });
-
- const size = () => { const p = rig.parentElement, w = p.clientWidth, h = p.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w / h < .95 ? 10.8 : 9.4; cam.updateProjectionMatrix(); };
- const ro = new ResizeObserver(size); ro.observe($('#stage')); ro.observe($('#pstage'));
-
- scene3d = {
-  setColor(c) { const t = new T.CanvasTexture(fabricTex(c)); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 3); if (fab.map) fab.map.dispose(); fab.map = t; fab.color.set('#ffffff'); fab.needsUpdate = true; fab.opacity = c === '#f5f3ef' ? .86 : .97; },
-  setDims(w, h) { const ar = (w / h) / (W / H); sx = Math.min(1.5, Math.max(.45, ar)); sy = 1; const k = Math.min(1, 1.25 / sx); sx *= k; sy *= k; },
-  mount(el) { el.prepend(rig); size(); },
-  setAuto(a) { auto = a && !reduce; if (!a) { target = .75; drop.value = 75; } }
- };
- size();
- let last = performance.now();
- function frame(now) {
-  requestAnimationFrame(frame);
-  const b = cv.getBoundingClientRect();
-  if (b.bottom < 0 || b.top > innerHeight || !b.width) return;
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (!reduce) phase = (phase + dt / 24) % 1;
-  const light = day(reduce ? .35 : phase);
-  if (auto) { target = .12 + light * .85; drop.value = target * 100; }
-  cur += (target - cur) * (reduce ? 1 : .05);
-  build(MINL + (MAXL - MINL) * cur);
-  g.scale.x += (sx - g.scale.x) * .1; g.scale.y += (sy - g.scale.y) * .1;
-  if (!reduce) for (let i = 0; i < DN; i++) { let y = dP[i * 3 + 1] + dV[i]; if (y > 2.6) y = -2.6; dP[i * 3 + 1] = y; dP[i * 3] += Math.sin(now / 1500 + i) * .0015; }
-  dG.attributes.position.needsUpdate = true;
-  const sp = Math.min(1, scrollY / innerHeight);
-  rotY += ((reduce ? 0 : mx * .5) - rotY) * .05;
-  rotX += ((reduce ? 0 : my * .25) - rotX) * .05;
-  root.rotation.set(rotX + ($('#pd').hidden ? sp * .25 : 0), rotY - .18 + (reduce ? 0 : Math.sin(now / 4000) * .06), 0);
-  r.render(sc, cam);
- }
- requestAnimationFrame(frame);
-} catch (err) { console.warn('3D-Szene nicht verfügbar', err); }
-
-const pickHero = i => { scene3d.setColor(COLORS[i][1]); $$('#dots button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); };
+const pickHero = i => { scene3d.setColor(COLORS[i][1]); if (!reduce) heroDrop(); $$('#dots button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); };
+function heroDrop() { const from = Math.min(HS.drop, .25), to = Math.max(.55, HS.drop), t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / 900); HS.drop = from + (to - from) * (1 - (1 - k) ** 3); drop.value = HS.drop * 100; paintHero(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 $('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickHero(+b.dataset.i); });
 $('#sw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pickHero(+b.dataset.i); $('#top').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); } });
 
@@ -856,7 +755,7 @@ function calc() {
  $('#pdim').textContent = `${st.w} × ${st.h} cm`;
  $('#pcol').textContent = COLORS[st.c][0];
  $('#pq').textContent = st.q;
- scene3d.setDims(st.w, st.h); scene3d.setColor(COLORS[st.c][1]);
+ scene3d.setDims(st.w, st.h); scene3d.setLight(st.l); scene3d.setColor(COLORS[st.c][1]);
  const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${st.w} x ${st.h} cm, ${st.q} Stück\nFarbe: ${COLORS[st.c][0]}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
  $('#pbuy').href = waUrl(msg);
 }
@@ -875,13 +774,13 @@ function drawTabs() {
 }
 function openProduct(slug) {
  const P = PRODUCTS.find(p => p[0] === slug); if (!P) return false;
- if (st.p !== P) Object.assign(st, {p: P, w: 120, h: 150, c: Math.max(0, COLORS.findIndex(c => c[1] === P[4])), l: 0, m: 0, k: P[0] === 'motor-plissee' ? 2 : 0, b: 0, q: 1});
+ if (st.p !== P) Object.assign(st, {p: P, w: 120, h: 150, c: Math.max(0, COLORS.findIndex(c => c[1] === P[4])), l: 0, m: 0, k: 0, b: 0, q: 1});
  $('#pcrumb').textContent = P[1]; $('#ptag').textContent = P[2]; $('#pname').textContent = P[1]; $('#pdesc').textContent = P[3];
  $('#pw').value = st.w; $('#ph').value = st.h;
  $('#pcols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === st.c}"></button>`).join('');
  seg($('#plight'), LIGHT, 'l'); seg($('#pmount'), MOUNT, 'm'); seg($('#pmech'), MECH, 'k'); seg($('#pprint'), PRINT, 'b'); $$('#pprint small')[1].textContent = 'ab 60 €, max. 100 €';
  $('#rel').innerHTML = PRODUCTS.filter(p => p !== P).slice(0, 3).map(card).join('');
- watch($('#rel'));
+ watch($('#rel')); fillThumbs();
  tab = 0; drawTabs();
  scene3d.mount($('#pstage')); scene3d.setAuto(false);
  calc();
@@ -897,27 +796,18 @@ $('#qp').addEventListener('click', () => { st.q = Math.min(50, st.q + 1); calc()
 $('#tl').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { tab = +b.dataset.i; drawTabs(); } });
 
 // ---------- Am eigenen Fenster testen ----------
-const S = {c: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', pr: null, px: .5, py: .45, ps: .45, edit: false, photo: false};
+const S = {c: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', pr: null, px: .5, py: .45, ps: .45, edit: false, photo: false, prT: [0], split: false};
 const winCv = $('#winCv'), wx = winCv.getContext('2d'), fabCv = $('#fabCv'), fx = fabCv.getContext('2d');
 const fabTex = document.createElement('canvas'), tx = fabTex.getContext('2d');
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const rectQ = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-function defaultWindow() {
- winCv.width = 960; winCv.height = 720;
- const c = document.createElement('canvas'); c.width = 960; c.height = 720; const g = c.getContext('2d');
- g.fillStyle = '#e9e4dc'; g.fillRect(0, 0, 960, 720);
- g.fillStyle = '#d9d2c7'; g.fillRect(0, 600, 960, 120);
- g.fillStyle = '#fbfaf8'; g.fillRect(250, 70, 460, 510);
- const sk = g.createLinearGradient(0, 95, 0, 555); sk.addColorStop(0, '#9cc9ec'); sk.addColorStop(1, '#e6f2fb');
- g.fillStyle = sk; g.fillRect(272, 92, 416, 466);
- g.fillStyle = '#fff4c8'; g.beginPath(); g.arc(600, 200, 34, 0, 7); g.fill();
- g.fillStyle = '#86b98f'; g.beginPath(); g.moveTo(272, 470); g.quadraticCurveTo(380, 400, 480, 450); g.quadraticCurveTo(590, 500, 688, 430); g.lineTo(688, 558); g.lineTo(272, 558); g.fill();
- g.fillStyle = '#fbfaf8'; g.fillRect(474, 92, 12, 466);
- g.fillStyle = '#f2efea'; g.fillRect(230, 580, 500, 22);
- g.fillStyle = '#7c6a58'; g.fillRect(110, 470, 70, 130); g.fillStyle = '#6f9d73'; g.beginPath(); g.arc(145, 440, 58, 0, 7); g.fill();
- S.win = c; S.photo = false; S.frame = '#f4f2ee';
- S.panes = [rectQ(272, 92, 474, 558), rectQ(486, 92, 688, 558)];
- updLayoutBtns();
+async function defaultWindow() {
+ await stdReady;
+ const c = document.createElement('canvas'); c.width = STD.w; c.height = STD.h; c.getContext('2d', {willReadFrequently: true}).drawImage(stdImg, 0, 0);
+ winCv.width = STD.w; winCv.height = STD.h;
+ S.win = c; S.photo = true; S.frame = STD.frame;
+ S.panes = STD.panes.map(q => q.map(p => p.slice()));
+ panesChanged();
 }
 const hint = t => { $('#winHint').textContent = t; };
 async function setWindowImage(img) {
@@ -927,12 +817,91 @@ async function setWindowImage(img) {
  S.win = c; S.photo = true; S.panes = []; setEdit(false);
  hint('Fenster wird erkannt …'); renderStudio();
  let panes = null;
- try { const cv = await loadCV('vendor/opencv.js'); panes = cvPanes(cv, c); } catch (e) { console.warn('OpenCV', e); }
+ try {
+  const cv = await loadCV('vendor/opencv.js'), po = cvPanes(cv, c) || [];
+  let ph = []; try { ph = cvHoughPanes(cv, c) || []; } catch (e) { console.warn('Hough', e); }
+  const ar = q => Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % 4]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2, sum = a => a.reduce((s, q) => s + ar(q), 0);
+  // Linienerkennung gewinnt, wenn die Konturerkennung nur kleine Teilflächen findet (z. B. Aussicht hinter leerem Glas)
+  const hA = ph.map(ar), even = ph.length >= 2 && Math.min(...hA) >= .3 * Math.max(...hA);
+  panes = ph.length >= 2 && (po.length ? sum(po) < .35 * sum(ph) : even) ? ph : po;
+ } catch (e) { console.warn('OpenCV', e); }
  if (!panes || !panes.length) panes = gridPanes(detectWindow(c));
  S.panes = panes; S.frame = frameColor(c, panes);
- updLayoutBtns();
- hint(`${panes.length} ${panes.length === 1 ? 'Glasscheibe' : 'Glasscheiben'} erkannt. Tippen Sie auf eine Scheibe, um dort ein Plissee hinzuzufügen oder zu entfernen.`);
+ panesChanged();
+ hint(`${panes.length} ${panes.length === 1 ? 'Glasscheibe' : 'Glasscheiben'} erkannt. Fehlt eine Scheibe, tippen Sie auf das Glas – über „Ecken anpassen“ korrigieren oder entfernen Sie Plissees.`);
  dropIn();
+}
+// Scheibenerkennung über lange gerade Kanten (Hough-Linien): robust bei Perspektive und Aussicht hinter dem Glas
+function cvHoughPanes(cv, src) {
+ const MAXW = 720, k = Math.min(1, MAXW / src.width), W = Math.round(src.width * k), H = Math.round(src.height * k);
+ const c = document.createElement('canvas'); c.width = W; c.height = H; const cg = c.getContext('2d', {willReadFrequently: true}); cg.drawImage(src, 0, 0, W, H);
+ const PX = cg.getImageData(0, 0, W, H).data;
+ const img = cv.imread(c), gray = new cv.Mat(), edges = new cv.Mat(), lines = new cv.Mat();
+ cv.cvtColor(img, gray, cv.COLOR_RGBA2GRAY); cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0);
+ cv.Canny(gray, edges, 30, 90);
+ cv.HoughLinesP(edges, lines, 1, Math.PI / 180, 50, Math.min(W, H) * .12, 10);
+ const kern = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(5, 5)); const dil = new cv.Mat(); cv.dilate(edges, dil, kern);
+ const E = new Uint8Array(dil.data);
+ const L = new Float32Array(W * H); for (let i = 0; i < W * H; i++) L[i] = .299 * PX[i * 4] + .587 * PX[i * 4 + 1] + .114 * PX[i * 4 + 2];
+ // Linien sammeln und zu Geraden zusammenfassen
+ const segs = []; for (let i = 0; i < lines.rows; i++) { const [x1, y1, x2, y2] = lines.data32S.slice(i * 4, i * 4 + 4); segs.push({x1, y1, x2, y2, len: Math.hypot(x2 - x1, y2 - y1), a: Math.atan2(y2 - y1, x2 - x1)}); }
+ img.delete(); gray.delete(); edges.delete(); lines.delete(); kern.delete(); dil.delete();
+ const group = (vert) => {
+  const out = [];
+  for (const s of segs) {
+   let a = s.a; if (vert) { let d = Math.abs(Math.abs(a) - Math.PI / 2); if (d > .45) continue; } else { let d = Math.min(Math.abs(a), Math.PI - Math.abs(a)); if (d > .4) continue; }
+   // Gerade als Funktion: vertikal x = m*y + b, horizontal y = m*x + b
+   const m = vert ? (s.x2 - s.x1) / ((s.y2 - s.y1) || 1e-6) : (s.y2 - s.y1) / ((s.x2 - s.x1) || 1e-6);
+   const b = vert ? s.x1 - m * s.y1 : s.y1 - m * s.x1;
+   const mid = vert ? (s.y1 + s.y2) / 2 : (s.x1 + s.x2) / 2, pos = vert ? m * mid + b : m * mid + b;
+   const g = out.find(o => Math.abs(o.m - m) < .08 && Math.abs((o.m * mid + o.b) - pos) < 6);
+   if (g) { const t = g.len + s.len; g.m = (g.m * g.len + m * s.len) / t; g.b = (g.b * g.len + b * s.len) / t; g.len = t; } else out.push({m, b, len: s.len});
+  }
+  return out.sort((p, q) => q.len - p.len).slice(0, 16);
+ };
+ const V = group(true), Hh = group(false);
+ const isect = (v, h) => { // x = mv*y + bv ; y = mh*x + bh
+  const y = (h.m * v.b + h.b) / (1 - h.m * v.m), x = v.m * y + v.b; return [x, y]; };
+ const edgeAt = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && E[y * W + x] > 0; };
+ const sideSup = (a, b) => { let h = 0, n = 0; for (let t = .05; t < .96; t += .03) { n++; if (edgeAt(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) h++; } return h / n; };
+ const lum = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H ? L[y * W + x] : null; };
+ const P = (q, u, v) => { const a = [q[0][0] + (q[1][0] - q[0][0]) * u, q[0][1] + (q[1][1] - q[0][1]) * u], b = [q[3][0] + (q[2][0] - q[3][0]) * u, q[3][1] + (q[2][1] - q[3][1]) * u]; return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; };
+ const inner = q => { let s = 0, n = 0; for (let u = .1; u < .95; u += .1) for (let v = .1; v < .95; v += .1) { const p = P(q, u, v), l = lum(p[0], p[1]); if (l != null) { s += l; n++; } } return n ? s / n : 0; };
+ const ring = q => { const cx = (q[0][0] + q[2][0]) / 2, cy = (q[0][1] + q[2][1]) / 2; let s = 0, n = 0; for (let u = 0; u <= 1; u += .1) for (const v of [0, 1]) for (const p of [P(q, u, v), P(q, v, u)]) { const dx = p[0] - cx, dy = p[1] - cy, dl = Math.hypot(dx, dy) || 1, l = lum(p[0] + dx / dl * 7, p[1] + dy / dl * 7); if (l != null) { s += l; n++; } } return n ? s / n : 0; };
+ const area = q => Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % 4]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2;
+ const cands = [];
+ const vs = V.map(v => ({...v, xm: v.m * H / 2 + v.b})).sort((a, b) => a.xm - b.xm), hs = Hh.map(h => ({...h, ym: h.m * W / 2 + h.b})).sort((a, b) => a.ym - b.ym);
+ for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
+  if (vs[j].xm - vs[i].xm < W * .08) continue;
+  for (let a = 0; a < hs.length; a++) for (let b = a + 1; b < hs.length; b++) {
+   if (hs[b].ym - hs[a].ym < H * .08) continue;
+   const q = [isect(vs[i], hs[a]), isect(vs[j], hs[a]), isect(vs[j], hs[b]), isect(vs[i], hs[b])];
+   if (q.some(p => p[0] < -2 || p[1] < -2 || p[0] > W + 2 || p[1] > H + 2)) continue;
+   const A = area(q) / (W * H); if (A < .02 || A > .8) continue;
+   const ss = [sideSup(q[0], q[1]), sideSup(q[1], q[2]), sideSup(q[2], q[3]), sideSup(q[3], q[0])];
+   const mn = Math.min(...ss), av = (ss[0] + ss[1] + ss[2] + ss[3]) / 4; if (mn < .45) continue;
+   const ib = inner(q), rb = ring(q);
+   const sc = av * av * mn * Math.pow(A, .35) * (1 + Math.max(-.5, (ib - rb) / 80));
+   cands.push({q, sc, A, ib});
+  }
+ }
+ cands.sort((a, b) => b.sc - a.sc);
+ if (!cands.length) return null;
+ // beste Scheibe + weitere, nicht überlappende Scheiben mit ähnlicher Güte und gleicher Helligkeit (Glas)
+ const bb = q => ({x0: Math.min(...q.map(p => p[0])), y0: Math.min(...q.map(p => p[1])), x1: Math.max(...q.map(p => p[0])), y1: Math.max(...q.map(p => p[1]))});
+ const ov = (a, b) => { const ix = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)), iy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)); return ix * iy / Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0)); };
+ const first = cands[0], picked = [first];
+ for (const c2 of cands) {
+  if (picked.length >= 6) break;
+  if (c2.sc < first.sc * .35) break;
+  const b2 = bb(c2.q);
+  if (picked.some(p => ov(bb(p.q), b2) > .08)) continue;
+  // muss an eine gewählte Scheibe angrenzen und ähnlich groß sein
+  const near = picked.some(p => { const b1 = bb(p.q), sz = Math.min(b1.x1 - b1.x0, b1.y1 - b1.y0); const gx = Math.max(b1.x0 - b2.x1, b2.x0 - b1.x1), gy = Math.max(b1.y0 - b2.y1, b2.y0 - b1.y1); return Math.max(gx, gy) < sz * .45; });
+  if (!near || c2.A < first.A * .2 || Math.abs(c2.ib - first.ib) > 70) continue;
+  picked.push(c2);
+ }
+ return picked.map(p => p.q.map(pt => [pt[0] / k, pt[1] / k]));
 }
 // Rückfall ohne OpenCV: Raster aus der Helligkeits-/Kantenerkennung
 function gridPanes(det) {
@@ -953,7 +922,7 @@ function bounds() { const xs = S.panes.flat().map(p => p[0]), ys = S.panes.flat(
 function setLayout(c, r) {
  const [x0, y0, x1, y1] = bounds(), gw = (x1 - x0) * .03, gh = (y1 - y0) * .03, out = [];
  for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) { const a = x0 + (x1 - x0) * i / c + (i ? gw / 2 : 0), b = x0 + (x1 - x0) * (i + 1) / c - (i < c - 1 ? gw / 2 : 0), d = y0 + (y1 - y0) * j / r + (j ? gh / 2 : 0), e = y0 + (y1 - y0) * (j + 1) / r - (j < r - 1 ? gh / 2 : 0); out.push(rectQ(a, d, b, e)); }
- S.panes = out; updLayoutBtns();
+ S.panes = out; panesChanged();
 }
 function updLayoutBtns() { const n = S.panes.length; $$('#sfl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c * +b.dataset.r === n && (n !== 2 || ((+b.dataset.c === 2) === isSideBySide())))); }
 function isSideBySide() { if (S.panes.length !== 2) return false; const [a, b] = S.panes.map(q => q[0]); return Math.abs(a[1] - b[1]) < Math.abs(a[0] - b[0]); }
@@ -1264,20 +1233,45 @@ const contains = (a, b) => b.x0 >= a.x0 - 2 && b.y0 >= a.y0 - 2 && b.x1 <= a.x1 
 
 function quadAspect(q) { const w = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, h = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2; return Math.max(.15, Math.min(6, w / h)); }
 // Stoff mit feinen Plissee-Falten; auf echten Fotos dichter (ca. 2 cm Faltenhöhe)
-function drawFabric(ctx, W, H, pleatsN, showBox) {
+// Stoff mit Falten; deco zeichnet optional das Druckmotiv (vor den Falten, damit es mitgefaltet wirkt)
+function drawFabric(ctx, W, H, pleatsN, col, deco) {
  ctx.clearRect(0, 0, W, H);
- ctx.fillStyle = ctx.createPattern(fabricTex(COLORS[S.c][1]), 'repeat'); ctx.fillRect(0, 0, W, H);
- if (S.pr) {
-  const iw = W * S.ps, ih = iw * S.pr.height / S.pr.width, x = S.px * W - iw / 2, y = S.py * H - ih / 2;
-  ctx.drawImage(S.pr, x, y, iw, ih);
-  if (showBox) { ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#b8895a'; ctx.lineWidth = 2; ctx.strokeRect(x, y, iw, ih); ctx.restore(); }
- }
+ ctx.fillStyle = ctx.createPattern(fabricTex(col), 'repeat'); ctx.fillRect(0, 0, W, H);
+ if (deco) deco(ctx, W, H);
  const s = H / pleatsN;
  for (let i = 0; i < pleatsN; i++) {
   const y = i * s, gr = ctx.createLinearGradient(0, y, 0, y + s);
   gr.addColorStop(0, 'rgba(255,255,255,.26)'); gr.addColorStop(.48, 'rgba(255,255,255,.04)'); gr.addColorStop(.52, 'rgba(0,0,0,.10)'); gr.addColorStop(1, 'rgba(0,0,0,.30)');
   ctx.fillStyle = gr; ctx.fillRect(0, y, W, s + .5);
  }
+}
+// Plissees in ein Foto setzen: o = {drop, col, l, frame, deco(i) -> Zeichenfunktion, after(i, pq, fq)}
+function paintBlinds(ctx, img, panes, o) {
+ const d = o.drop, CW = ctx.canvas.width, CH = ctx.canvas.height;
+ ctx.clearRect(0, 0, CW, CH); ctx.drawImage(img, 0, 0, CW, CH);
+ const trans = [.22, .1, 0][o.l], alpha = [.86, .95, .99][o.l];
+ panes.forEach((pq, i) => {
+  const hPx = (Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[1][0], pq[2][1] - pq[1][1])) / 2, wPx = (Math.hypot(pq[1][0] - pq[0][0], pq[1][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[3][0], pq[2][1] - pq[3][1])) / 2;
+  // Textur je Scheibe: Faltenzahl nach sichtbarer Höhe (ca. alle 6 px)
+  const tw = Math.max(64, Math.min(700, Math.round(wPx))), th = Math.max(64, Math.min(1400, Math.round(hPx)));
+  fabTex.width = tw; fabTex.height = th;
+  drawFabric(tx, tw, th, Math.max(10, Math.round(hPx / 6)), o.col, o.deco && o.deco(i));
+  const bl = lerp(pq[0], pq[3], d), br = lerp(pq[1], pq[2], d), fq = [pq[0], pq[1], br, bl];
+  ctx.save(); poly(ctx, fq); ctx.clip();
+  ctx.globalAlpha = alpha; warp(ctx, fabTex, fq, 8); ctx.globalAlpha = 1;
+  // Licht und Schatten des Fotos übernehmen, Gegenlicht scheint durch
+  ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = .55; ctx.drawImage(img, 0, 0, CW, CH);
+  if (trans) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = trans; ctx.drawImage(img, 0, 0, CW, CH); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const sg = ctx.createLinearGradient(pq[0][0], pq[0][1], pq[0][0], pq[0][1] + hPx * .06); sg.addColorStop(0, 'rgba(0,0,0,.25)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.fill();
+  ctx.restore();
+  // Schienen in Rahmenfarbe mit Glanzkante
+  const rh = Math.max(3, hPx * .022);
+  const rail = (a, b, h) => { ctx.save(); ctx.lineCap = 'butt'; ctx.strokeStyle = o.frame; ctx.lineWidth = h; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, h * .18); ctx.beginPath(); ctx.moveTo(a[0], a[1] - h * .3); ctx.lineTo(b[0], b[1] - h * .3); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(1, h * .15); ctx.beginPath(); ctx.moveTo(a[0], a[1] + h * .45); ctx.lineTo(b[0], b[1] + h * .45); ctx.stroke(); ctx.restore(); };
+  const off = (p, dy) => [p[0], p[1] + dy];
+  rail(off(pq[0], rh / 2), off(pq[1], rh / 2), rh); rail(bl, br, rh * .9);
+  if (o.after) o.after(i, pq, fq);
+ });
 }
 function tri(ctx, img, s0, s1, s2, d0, d1, d2) {
  const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3, ex = p => [p[0] + (p[0] - cx) * .03, p[1] + (p[1] - cy) * .03];
@@ -1302,72 +1296,171 @@ function warp(ctx, img, q, n) {
  }
 }
 const poly = (ctx, q) => { ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
+// ---------- Druckmotiv: Zielscheiben, Aufteilen, Position ----------
+const bb4 = q => { const xs = q.map(p => p[0]), ys = q.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+const paneName = i => (S.panes.length === 2 && isSideBySide() ? 'Flügel ' : 'Scheibe ') + (i + 1);
+// Ausschnitt einer Scheibe im gemeinsamen Motivbereich (beim Aufteilen) als [u0, v0, u1, v1]
+function prRegion(i) {
+ if (!S.split || S.prT.length < 2) return [0, 0, 1, 1];
+ const U = S.prT.map(j => bb4(S.panes[j])), x0 = Math.min(...U.map(b => b[0])), y0 = Math.min(...U.map(b => b[1])), x1 = Math.max(...U.map(b => b[2])), y1 = Math.max(...U.map(b => b[3]));
+ const b = bb4(S.panes[i]); return [(b[0] - x0) / (x1 - x0), (b[1] - y0) / (y1 - y0), (b[2] - x0) / (x1 - x0), (b[3] - y0) / (y1 - y0)];
+}
+function unionAspect() {
+ const T = S.prT.filter(i => S.panes[i]); if (!T.length) return 1;
+ if (!S.split || T.length < 2) return quadAspect(S.panes[T[0]]);
+ const U = T.map(j => bb4(S.panes[j])); return Math.max(.2, Math.min(6, (Math.max(...U.map(b => b[2])) - Math.min(...U.map(b => b[0]))) / (Math.max(...U.map(b => b[3])) - Math.min(...U.map(b => b[1])))));
+}
+// Motiv auf eine Stofffläche W×H zeichnen, die den Bereich r des Gesamtmotivs zeigt
+const prDeco = (r, box) => (ctx, W, H) => {
+ const VW = W / (r[2] - r[0]), VH = H / (r[3] - r[1]), iw = VW * S.ps, ih = iw * S.pr.height / S.pr.width, x = S.px * VW - iw / 2 - r[0] * VW, y = S.py * VH - ih / 2 - r[1] * VH;
+ ctx.drawImage(S.pr, x, y, iw, ih);
+ if (box) { ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#b8895a'; ctx.lineWidth = 2; ctx.strokeRect(x, y, iw, ih); ctx.setLineDash([]); ctx.fillStyle = '#b8895a'; ctx.fillRect(x + iw - 9, y + ih - 9, 18, 18); ctx.strokeStyle = '#fff'; ctx.strokeRect(x + iw - 9, y + ih - 9, 18, 18); ctx.restore(); }
+};
+// Druckpreis je bedrucktem Plissee: nach Motivbreite auf diesem Plissee
+function printParts() {
+ if (!S.pr) return [];
+ return S.prT.filter(i => S.panes[i]).map(i => { const r = prRegion(i), a = Math.max(r[0], S.px - S.ps / 2), b = Math.min(r[2], S.px + S.ps / 2); return [i, b > a ? Math.min(1, (b - a) / (r[2] - r[0])) : 0]; }).filter(p => p[1] > 0);
+}
+function updPrTargets() {
+ const n = S.panes.length, box = $('#prTgt'), sp = $('#prSplit');
+ if (!S.pr || !n) { box.hidden = true; sp.hidden = true; return; }
+ box.hidden = false;
+ box.innerHTML = '<b>Druck auf:</b>' + S.panes.map((_, i) => `<button type="button" data-i="${i}" aria-pressed="${S.prT.includes(i)}">${paneName(i)}</button>`).join('') + (n > 1 ? `<button type="button" data-i="all" aria-pressed="${S.prT.length === n}">Alle</button>` : '');
+ sp.hidden = S.prT.length < 2; sp.setAttribute('aria-pressed', S.split);
+}
+// nach jeder Änderung der Scheiben: Lesereihenfolge (Zeilen, dann links nach rechts) und Druckziele prüfen
+function panesChanged() {
+ const c = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
+ const hs = S.panes.map(q => bb4(q)[3] - bb4(q)[1]), mh = hs.length ? Math.min(...hs) : 1;
+ S.panes.sort((a, b) => { const A = c(a), B = c(b); return Math.abs(A[1] - B[1]) > mh * .5 ? A[1] - B[1] : A[0] - B[0]; });
+ S.prT = S.prT.filter(i => i < S.panes.length); if (!S.prT.length && S.panes.length) S.prT = [0];
+ updLayoutBtns(); updPrTargets();
+}
 function renderStudio() {
- const panes = S.panes, d = S.drop;
- const ar = panes.length ? quadAspect(panes[0]) : 1, FW = 600, FH = Math.round(FW / ar);
- fabCv.width = FW; fabCv.height = Math.min(900, FH);
- drawFabric(fx, fabCv.width, fabCv.height, 24, true);
- wx.clearRect(0, 0, winCv.width, winCv.height);
- wx.drawImage(S.win, 0, 0);
- const trans = [.22, .1, 0][S.l], alpha = [.86, .95, .99][S.l];
- for (const pq of panes) {
-  const hPx = (Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[1][0], pq[2][1] - pq[1][1])) / 2, wPx = (Math.hypot(pq[1][0] - pq[0][0], pq[1][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[3][0], pq[2][1] - pq[3][1])) / 2;
-  // Textur je Scheibe: Faltenzahl nach sichtbarer Höhe (ca. alle 6 px), beim Hochziehen enger
-  const tw = Math.max(64, Math.min(700, Math.round(wPx))), th = Math.max(64, Math.min(1400, Math.round(hPx)));
-  fabTex.width = tw; fabTex.height = th;
-  drawFabric(tx, tw, th, Math.max(10, Math.round(hPx / 6)), false);
-  const bl = lerp(pq[0], pq[3], d), br = lerp(pq[1], pq[2], d), fq = [pq[0], pq[1], br, bl];
-  wx.save(); poly(wx, fq); wx.clip();
-  wx.globalAlpha = alpha; warp(wx, fabTex, fq, 8); wx.globalAlpha = 1;
-  // Licht und Schatten des Fotos übernehmen, Gegenlicht scheint durch
-  wx.globalCompositeOperation = 'soft-light'; wx.globalAlpha = .55; wx.drawImage(S.win, 0, 0);
-  if (trans) { wx.globalCompositeOperation = 'screen'; wx.globalAlpha = trans; wx.drawImage(S.win, 0, 0); }
-  wx.globalCompositeOperation = 'source-over'; wx.globalAlpha = 1;
-  // leichter Schatten unter der oberen Schiene
-  const sg = wx.createLinearGradient(pq[0][0], pq[0][1], pq[0][0], pq[0][1] + hPx * .06); sg.addColorStop(0, 'rgba(0,0,0,.25)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); wx.fillStyle = sg; wx.fill();
-  wx.restore();
-  // Schienen in Rahmenfarbe mit Glanzkante
-  const rh = Math.max(3, hPx * .022);
-  const rail = (a, b, h) => { wx.save(); wx.lineCap = 'butt'; wx.strokeStyle = S.frame; wx.lineWidth = h; wx.beginPath(); wx.moveTo(a[0], a[1]); wx.lineTo(b[0], b[1]); wx.stroke(); wx.strokeStyle = 'rgba(255,255,255,.35)'; wx.lineWidth = Math.max(1, h * .18); wx.beginPath(); wx.moveTo(a[0], a[1] - h * .3); wx.lineTo(b[0], b[1] - h * .3); wx.stroke(); wx.strokeStyle = 'rgba(0,0,0,.35)'; wx.lineWidth = Math.max(1, h * .15); wx.beginPath(); wx.moveTo(a[0], a[1] + h * .45); wx.lineTo(b[0], b[1] + h * .45); wx.stroke(); wx.restore(); };
-  const off = (p, dy) => [p[0], p[1] + dy];
-  rail(off(pq[0], rh / 2), off(pq[1], rh / 2), rh); rail(bl, br, rh * .9);
-  if (S.edit) for (const p of pq) { wx.beginPath(); wx.arc(p[0], p[1], Math.max(7, winCv.width / 90), 0, 7); wx.fillStyle = '#b8895a'; wx.fill(); wx.lineWidth = 2; wx.strokeStyle = '#fff'; wx.stroke(); }
+ if (!S.win) return;
+ const panes = S.panes;
+ const ar = S.pr ? unionAspect() : panes.length ? quadAspect(panes[0]) : 1, FW = 600;
+ fabCv.width = FW; fabCv.height = Math.min(900, Math.round(FW / ar));
+ drawFabric(fx, fabCv.width, fabCv.height, 24, COLORS[S.c][1], S.pr && prDeco([0, 0, 1, 1], true));
+ if (S.pr && S.split && S.prT.length > 1) { // Trennlinien der Scheiben im Gesamtmotiv
+  fx.save(); fx.strokeStyle = 'rgba(41,42,43,.8)'; fx.lineWidth = 3; fx.setLineDash([10, 8]);
+  for (const i of S.prT) { const r = prRegion(i); fx.strokeRect(r[0] * FW, r[1] * fabCv.height, (r[2] - r[0]) * FW, (r[3] - r[1]) * fabCv.height); }
+  fx.restore();
  }
- $('#sdropL').textContent = Math.round(d * 100) + ' %';
- $('#prPrice').textContent = tl(printPrice(S.ps));
+ const multi = S.pr && panes.length > 1, fs = Math.max(16, winCv.width / 34);
+ paintBlinds(wx, S.win, panes, {drop: S.drop, col: COLORS[S.c][1], l: S.l, frame: S.frame,
+  deco: i => S.pr && S.prT.includes(i) ? prDeco(prRegion(i), false) : null,
+  after: (i, pq, fq) => {
+   const cx = (pq[0][0] + pq[1][0]) / 2, cy = (pq[0][1] + pq[1][1]) / 2 + fs * 1.4;
+   if (multi && !S.edit) { wx.save(); wx.beginPath(); wx.arc(cx, cy, fs * .8, 0, 7); wx.fillStyle = S.prT.includes(i) ? '#b8895a' : 'rgba(41,42,43,.75)'; wx.fill(); wx.fillStyle = '#fff'; wx.font = `600 ${fs}px Inter, sans-serif`; wx.textAlign = 'center'; wx.textBaseline = 'middle'; wx.fillText(i + 1, cx, cy + 1); wx.restore(); }
+   if (S.edit) {
+    for (const p of pq) { wx.beginPath(); wx.arc(p[0], p[1], Math.max(7, winCv.width / 90), 0, 7); wx.fillStyle = '#b8895a'; wx.fill(); wx.lineWidth = 2; wx.strokeStyle = '#fff'; wx.stroke(); }
+    const m = paneCenter(pq); wx.save(); wx.beginPath(); wx.arc(m[0], m[1], fs, 0, 7); wx.fillStyle = 'rgba(160,40,40,.9)'; wx.fill(); wx.strokeStyle = '#fff'; wx.lineWidth = 3; const z = fs * .4; wx.beginPath(); wx.moveTo(m[0] - z, m[1] - z); wx.lineTo(m[0] + z, m[1] + z); wx.moveTo(m[0] + z, m[1] - z); wx.lineTo(m[0] - z, m[1] + z); wx.stroke(); wx.restore();
+   }
+  }});
+ $('#sdropL').textContent = Math.round(S.drop * 100) + ' %';
+ const parts = printParts(), prTotal = parts.reduce((s, p) => s + printPrice(p[1]), 0);
+ $('#prPrice').textContent = parts.length ? `${tl(prTotal)}${parts.length > 1 ? ` (${parts.length} Plissees)` : ''}` : '–';
+ const canv = S.pr ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit) winCv.style.touchAction = canv;
  const n = panes.length;
- const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${S.pr ? `Ja, ${Math.round(S.ps * 100)} % der Breite, ${tl(printPrice(S.ps))} je Plissee (Motiv sende ich separat)` : 'Nein'}`;
+ const druck = !S.pr ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ') || '–'}${S.split && S.prT.length > 1 ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : ''}, zusammen ${tl(prTotal)} (Motiv sende ich separat)`;
+ const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
  $('#sOrder').href = waUrl(msg);
 }
+const paneCenter = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
+// Bildpunkt -> (u, v) innerhalb eines Vierecks (Umkehrung der bilinearen Abbildung)
+function invQuad(q, x, y) {
+ const B = (u, v) => lerp(lerp(q[0], q[1], u), lerp(q[3], q[2], u), v); let u = .5, v = .5;
+ for (let k = 0; k < 14; k++) {
+  const p = B(u, v), pu = B(u + 1e-3, v), pv = B(u, v + 1e-3), a = (pu[0] - p[0]) / 1e-3, b = (pv[0] - p[0]) / 1e-3, c = (pu[1] - p[1]) / 1e-3, d = (pv[1] - p[1]) / 1e-3, det = a * d - b * c;
+  if (!det) break; const ex = x - p[0], ey = y - p[1]; u += (d * ex - b * ey) / det; v += (a * ey - c * ex) / det;
+ }
+ return [u, v];
+}
+// Punkt im Fensterfoto -> Position im Gesamtmotiv (oder null, wenn kein bedrucktes Plissee getroffen)
+function motifPt(x, y) {
+ for (const i of S.prT) {
+  const pq = S.panes[i]; if (!pq) continue;
+  const fq = [pq[0], pq[1], lerp(pq[1], pq[2], S.drop), lerp(pq[0], pq[3], S.drop)];
+  if (!inQuad(fq, x, y)) continue;
+  const [u, v] = invQuad(fq, x, y), r = prRegion(i); return [r[0] + u * (r[2] - r[0]), r[1] + v * (r[3] - r[1])];
+ }
+ return null;
+}
+const setPs = v => { S.ps = Math.max(.1, Math.min(1, v)); $('#prSize').value = Math.round(S.ps * 100); };
 const cvPt = (cv, e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
-let dragP = null;
+let dragP = null, mDrag = null, rDrag = null;
+const pts = new Map(); let pinch = null;
+const pinchStart = () => { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), ps: S.ps}; mDrag = rDrag = null; };
+const pinchMove = () => { if (!pinch || pts.size < 2) return false; const [a, b] = [...pts.values()]; setPs(pinch.ps * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d); renderStudio(); return true; };
+const ptrEnd = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; dragP = mDrag = rDrag = null; };
 winCv.addEventListener('pointerdown', async e => {
  const p = cvPt(winCv, e);
  if (S.edit) {
-  const r = winCv.width / winCv.getBoundingClientRect().width * 26; let bd = r;
-  S.panes.forEach((q, i) => q.forEach((c, j) => { const dd = Math.hypot(c[0] - p[0], c[1] - p[1]); if (dd < bd) { bd = dd; dragP = [i, j]; } }));
+  // Löschen über das rote ×, sonst Ecke ziehen
+  const r0 = winCv.width / winCv.getBoundingClientRect().width * 26, fs = Math.max(16, winCv.width / 34);
+  const del = S.panes.findIndex(q => { const m = paneCenter(q); return Math.hypot(m[0] - p[0], m[1] - p[1]) < fs * 1.3; });
+  if (del >= 0) { S.panes.splice(del, 1); panesChanged(); renderStudio(); return; }
+  let bd = r0; S.panes.forEach((q, i) => q.forEach((c, j) => { const dd = Math.hypot(c[0] - p[0], c[1] - p[1]); if (dd < bd) { bd = dd; dragP = [i, j]; } }));
   if (dragP) winCv.setPointerCapture(e.pointerId);
   return;
  }
- // Tippen: Scheibe entfernen oder hinzufügen
- const hit = S.panes.findIndex(q => inQuad(q, p[0], p[1]));
- if (hit >= 0) { S.panes.splice(hit, 1); updLayoutBtns(); renderStudio(); return; }
+ if (S.pr) {
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) { pinchStart(); return; }
+  const m = motifPt(p[0], p[1]);
+  if (m) { mDrag = [m[0] - S.px, m[1] - S.py]; winCv.setPointerCapture(e.pointerId); return; }
+ }
+ // Tippen auf ein Plissee entfernt es nicht mehr (Entfernen über „Ecken anpassen“)
+ if (S.panes.some(q => inQuad(q, p[0], p[1]))) { hint(S.pr ? 'Ziehen Sie das Motiv auf einem bedruckten Plissee. Unter „Druck auf“ wählen Sie die Scheiben.' : 'Plissee entfernen: „Ecken anpassen“ wählen und auf das rote × tippen.'); return; }
  if (!S.photo) return;
- try { hint('Scheibe wird gesucht …'); const cv = await loadCV('vendor/opencv.js'), q = cvPaneAt(cv, S.win, p[0], p[1]) || rayPaneAt(S.win, p[0], p[1]); if (q) { S.panes.push(q); updLayoutBtns(); hint('Plissee hinzugefügt. Nochmals tippen entfernt es wieder.'); } else hint('Hier wurde keine Glasscheibe gefunden – nutzen Sie „Ecken anpassen“.'); renderStudio(); } catch (err) { console.warn(err); }
+ try { hint('Scheibe wird gesucht …'); const cv = await loadCV('vendor/opencv.js'), q = cvPaneAt(cv, S.win, p[0], p[1]) || rayPaneAt(S.win, p[0], p[1]); if (q) { S.panes.push(q); panesChanged(); hint('Plissee hinzugefügt. Entfernen über „Ecken anpassen“.'); } else hint('Hier wurde keine Glasscheibe gefunden – nutzen Sie „Ecken anpassen“.'); renderStudio(); } catch (err) { console.warn(err); }
 });
-winCv.addEventListener('pointermove', e => { if (!dragP) return; const p = cvPt(winCv, e); S.panes[dragP[0]][dragP[1]] = [Math.max(0, Math.min(winCv.width, p[0])), Math.max(0, Math.min(winCv.height, p[1]))]; renderStudio(); });
-winCv.addEventListener('pointerup', () => dragP = null);
-let fDrag = null;
-fabCv.addEventListener('pointerdown', e => { if (!S.pr) return; const p = cvPt(fabCv, e); fDrag = [p[0] / fabCv.width - S.px, p[1] / fabCv.height - S.py]; fabCv.setPointerCapture(e.pointerId); });
-fabCv.addEventListener('pointermove', e => { if (!fDrag) return; const p = cvPt(fabCv, e); S.px = Math.max(0, Math.min(1, p[0] / fabCv.width - fDrag[0])); S.py = Math.max(0, Math.min(1, p[1] / fabCv.height - fDrag[1])); renderStudio(); });
-fabCv.addEventListener('pointerup', () => fDrag = null);
-const loadImg = (file, cb) => { if (!file || !file.type.startsWith('image/')) return; const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { cb(im); URL.revokeObjectURL(u); }; im.src = u; };
+winCv.addEventListener('pointermove', e => {
+ if (pts.has(e.pointerId)) { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pinchMove()) return; }
+ const p = cvPt(winCv, e);
+ if (dragP) { S.panes[dragP[0]][dragP[1]] = [Math.max(0, Math.min(winCv.width, p[0])), Math.max(0, Math.min(winCv.height, p[1]))]; renderStudio(); return; }
+ if (mDrag) { const m = motifPt(p[0], p[1]); if (m) { S.px = Math.max(0, Math.min(1, m[0] - mDrag[0])); S.py = Math.max(0, Math.min(1, m[1] - mDrag[1])); renderStudio(); } }
+});
+['pointerup', 'pointercancel'].forEach(t => { winCv.addEventListener(t, ptrEnd); fabCv.addEventListener(t, ptrEnd); });
+const wheelSize = e => { if (!S.pr) return; e.preventDefault(); setPs(S.ps * Math.exp(-e.deltaY * .0015)); renderStudio(); };
+winCv.addEventListener('wheel', e => { const p = cvPt(winCv, e); if (motifPt(p[0], p[1])) wheelSize(e); }, {passive: false});
+fabCv.addEventListener('wheel', wheelSize, {passive: false});
+// Stoffvorschau: Motiv verschieben, an der Ecke ziehen = Größe ändern
+fabCv.addEventListener('pointerdown', e => {
+ if (!S.pr) return;
+ pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { pinchStart(); return; }
+ const p = cvPt(fabCv, e), W = fabCv.width, H = fabCv.height, iw = W * S.ps, ih = iw * S.pr.height / S.pr.width, cx = S.px * W + iw / 2, cy = S.py * H + ih / 2;
+ if (Math.hypot(p[0] - cx, p[1] - cy) < 40) rDrag = {x0: S.px * W, ps: S.ps, d: p[0] - S.px * W};
+ else mDrag = [p[0] / W - S.px, p[1] / H - S.py];
+ fabCv.setPointerCapture(e.pointerId);
+});
+fabCv.addEventListener('pointermove', e => {
+ if (pts.has(e.pointerId)) { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pinchMove()) return; }
+ const p = cvPt(fabCv, e);
+ if (rDrag) { setPs(rDrag.ps * Math.max(.05, p[0] - rDrag.x0) / Math.max(1, rDrag.d)); renderStudio(); }
+ else if (mDrag) { S.px = Math.max(0, Math.min(1, p[0] / fabCv.width - mDrag[0])); S.py = Math.max(0, Math.min(1, p[1] / fabCv.height - mDrag[1])); renderStudio(); }
+});
+let heicLib = null;
+const loadHeic = () => heicLib || (heicLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/heic2any.min.js'; sc.onload = () => ok(window.heic2any); sc.onerror = no; document.head.appendChild(sc); }));
+async function loadImg(file, cb) {
+ if (!file) return;
+ const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+ if (!heic && !file.type.startsWith('image/')) return;
+ let blob = file;
+ const show = b => new Promise((ok, no) => { const u = URL.createObjectURL(b), im = new Image(); im.onload = () => { ok(im); URL.revokeObjectURL(u); }; im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u; });
+ try { cb(await show(blob)); return; } catch (e) { if (!heic) { hint('Dieses Bildformat kann Ihr Browser nicht öffnen.'); return; } }
+ try { hint('iPhone-Foto (HEIC) wird umgewandelt …'); const h = await loadHeic(); blob = await h({blob: file, toType: 'image/jpeg', quality: .9}); if (Array.isArray(blob)) blob = blob[0]; cb(await show(blob)); }
+ catch (e) { console.warn('HEIC', e); hint('Das HEIC-Foto konnte nicht geöffnet werden – bitte als JPG senden.'); }
+}
 $('#winUp').addEventListener('change', e => loadImg(e.target.files[0], im => setWindowImage(im)));
 $('#sfl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setLayout(+b.dataset.c, +b.dataset.r); renderStudio(); });
 $('#winEdit').addEventListener('click', () => { setEdit(!S.edit); renderStudio(); });
-$('#winReset').addEventListener('click', () => { setEdit(false); defaultWindow(); hint('Laden Sie ein Foto hoch – wir erkennen die Glasscheiben automatisch.'); renderStudio(); });
-$('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { S.pr = im; S.px = .5; S.py = .45; $('#prDel').hidden = false; $('#prSizeL').hidden = false; $('#prHint').textContent = 'Verschieben Sie das Motiv auf dem Stoff an die gewünschte Stelle.'; renderStudio(); }));
-$('#prDel').addEventListener('click', () => { S.pr = null; $('#prUp').value = ''; $('#prDel').hidden = true; $('#prSizeL').hidden = true; renderStudio(); });
+$('#winReset').addEventListener('click', async () => { setEdit(false); await defaultWindow(); hint('Beispielfenster mit 2 Flügeln. Laden Sie Ihr eigenes Foto hoch – wir erkennen die Glasscheiben automatisch.'); renderStudio(); });
+$('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { S.pr = im; S.px = .5; S.py = .45; S.prT = S.panes.length ? [0] : []; S.split = false; $('#prDel').hidden = false; $('#prSizeL').hidden = false; updPrTargets(); renderStudio(); }));
+$('#prTgt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = S.panes.length; if (b.dataset.i === 'all') S.prT = S.prT.length === n ? [0] : [...Array(n).keys()]; else { const i = +b.dataset.i; S.prT = S.prT.includes(i) ? S.prT.filter(j => j !== i) : [...S.prT, i].sort((a, b) => a - b); if (!S.prT.length) S.prT = [i]; } if (S.prT.length < 2) S.split = false; updPrTargets(); renderStudio(); });
+$('#prSplit').addEventListener('click', () => { S.split = !S.split; if (S.split) { S.px = .5; S.py = .45; setPs(.8); } updPrTargets(); renderStudio(); });
+$('#prDel').addEventListener('click', () => { S.pr = null; S.split = false; $('#prUp').value = ''; $('#prDel').hidden = true; $('#prSizeL').hidden = true; updPrTargets(); renderStudio(); });
 $('#prSize').addEventListener('input', e => { S.ps = e.target.value / 100; renderStudio(); });
 $('#sdrop').addEventListener('input', e => { S.drop = e.target.value / 100; renderStudio(); });
 $('#scols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === S.c}"></button>`).join('');
@@ -1375,7 +1468,7 @@ const studioColor = i => { S.c = i; $$('#scols button').forEach(b => b.setAttrib
 $('#scols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) studioColor(+b.dataset.i); });
 $('#slight').innerHTML = LIGHT.map(([a, b], i) => `<button data-i="${i}" aria-pressed="${i === S.l}">${a}<small>${b}</small></button>`).join('');
 $('#slight').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.l = +b.dataset.i; $$('#slight button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderStudio(); });
-defaultWindow(); setEdit(false); renderStudio();
+setEdit(false); defaultWindow().then(renderStudio);
 $('#ptry').addEventListener('click', () => { studioColor(st.c); S.l = st.l; $$('#slight button').forEach((x, i) => x.setAttribute('aria-pressed', i === S.l)); renderStudio(); });
 new IntersectionObserver((es, o) => { if (!es[0].isIntersecting || reduce) return; o.disconnect(); dropIn(); }, {threshold: .3}).observe(winCv);
 // router
@@ -1386,7 +1479,7 @@ function route() {
  if (isP) { scrollTo(0, 0); }
  else {
   document.title = 'Masal Plissee Studio';
-  if (rig.parentElement.id !== 'stage') { scene3d.mount($('#stage')); scene3d.setAuto(true); }
+  if (rig.parentElement.id !== 'stage') { scene3d.mount($('#stage')); scene3d.setLight(0); }
   const t = h && document.getElementById(h);
   if (t) requestAnimationFrame(() => t.scrollIntoView({behavior: 'auto'}));
  }
