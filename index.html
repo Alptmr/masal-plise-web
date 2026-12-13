@@ -151,6 +151,7 @@ nav .btn{min-height:42px;padding:0 18px;box-shadow:none}
 #rig{position:absolute;inset:0}
 #c3d{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 45%;border-radius:24px;touch-action:pan-y}
 .ctrl{position:absolute;left:50%;bottom:6px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:rgba(20,20,21,.65);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;font-size:14px;white-space:nowrap;color:#fff}
+.ctrl[hidden]{display:none}
 .ctrl input{accent-color:var(--acc);width:min(170px,34vw);height:28px}
 .chip{position:absolute;top:8px;right:8px;background:rgba(20,20,21,.65);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;display:flex;gap:8px;align-items:center}
 .chip i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
@@ -734,16 +735,24 @@ const SCENES = {
  schlafzimmer: {w: 864, h: 1152, frame: '#3a3c3e', panes: [[[247, 277], [412, 272], [412, 850], [247, 852]], [[453, 263], [637, 258], [637, 847], [453, 848]]]},
  balkontuer: {w: 864, h: 1152, frame: '#f1f0ec', panes: [RQ(305, 255, 508, 890), RQ(552, 242, 632, 902)]},
  dachfenster: {w: 1152, h: 864, frame: '#f2f2f0', panes: [[[450, 150], [705, 150], [685, 392], [465, 395]]]},
- wintergarten: {w: 1152, h: 864, frame: '#3b3e42', panes: [[[592, 462], [700, 440], [700, 720], [592, 662]], [[725, 433], [880, 395], [880, 789], [725, 722]], [[890, 392], [1040, 352], [1040, 856], [890, 793]], [[206, 270], [215, 296], [890, 361], [962, 338]], [[225, 325], [228, 335], [789, 394], [813, 386]], [[235, 356], [237, 363], [717, 417], [735, 411]], [[243, 380], [244, 385], [664, 434], [677, 429]], [[249, 398], [250, 402], [622, 447], [633, 443]], [[254, 413], [255, 416], [589, 457], [598, 455]], [[322, 152], [322, 222], [665, 270], [665, 232]], [[693, 240], [693, 276], [930, 318], [930, 298]]]}
+ // Wintergarten: Plissees sind im Foto montiert (Gemini); umgefärbt wird nur der Stoff über eine Maske
+ wintergarten: {w: 1152, h: 864, frame: '#3b3e42', fixed: true, panes: []}
 };
 // Gegenstände vor dem Fenster (Pflanze, Bett …) als Maske: bleiben vor dem Plissee
-SCENES.wohnzimmer.fgSrc = 'assets/fenster/wohnzimmer-vorne.png'; SCENES.schlafzimmer.fgSrc = 'assets/fenster/schlafzimmer-vorne.png'; SCENES.wintergarten.fgSrc = 'assets/fenster/wintergarten-vorne.png';
+SCENES.wohnzimmer.fgSrc = 'assets/fenster/wohnzimmer-vorne.png'; SCENES.schlafzimmer.fgSrc = 'assets/fenster/schlafzimmer-vorne.png'; SCENES.wintergarten.maskSrc = 'assets/fenster/wintergarten-plissee-maske.png';
 const loadI = src => { const i = new Image(); i.src = src; return [i, i.decode().then(() => true, () => false)]; };
-for (const [k, sc] of Object.entries(SCENES)) { let r; [sc.img, r] = loadI(`assets/fenster/${k}.jpg`); const parts = [r]; if (sc.fgSrc) { let f; [sc.fg, f] = loadI(sc.fgSrc); parts.push(f); } sc.ready = Promise.all(parts).then(a => a[0]); }
+for (const [k, sc] of Object.entries(SCENES)) { let r; [sc.img, r] = loadI(`assets/fenster/${k}.jpg`); const parts = [r]; if (sc.fgSrc) { let f; [sc.fg, f] = loadI(sc.fgSrc); parts.push(f); } if (sc.maskSrc) { let f; [sc.mask, f] = loadI(sc.maskSrc); parts.push(f); } sc.ready = Promise.all(parts).then(a => a[0]); }
 const STD = SCENES.wohnzimmer, stdImg = STD.img, stdReady = STD.ready;
 const rig = $('#rig'), cv = $('#c3d'), drop = $('#drop'), hx = cv.getContext('2d');
 const HS = {col: COLORS[0][1], drop: .62, l: 0, sc: STD};
-function paintHero() { const sc = HS.sc; if (!sc.img.naturalWidth) return; if (cv.width !== sc.w || cv.height !== sc.h) { cv.width = sc.w; cv.height = sc.h; } paintBlinds(hx, sc.img, sc.panes, {drop: HS.drop, col: HS.col, l: HS.l, frame: sc.frame, fg: sc.fg}); }
+// Foto mit fest montierten Plissees: Stoff per Maske einfärben (Faltenschatten bleiben aus dem Foto)
+function paintFixed(ctx, sc, col) {
+ const W = ctx.canvas.width, H = ctx.canvas.height; ctx.clearRect(0, 0, W, H); ctx.drawImage(sc.img, 0, 0, W, H);
+ const t = paintFixed.t || (paintFixed.t = document.createElement('canvas')); t.width = W; t.height = H; const g = t.getContext('2d');
+ g.fillStyle = col; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-in'; g.drawImage(sc.mask, 0, 0, W, H); g.globalCompositeOperation = 'source-over';
+ ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(t, 0, 0); ctx.restore();
+}
+function paintHero() { const sc = HS.sc; if (!sc.img.naturalWidth) return; if (cv.width !== sc.w || cv.height !== sc.h) { cv.width = sc.w; cv.height = sc.h; } $('#rig .ctrl').hidden = !!sc.fixed; if (sc.fixed) { paintFixed(hx, sc, HS.col); return; } paintBlinds(hx, sc.img, sc.panes, {drop: HS.drop, col: HS.col, l: HS.l, frame: sc.frame, fg: sc.fg}); }
 drop.value = HS.drop * 100;
 drop.addEventListener('input', () => { HS.drop = Math.max(.05, drop.value / 100); paintHero(); });
 let scene3d = {
@@ -759,7 +768,7 @@ const thumbCache = {};
 function thumb(k, col) {
  const key = k + col; if (thumbCache[key]) return thumbCache[key];
  const sc = SCENES[k], f = 600 / Math.max(sc.w, sc.h), c = document.createElement('canvas'); c.width = Math.round(sc.w * f); c.height = Math.round(sc.h * f);
- paintBlinds(c.getContext('2d'), sc.img, sc.panes.map(q => q.map(p => [p[0] * f, p[1] * f])), {drop: .55, col, l: 0, frame: sc.frame, fg: sc.fg});
+  if (sc.fixed) paintFixed(c.getContext('2d'), sc, col); else paintBlinds(c.getContext('2d'), sc.img, sc.panes.map(q => q.map(p => [p[0] * f, p[1] * f])), {drop: .55, col, l: 0, frame: sc.frame, fg: sc.fg});
  return thumbCache[key] = c.toDataURL('image/jpeg', .82);
 }
 function fillThumbs() { $$('img.pic[data-col]').forEach(im => { const k = im.dataset.scene || 'wohnzimmer'; if (!im.src) SCENES[k].ready.then(ok => { if (ok && !im.src) im.src = thumb(k, im.dataset.col); }); }); }
