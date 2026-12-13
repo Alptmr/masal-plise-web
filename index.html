@@ -348,7 +348,7 @@ th{width:40%;color:var(--mut);font-weight:500}
 .cwrap canvas{display:block;width:100%;height:auto;touch-action:pan-y}
 .cwrap.fab canvas{cursor:move;max-height:380px;object-fit:contain}
 .prtgt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.prtgt b{margin-right:4px;font-size:14px}
-#prSplit{margin:0 0 10px}#prSplit[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.prmode{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}#prMode button[aria-pressed=true],#prTgt button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .flrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
 .srange{display:grid;gap:6px;margin-top:12px;font-size:14px}
 .srange input{accent-color:var(--acc);min-height:28px;padding:0;border:0;background:none}
@@ -471,10 +471,10 @@ footer a{color:#fff}
    <div class="cdots" id="scols"></div>
    <div class="seg" id="slight" style="margin-top:12px"></div>
    <div class="shead" style="margin-top:22px"><b>3. Druck (optional)</b>
-    <label class="btn sm"><input type="file" id="prUp" accept="image/*,.heic,.heif" hidden>Logo / Foto hinzufügen</label>
+    <label class="btn sm"><input type="file" id="prUp" accept="image/*,.heic,.heif" hidden><span id="prUpT">Logo / Foto hinzufügen</span></label>
     <button class="btn sm ghost" id="prDel" type="button" hidden>Entfernen</button></div>
+   <div class="seg prmode" id="prMode" hidden><button type="button" data-m="each" aria-pressed="true">Je Flügel eigenes Motiv</button><button type="button" data-m="split" aria-pressed="false">Ein Foto auf mehrere Flügel aufteilen</button></div>
    <div class="prtgt seg" id="prTgt" hidden></div>
-   <button type="button" class="btn sm ghost" id="prSplit" aria-pressed="false" hidden>Ein Foto auf die gewählten Scheiben aufteilen</button>
    <div class="cwrap fab"><canvas id="fabCv" aria-label="Druckmotiv auf dem Stoff platzieren"></canvas></div>
    <p class="note" id="prHint">Nach dem Hinzufügen verschieben Sie das Motiv mit dem Finger – direkt auf dem Fenster oder hier auf dem Stoff. Größe: an der Ecke ziehen, mit zwei Fingern zoomen oder den Regler nutzen.</p>
    <label class="srange" id="prSizeL" hidden>Druckgröße · Logodruck: <b id="prPrice"></b><input type="range" id="prSize" min="10" max="100" value="45"></label>
@@ -840,7 +840,14 @@ $('#qp').addEventListener('click', () => { st.q = Math.min(50, st.q + 1); calc()
 $('#tl').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { tab = +b.dataset.i; drawTabs(); } });
 
 // ---------- Am eigenen Fenster testen ----------
-const S = {c: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', pr: null, px: .5, py: .45, ps: .45, edit: false, photo: false, prT: [0], split: false};
+const S = {c: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', edit: false, photo: false, prT: [0], split: false, mot: [], spm: null, act: 0, ps0: .45};
+// Druckmotive: je Flügel ein eigenes (S.mot[i]) oder eines über mehrere Flügel aufgeteilt (S.spm über S.prT).
+// S.pr / S.px / S.py / S.ps zeigen immer auf das gerade bearbeitete Motiv.
+const curM = () => S.split ? S.spm : S.mot[S.act];
+const motOf = i => S.split ? (S.prT.includes(i) ? S.spm : null) : S.mot[i] || null;
+const anyMot = () => S.split ? !!S.spm : S.mot.some(Boolean);
+Object.defineProperty(S, 'pr', {get: () => curM() ? curM().img : null, set: v => { const m = v ? {img: v, px: .5, py: .45, ps: S.ps0} : null; if (S.split) S.spm = m; else S.mot[S.act] = m; }});
+['px', 'py', 'ps'].forEach(k => Object.defineProperty(S, k, {get: () => curM() ? curM()[k] : k === 'ps' ? S.ps0 : k === 'px' ? .5 : .45, set: v => { if (curM()) curM()[k] = v; else if (k === 'ps') S.ps0 = v; }}));
 const winCv = $('#winCv'), wx = winCv.getContext('2d'), fabCv = $('#fabCv'), fx = fabCv.getContext('2d');
 const fabTex = document.createElement('canvas'), tx = fabTex.getContext('2d');
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -1352,58 +1359,66 @@ const bb4 = q => { const xs = q.map(p => p[0]), ys = q.map(p => p[1]); return [M
 const paneName = i => (S.panes.length === 2 && isSideBySide() ? 'Flügel ' : 'Scheibe ') + (i + 1);
 // Ausschnitt einer Scheibe im gemeinsamen Motivbereich (beim Aufteilen) als [u0, v0, u1, v1]
 function prRegion(i) {
- if (!S.split || S.prT.length < 2) return [0, 0, 1, 1];
+ if (!S.split || S.prT.length < 2 || !S.prT.includes(i)) return [0, 0, 1, 1];
  const U = S.prT.map(j => bb4(S.panes[j])), x0 = Math.min(...U.map(b => b[0])), y0 = Math.min(...U.map(b => b[1])), x1 = Math.max(...U.map(b => b[2])), y1 = Math.max(...U.map(b => b[3]));
  const b = bb4(S.panes[i]); return [(b[0] - x0) / (x1 - x0), (b[1] - y0) / (y1 - y0), (b[2] - x0) / (x1 - x0), (b[3] - y0) / (y1 - y0)];
 }
 function unionAspect() {
+ if (!S.split) return S.panes[S.act] ? quadAspect(S.panes[S.act]) : 1;
  const T = S.prT.filter(i => S.panes[i]); if (!T.length) return 1;
- if (!S.split || T.length < 2) return quadAspect(S.panes[T[0]]);
+ if (T.length < 2) return quadAspect(S.panes[T[0]]);
  const U = T.map(j => bb4(S.panes[j])); return Math.max(.2, Math.min(6, (Math.max(...U.map(b => b[2])) - Math.min(...U.map(b => b[0]))) / (Math.max(...U.map(b => b[3])) - Math.min(...U.map(b => b[1])))));
 }
 // Motiv auf eine Stofffläche W×H zeichnen, die den Bereich r des Gesamtmotivs zeigt
-const prDeco = (r, box) => (ctx, W, H) => {
- const VW = W / (r[2] - r[0]), VH = H / (r[3] - r[1]), iw = VW * S.ps, ih = iw * S.pr.height / S.pr.width, x = S.px * VW - iw / 2 - r[0] * VW, y = S.py * VH - ih / 2 - r[1] * VH;
- ctx.drawImage(S.pr, x, y, iw, ih);
+const prDeco = (r, box, m = curM()) => (ctx, W, H) => {
+ const VW = W / (r[2] - r[0]), VH = H / (r[3] - r[1]), iw = VW * m.ps, ih = iw * m.img.height / m.img.width, x = m.px * VW - iw / 2 - r[0] * VW, y = m.py * VH - ih / 2 - r[1] * VH;
+ ctx.drawImage(m.img, x, y, iw, ih);
  if (box) { ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#b8895a'; ctx.lineWidth = 2; ctx.strokeRect(x, y, iw, ih); ctx.setLineDash([]); ctx.fillStyle = '#b8895a'; ctx.fillRect(x + iw - 9, y + ih - 9, 18, 18); ctx.strokeStyle = '#fff'; ctx.strokeRect(x + iw - 9, y + ih - 9, 18, 18); ctx.restore(); }
 };
 // Druckpreis je bedrucktem Plissee: nach Motivbreite auf diesem Plissee
 function printParts() {
- if (!S.pr) return [];
+ if (!S.split) return S.mot.map((m, i) => m && S.panes[i] ? [i, Math.min(1, Math.min(1, m.px + m.ps / 2) - Math.max(0, m.px - m.ps / 2))] : null).filter(p => p && p[1] > 0);
+ if (!S.spm) return [];
  return S.prT.filter(i => S.panes[i]).map(i => { const r = prRegion(i), a = Math.max(r[0], S.px - S.ps / 2), b = Math.min(r[2], S.px + S.ps / 2); return [i, b > a ? Math.min(1, (b - a) / (r[2] - r[0])) : 0]; }).filter(p => p[1] > 0);
 }
 function updPrTargets() {
- const n = S.panes.length, box = $('#prTgt'), sp = $('#prSplit');
- if (!S.pr || !n) { box.hidden = true; sp.hidden = true; return; }
- box.hidden = false;
- box.innerHTML = '<b>Druck auf:</b>' + S.panes.map((_, i) => `<button type="button" data-i="${i}" aria-pressed="${S.prT.includes(i)}">${paneName(i)}</button>`).join('') + (n > 1 ? `<button type="button" data-i="all" aria-pressed="${S.prT.length === n}">Alle</button>` : '');
- sp.hidden = S.prT.length < 2; sp.setAttribute('aria-pressed', S.split);
+ const n = S.panes.length, box = $('#prTgt'), md = $('#prMode');
+ S.act = Math.min(S.act, Math.max(0, n - 1));
+ md.hidden = n < 2; if (n < 2 && S.split) S.split = false;
+ md.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.m === 'split') === S.split));
+ box.hidden = !n;
+ if (S.split) box.innerHTML = '<b>Aufteilen auf:</b>' + S.panes.map((_, i) => `<button type="button" data-i="${i}" aria-pressed="${S.prT.includes(i)}">${paneName(i)}</button>`).join('');
+ else box.innerHTML = (n > 1 ? '<b>Motiv für:</b>' : '') + (n > 1 ? S.panes.map((_, i) => `<button type="button" data-i="${i}" aria-pressed="${i === S.act}">${paneName(i)}${S.mot[i] ? ' ✓' : ''}</button>`).join('') : '');
+ const who = S.split ? 'alle gewählten ' + (isSideBySide() ? 'Flügel' : 'Scheiben') : n > 1 ? paneName(S.act) : '';
+ $('#prUpT').textContent = (S.pr ? 'Anderes Motiv' : 'Logo / Foto') + (who ? ' für ' + who : '') + (S.pr ? '' : ' hinzufügen');
+ $('#prDel').hidden = !S.pr; $('#prSizeL').hidden = !anyMot();
+ if (S.pr) $('#prSize').value = Math.round(S.ps * 100);
 }
 // nach jeder Änderung der Scheiben: Lesereihenfolge (Zeilen, dann links nach rechts) und Druckziele prüfen
 function panesChanged() {
  const c = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
  const hs = S.panes.map(q => bb4(q)[3] - bb4(q)[1]), mh = hs.length ? Math.min(...hs) : 1;
  S.panes.sort((a, b) => { const A = c(a), B = c(b); return Math.abs(A[1] - B[1]) > mh * .5 ? A[1] - B[1] : A[0] - B[0]; });
- S.prT = S.prT.filter(i => i < S.panes.length); if (!S.prT.length && S.panes.length) S.prT = [0];
+ S.prT = S.prT.filter(i => i < S.panes.length); if (!S.prT.length && S.panes.length) S.prT = [0]; S.mot.length = Math.min(S.mot.length, S.panes.length);
  updLayoutBtns(); updPrTargets();
 }
 function renderStudio() {
  if (!S.win) return;
  const panes = S.panes;
- const ar = S.pr ? unionAspect() : panes.length ? quadAspect(panes[0]) : 1, FW = 600;
+ const ar = (S.pr || S.panes.length) ? unionAspect() : panes.length ? quadAspect(panes[0]) : 1, FW = 600;
  fabCv.width = FW; fabCv.height = Math.min(900, Math.round(FW / ar));
  drawFabric(fx, fabCv.width, fabCv.height, 24, COLORS[S.c][1], S.pr && prDeco([0, 0, 1, 1], true));
- if (S.pr && S.split && S.prT.length > 1) { // Trennlinien der Scheiben im Gesamtmotiv
+ if (S.split && S.spm && S.prT.length > 1) { // Trennlinien der Scheiben im Gesamtmotiv
   fx.save(); fx.strokeStyle = 'rgba(41,42,43,.8)'; fx.lineWidth = 3; fx.setLineDash([10, 8]);
   for (const i of S.prT) { const r = prRegion(i); fx.strokeRect(r[0] * FW, r[1] * fabCv.height, (r[2] - r[0]) * FW, (r[3] - r[1]) * fabCv.height); }
   fx.restore();
  }
- const multi = S.pr && panes.length > 1, fs = Math.max(16, winCv.width / 34);
+ const multi = panes.length > 1, fs = Math.max(16, winCv.width / 34);
  paintBlinds(wx, S.win, panes, {drop: S.drop, col: COLORS[S.c][1], l: S.l, frame: S.frame, fg: S.fg,
-  deco: i => S.pr && S.prT.includes(i) ? prDeco(prRegion(i), false) : null,
+  deco: i => motOf(i) ? prDeco(prRegion(i), false, motOf(i)) : null,
   after: (i, pq, fq) => {
    const cx = (pq[0][0] + pq[1][0]) / 2, cy = (pq[0][1] + pq[1][1]) / 2 + fs * 1.4;
-   if (multi && !S.edit) { wx.save(); wx.beginPath(); wx.arc(cx, cy, fs * .8, 0, 7); wx.fillStyle = S.prT.includes(i) ? '#b8895a' : 'rgba(41,42,43,.75)'; wx.fill(); wx.fillStyle = '#fff'; wx.font = `600 ${fs}px Inter, sans-serif`; wx.textAlign = 'center'; wx.textBaseline = 'middle'; wx.fillText(i + 1, cx, cy + 1); wx.restore(); }
+   if (multi && !S.edit) { wx.save(); wx.beginPath(); wx.arc(cx, cy, fs * .8, 0, 7); wx.fillStyle = (S.split ? S.prT.includes(i) : i === S.act) ? '#b8895a' : 'rgba(41,42,43,.75)'; wx.fill(); wx.fillStyle = '#fff'; wx.font = `600 ${fs}px Inter, sans-serif`; wx.textAlign = 'center'; wx.textBaseline = 'middle'; wx.fillText(i + 1, cx, cy + 1); wx.restore(); }
    if (S.edit) {
     for (const p of pq) { wx.beginPath(); wx.arc(p[0], p[1], Math.max(7, winCv.width / 90), 0, 7); wx.fillStyle = '#b8895a'; wx.fill(); wx.lineWidth = 2; wx.strokeStyle = '#fff'; wx.stroke(); }
     const m = paneCenter(pq); wx.save(); wx.beginPath(); wx.arc(m[0], m[1], fs, 0, 7); wx.fillStyle = 'rgba(160,40,40,.9)'; wx.fill(); wx.strokeStyle = '#fff'; wx.lineWidth = 3; const z = fs * .4; wx.beginPath(); wx.moveTo(m[0] - z, m[1] - z); wx.lineTo(m[0] + z, m[1] + z); wx.moveTo(m[0] + z, m[1] - z); wx.lineTo(m[0] - z, m[1] + z); wx.stroke(); wx.restore();
@@ -1413,9 +1428,9 @@ function renderStudio() {
  $('#sdropL').textContent = Math.round(S.drop * 100) + ' %';
  const parts = printParts(), prTotal = parts.reduce((s, p) => s + printPrice(p[1]), 0);
  $('#prPrice').textContent = parts.length ? `${tl(prTotal)}${parts.length > 1 ? ` (${parts.length} Plissees)` : ''}` : '–';
- const canv = S.pr ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit && !S.fgMode) winCv.style.touchAction = canv;
+ const canv = anyMot() ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit && !S.fgMode) winCv.style.touchAction = canv;
  const n = panes.length;
- const druck = !S.pr ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ') || '–'}${S.split && S.prT.length > 1 ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : ''}, zusammen ${tl(prTotal)} (Motiv sende ich separat)`;
+ const druck = !parts.length ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ')}${S.split ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : parts.length > 1 ? ' (je Plissee eigenes Motiv)' : ''}, zusammen ${tl(prTotal)} (Motive sende ich separat)`;
  const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
  $('#sOrder').href = waUrl(msg);
 }
@@ -1430,11 +1445,13 @@ function invQuad(q, x, y) {
  return [u, v];
 }
 // Punkt im Fensterfoto -> Position im Gesamtmotiv (oder null, wenn kein bedrucktes Plissee getroffen)
-function motifPt(x, y) {
- for (const i of S.prT) {
-  const pq = S.panes[i]; if (!pq) continue;
+function motifPt(x, y, lock) {
+ const L = S.split ? S.prT : lock ? [S.act] : S.panes.map((_, i) => i).filter(i => S.mot[i]);
+ for (const i of L) {
+  const pq = S.panes[i]; if (!pq || !motOf(i)) continue;
   const fq = [pq[0], pq[1], lerp(pq[1], pq[2], S.drop), lerp(pq[0], pq[3], S.drop)];
   if (!inQuad(fq, x, y)) continue;
+  if (!S.split && S.act !== i) { S.act = i; updPrTargets(); }
   const [u, v] = invQuad(fq, x, y), r = prRegion(i); return [r[0] + u * (r[2] - r[0]), r[1] + v * (r[3] - r[1])];
  }
  return null;
@@ -1451,7 +1468,7 @@ const fgPush = () => { fgStack.push(S.fg.getContext('2d').getImageData(0, 0, S.f
 function setFgMode(on) {
  S.fgMode = on; $('#winFg').setAttribute('aria-pressed', on); $('#winFg').textContent = on ? 'Fertig' : 'Gegenstand vorne';
  if (on) { setEdit(false); winCv.style.touchAction = 'none'; hint('Tippen Sie auf eine Pflanze, ein Möbelstück o. Ä. vor dem Fenster – oder malen Sie mit dem Finger darüber. Es bleibt dann vor dem Plissee.'); }
- else if (!S.edit) winCv.style.touchAction = S.pr ? 'none' : 'pan-y';
+ else if (!S.edit) winCv.style.touchAction = anyMot() ? 'none' : 'pan-y';
 }
 // Zauberstab: zusammenhängende, ähnlich gefärbte Fläche ab dem Tipp-Punkt
 function fgWand(x, y) {
@@ -1535,14 +1552,16 @@ winCv.addEventListener('pointerdown', async e => {
   if (dragP) winCv.setPointerCapture(e.pointerId);
   return;
  }
- if (S.pr) {
+ if (anyMot()) {
   pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (pts.size === 2) { pinchStart(); return; }
   const m = motifPt(p[0], p[1]);
-  if (m) { mDrag = [m[0] - S.px, m[1] - S.py]; winCv.setPointerCapture(e.pointerId); return; }
+  if (m) { mDrag = [m[0] - S.px, m[1] - S.py]; winCv.setPointerCapture(e.pointerId); renderStudio(); return; }
  }
+ const hit = S.panes.findIndex(q => inQuad(q, p[0], p[1]));
+ if (hit >= 0 && !S.split && S.panes.length > 1 && S.act !== hit) { S.act = hit; updPrTargets(); renderStudio(); hint(`${paneName(hit)} gewählt – unter „3. Druck“ ein eigenes Motiv dafür hinzufügen.`); return; }
  // Tippen auf ein Plissee entfernt es nicht mehr (Entfernen über „Ecken anpassen“)
- if (S.panes.some(q => inQuad(q, p[0], p[1]))) { hint(S.pr ? 'Ziehen Sie das Motiv auf einem bedruckten Plissee. Unter „Druck auf“ wählen Sie die Scheiben.' : 'Plissee entfernen: „Ecken anpassen“ wählen und auf das rote × tippen.'); return; }
+ if (S.panes.some(q => inQuad(q, p[0], p[1]))) { hint(anyMot() ? 'Ziehen Sie das Motiv auf einem bedruckten Plissee, um es zu verschieben.' : 'Plissee entfernen: „Ecken anpassen“ wählen und auf das rote × tippen.'); return; }
  if (!S.photo) return;
  try { hint('Scheibe wird gesucht …'); const cv = await loadCV('vendor/opencv.js'), q = cvPaneAt(cv, S.win, p[0], p[1]) || rayPaneAt(S.win, p[0], p[1]); if (q) { S.panes.push(q); panesChanged(); hint('Plissee hinzugefügt. Entfernen über „Ecken anpassen“.'); } else hint('Hier wurde keine Glasscheibe gefunden – nutzen Sie „Ecken anpassen“.'); renderStudio(); } catch (err) { console.warn(err); }
 });
@@ -1551,7 +1570,7 @@ winCv.addEventListener('pointermove', e => {
  if (pts.has(e.pointerId)) { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pinchMove()) return; }
  const p = cvPt(winCv, e);
  if (dragP) { S.panes[dragP[0]][dragP[1]] = [Math.max(0, Math.min(winCv.width, p[0])), Math.max(0, Math.min(winCv.height, p[1]))]; renderStudio(); return; }
- if (mDrag) { const m = motifPt(p[0], p[1]); if (m) { S.px = Math.max(0, Math.min(1, m[0] - mDrag[0])); S.py = Math.max(0, Math.min(1, m[1] - mDrag[1])); renderStudio(); } }
+ if (mDrag) { const m = motifPt(p[0], p[1], true); if (m) { S.px = Math.max(0, Math.min(1, m[0] - mDrag[0])); S.py = Math.max(0, Math.min(1, m[1] - mDrag[1])); renderStudio(); } }
 });
 winCv.addEventListener('pointerup', () => { if (!fgDraw) return; const d = fgDraw; fgDraw = null; if (!d.moved) { if (fgWand(d.p0[0], d.p0[1])) hint('Freigestellt. Weitere Gegenstände antippen oder übermalen – „Fertig“, wenn alles passt.'); else hint('Hier konnte nichts freigestellt werden – malen Sie mit dem Finger darüber.'); } renderStudio(); });
 ['pointerup', 'pointercancel'].forEach(t => { winCv.addEventListener(t, ptrEnd); fabCv.addEventListener(t, ptrEnd); });
@@ -1576,7 +1595,7 @@ fabCv.addEventListener('pointermove', e => {
  else if (mDrag) { S.px = Math.max(0, Math.min(1, p[0] / fabCv.width - mDrag[0])); S.py = Math.max(0, Math.min(1, p[1] / fabCv.height - mDrag[1])); renderStudio(); }
 });
 let heicLib = null;
-const loadHeic = () => heicLib || (heicLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/heic2any.min.js'; sc.onload = () => ok(window.heic2any); sc.onerror = no; document.head.appendChild(sc); }));
+const loadHeic = () => heicLib || (heicLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/heic-to.js'; sc.onload = () => ok(window.HeicTo); sc.onerror = no; document.head.appendChild(sc); }));
 async function loadImg(file, cb) {
  if (!file) return;
  const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
@@ -1584,17 +1603,18 @@ async function loadImg(file, cb) {
  let blob = file;
  const show = b => new Promise((ok, no) => { const u = URL.createObjectURL(b), im = new Image(); im.onload = () => { ok(im); URL.revokeObjectURL(u); }; im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u; });
  try { cb(await show(blob)); return; } catch (e) { if (!heic) { hint('Dieses Bildformat kann Ihr Browser nicht öffnen.'); return; } }
- try { hint('iPhone-Foto (HEIC) wird umgewandelt …'); const h = await loadHeic(); blob = await h({blob: file, toType: 'image/jpeg', quality: .9}); if (Array.isArray(blob)) blob = blob[0]; cb(await show(blob)); }
+ try { hint('iPhone-Foto (HEIC) wird umgewandelt …'); const h = await loadHeic(); blob = await h({blob: file, type: 'image/jpeg', quality: .9}); cb(await show(blob)); }
  catch (e) { console.warn('HEIC', e); hint('Das HEIC-Foto konnte nicht geöffnet werden – bitte als JPG senden.'); }
 }
 $('#winUp').addEventListener('change', e => loadImg(e.target.files[0], im => setWindowImage(im)));
 $('#sfl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setLayout(+b.dataset.c, +b.dataset.r); renderStudio(); });
 $('#winEdit').addEventListener('click', () => { setEdit(!S.edit); renderStudio(); });
 $('#winReset').addEventListener('click', async () => { setEdit(false); await defaultWindow(); hint('Beispielfenster mit 2 Flügeln. Laden Sie Ihr eigenes Foto hoch – wir erkennen die Glasscheiben automatisch.'); renderStudio(); });
-$('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { S.pr = im; S.px = .5; S.py = .45; S.prT = S.panes.length ? [0] : []; S.split = false; $('#prDel').hidden = false; $('#prSizeL').hidden = false; updPrTargets(); renderStudio(); }));
-$('#prTgt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = S.panes.length; if (b.dataset.i === 'all') S.prT = S.prT.length === n ? [0] : [...Array(n).keys()]; else { const i = +b.dataset.i; S.prT = S.prT.includes(i) ? S.prT.filter(j => j !== i) : [...S.prT, i].sort((a, b) => a - b); if (!S.prT.length) S.prT = [i]; } if (S.prT.length < 2) S.split = false; updPrTargets(); renderStudio(); });
-$('#prSplit').addEventListener('click', () => { S.split = !S.split; if (S.split) { S.px = .5; S.py = .45; setPs(.8); } updPrTargets(); renderStudio(); });
-$('#prDel').addEventListener('click', () => { S.pr = null; S.split = false; $('#prUp').value = ''; $('#prDel').hidden = true; $('#prSizeL').hidden = true; updPrTargets(); renderStudio(); });
+$('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { const n = S.panes.length; if (S.split && S.prT.length < 2) S.prT = [...Array(n).keys()]; S.pr = im; if (S.split) { S.ps = .8; } e.target.value = ''; updPrTargets(); renderStudio(); }));
+$('#prTgt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; if (S.split) { S.prT = S.prT.includes(i) ? S.prT.filter(j => j !== i) : [...S.prT, i].sort((a, b) => a - b); if (!S.prT.length) S.prT = [i]; } else S.act = i; updPrTargets(); renderStudio(); });
+$('#prMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.split = b.dataset.m === 'split'; if (S.split && S.prT.length < 2) S.prT = [...Array(S.panes.length).keys()]; updPrTargets(); renderStudio(); hint(S.split ? 'Laden Sie ein Foto hoch – es wird über die gewählten Flügel aufgeteilt.' : 'Wählen Sie einen Flügel und laden Sie dafür ein eigenes Motiv hoch.'); });
+
+$('#prDel').addEventListener('click', () => { S.pr = null; $('#prUp').value = ''; updPrTargets(); renderStudio(); });
 $('#prSize').addEventListener('input', e => { S.ps = e.target.value / 100; renderStudio(); });
 $('#sdrop').addEventListener('input', e => { S.drop = e.target.value / 100; renderStudio(); });
 $('#scols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === S.c}"></button>`).join('');
