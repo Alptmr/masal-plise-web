@@ -438,8 +438,8 @@ footer a{color:#fff}
     <button class="btn sm ghost" id="winReset" type="button">Standardfenster</button></div>
    <div class="cwrap"><canvas id="winCv" aria-label="Plissee-Vorschau auf dem Fenster"></canvas></div>
    <div class="flrow"><div class="seg" id="sfl" aria-label="Fensteraufteilung"><button type="button" data-c="1" data-r="1" title="1 Feld"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="3" width="22" height="24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="1" title="2 Flügel nebeneinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="1" data-r="2" title="2 Felder übereinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="2" title="4 Felder (2 × 2)"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24M4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
-   <button class="btn sm ghost" id="winEdit" type="button" aria-pressed="false">Position anpassen</button></div>
-   <p class="note" id="winHint">Laden Sie ein Foto hoch – wir erkennen das Fenster automatisch.</p>
+   <button class="btn sm ghost" id="winEdit" type="button" aria-pressed="false">Ecken anpassen</button></div>
+   <p class="note" id="winHint">Laden Sie ein Foto hoch – wir erkennen die Glasscheiben automatisch.</p>
    <label class="srange">Plissee: <span id="sdropL">%70</span><input type="range" id="sdrop" min="5" max="100" value="70"></label>
   </div>
   <div class="spane">
@@ -896,11 +896,12 @@ $('#qm').addEventListener('click', () => { st.q = Math.max(1, st.q - 1); calc();
 $('#qp').addEventListener('click', () => { st.q = Math.min(50, st.q + 1); calc(); });
 $('#tl').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { tab = +b.dataset.i; drawTabs(); } });
 
-// ---------- Pencerende dene ----------
-const S = {c: 0, l: 1, drop: .7, win: null, q: null, pr: null, px: .5, py: .45, ps: .45, fl: 2, rows: 1, split: .5, gap: .03, tsplit: .5, tgap: .03};
+// ---------- Am eigenen Fenster testen ----------
+const S = {c: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', pr: null, px: .5, py: .45, ps: .45, edit: false, photo: false};
 const winCv = $('#winCv'), wx = winCv.getContext('2d'), fabCv = $('#fabCv'), fx = fabCv.getContext('2d');
 const fabTex = document.createElement('canvas'), tx = fabTex.getContext('2d');
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const rectQ = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 function defaultWindow() {
  winCv.width = 960; winCv.height = 720;
  const c = document.createElement('canvas'); c.width = 960; c.height = 720; const g = c.getContext('2d');
@@ -914,21 +915,96 @@ function defaultWindow() {
  g.fillStyle = '#fbfaf8'; g.fillRect(474, 92, 12, 466);
  g.fillStyle = '#f2efea'; g.fillRect(230, 580, 500, 22);
  g.fillStyle = '#7c6a58'; g.fillRect(110, 470, 70, 130); g.fillStyle = '#6f9d73'; g.beginPath(); g.arc(145, 440, 58, 0, 7); g.fill();
- S.win = c; S.q = [[272, 92], [688, 92], [688, 558], [272, 558]]; S.split = .5; S.gap = .03; setFl(2, 1);
+ S.win = c; S.photo = false; S.frame = '#f4f2ee';
+ S.panes = [rectQ(272, 92, 474, 558), rectQ(486, 92, 688, 558)];
+ updLayoutBtns();
 }
-function setWindowImage(img) {
+const hint = t => { $('#winHint').textContent = t; };
+async function setWindowImage(img) {
  const k = Math.min(1, 1200 / img.width);
  winCv.width = Math.round(img.width * k); winCv.height = Math.round(img.height * k);
- const c = document.createElement('canvas'); c.width = winCv.width; c.height = winCv.height; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
- S.win = c; const W = c.width, H = c.height;
- const det = detectWindow(c); S.q = det.q; S.split = det.split || .5; S.gap = det.gap || .03; S.tsplit = det.tsplit || .5; S.tgap = det.tgap || .03; setFl(det.split ? 2 : 1, det.tsplit ? 2 : 1); setEdit(false);
- $('#winHint').textContent = `Fenster automatisch erkannt: ${layoutName()}. Stimmt das nicht, unten umstellen.`;
+ const c = document.createElement('canvas'); c.width = winCv.width; c.height = winCv.height; c.getContext('2d', {willReadFrequently: true}).drawImage(img, 0, 0, c.width, c.height);
+ S.win = c; S.photo = true; S.panes = []; setEdit(false);
+ hint('Fenster wird erkannt …'); renderStudio();
+ let panes = null;
+ try { const cv = await loadCV('vendor/opencv.js'); panes = cvPanes(cv, c); } catch (e) { console.warn('OpenCV', e); }
+ if (!panes || !panes.length) panes = gridPanes(detectWindow(c));
+ S.panes = panes; S.frame = frameColor(c, panes);
+ updLayoutBtns();
+ hint(`${panes.length} ${panes.length === 1 ? 'Glasscheibe' : 'Glasscheiben'} erkannt. Tippen Sie auf eine Scheibe, um dort ein Plissee hinzuzufügen oder zu entfernen.`);
  dropIn();
 }
-function setFl(c, r = S.rows) { S.fl = c; S.rows = r; $$('#sfl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === c && +b.dataset.r === r)); }
-const layoutName = () => S.fl * S.rows === 1 ? '1 Feld' : S.rows === 1 ? '2 Flügel nebeneinander' : S.fl === 1 ? '2 Felder übereinander' : '4 Felder (2 × 2)';
-function setEdit(on) { S.edit = on; $('#winEdit').setAttribute('aria-pressed', on); $('#winEdit').textContent = on ? 'Fertig' : 'Position anpassen'; winCv.style.cursor = on ? 'crosshair' : 'default'; winCv.style.touchAction = on ? 'none' : 'pan-y'; }
-function dropIn() { if (reduce) return; const t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / 1400); S.drop = .05 + .65 * (1 - (1 - k) ** 3); $('#sdrop').value = S.drop * 100; renderStudio(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+// Rückfall ohne OpenCV: Raster aus der Helligkeits-/Kantenerkennung
+function gridPanes(det) {
+ const Q = det.q, P = (u, v) => lerp(lerp(Q[0], Q[1], u), lerp(Q[3], Q[2], u), v), sub = (u0, u1, v0, v1) => [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
+ const us = det.split ? [[0, det.split - det.gap / 2], [det.split + det.gap / 2, 1]] : [[0, 1]], vs = det.tsplit ? [[0, det.tsplit - det.tgap / 2], [det.tsplit + det.tgap / 2, 1]] : [[0, 1]];
+ const out = []; for (const [v0, v1] of vs) for (const [u0, u1] of us) out.push(sub(u0, u1, v0, v1)); return out;
+}
+// Rahmenfarbe direkt außerhalb der Scheiben (für passende Schienen)
+function frameColor(c, panes) {
+ const g = c.getContext('2d', {willReadFrequently: true}), px = [];
+ for (const q of panes) { const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4; for (const p of q) { const x = Math.round(p[0] + Math.sign(p[0] - cx) * 6), y = Math.round(p[1] + Math.sign(p[1] - cy) * 6); if (x >= 0 && y >= 0 && x < c.width && y < c.height) px.push(g.getImageData(x, y, 1, 1).data); } }
+ if (!px.length) return '#292a2b';
+ const m = [0, 1, 2].map(i => px.map(p => p[i]).sort((a, b) => a - b)[px.length >> 1]);
+ return `rgb(${m[0]},${m[1]},${m[2]})`;
+}
+// Fensteraufteilung als Rückfall: Raster im Umriss aller Scheiben
+function bounds() { const xs = S.panes.flat().map(p => p[0]), ys = S.panes.flat().map(p => p[1]); return S.panes.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [winCv.width * .3, winCv.height * .2, winCv.width * .7, winCv.height * .75]; }
+function setLayout(c, r) {
+ const [x0, y0, x1, y1] = bounds(), gw = (x1 - x0) * .03, gh = (y1 - y0) * .03, out = [];
+ for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) { const a = x0 + (x1 - x0) * i / c + (i ? gw / 2 : 0), b = x0 + (x1 - x0) * (i + 1) / c - (i < c - 1 ? gw / 2 : 0), d = y0 + (y1 - y0) * j / r + (j ? gh / 2 : 0), e = y0 + (y1 - y0) * (j + 1) / r - (j < r - 1 ? gh / 2 : 0); out.push(rectQ(a, d, b, e)); }
+ S.panes = out; updLayoutBtns();
+}
+function updLayoutBtns() { const n = S.panes.length; $$('#sfl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c * +b.dataset.r === n && (n !== 2 || ((+b.dataset.c === 2) === isSideBySide())))); }
+function isSideBySide() { if (S.panes.length !== 2) return false; const [a, b] = S.panes.map(q => q[0]); return Math.abs(a[1] - b[1]) < Math.abs(a[0] - b[0]); }
+const layoutName = () => { const n = S.panes.length; return n === 1 ? '1 Scheibe' : n === 2 ? (isSideBySide() ? '2 Flügel nebeneinander' : '2 Felder übereinander') : `${n} Scheiben`; };
+function setEdit(on) { S.edit = on; $('#winEdit').setAttribute('aria-pressed', on); $('#winEdit').textContent = on ? 'Fertig' : 'Ecken anpassen'; winCv.style.touchAction = on ? 'none' : 'pan-y'; }
+function dropIn() { if (reduce) { renderStudio(); return; } const t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / 1400); S.drop = .05 + .65 * (1 - (1 - k) ** 3); $('#sdrop').value = S.drop * 100; renderStudio(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+// Scheibe per Fingertipp: Flutfüllung ab dem angetippten Punkt
+function cvPaneAt(cv, src, x, y) {
+ const MAXW = 640, k = Math.min(1, MAXW / src.width), W = Math.round(src.width * k), H = Math.round(src.height * k);
+ const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(src, 0, 0, W, H);
+ const img = cv.imread(c), rgb = new cv.Mat(); cv.cvtColor(img, rgb, cv.COLOR_RGBA2RGB); cv.medianBlur(rgb, rgb, 7);
+ const mask = cv.Mat.zeros(H + 2, W + 2, cv.CV_8U), rect = new cv.Rect();
+ const flags = 4 | (255 << 8) | cv.FLOODFILL_MASK_ONLY | cv.FLOODFILL_FIXED_RANGE;
+ let quad = null;
+ for (const tol of [10, 15, 21, 28]) {
+  mask.setTo(new cv.Scalar(0));
+  cv.floodFill(rgb, mask, new cv.Point(Math.round(x * k), Math.round(y * k)), new cv.Scalar(0, 0, 0), rect, new cv.Scalar(tol, tol, tol), new cv.Scalar(tol, tol, tol), flags);
+  const area = cv.countNonZero(mask); if (area < W * H * .01) continue; if (area > W * H * .45 || rect.x <= 1 || rect.y <= 1 || rect.x + rect.width >= W - 1 || rect.y + rect.height >= H - 1) break;
+  const ker = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(9, 9)); cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, ker); ker.delete();
+  const cs = new cv.MatVector(), hi = new cv.Mat(); cv.findContours(mask, cs, hi, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+  let bi = -1, ba = 0; for (let i = 0; i < cs.size(); i++) { const a = cv.contourArea(cs.get(i)); if (a > ba) { ba = a; bi = i; } }
+  if (bi >= 0) {
+   const ct = cs.get(bi), hull = new cv.Mat(); cv.convexHull(ct, hull);
+   const ap = new cv.Mat(); cv.approxPolyDP(hull, ap, .04 * cv.arcLength(hull, true), true);
+   if (ap.rows === 4) { const p = []; for (let j = 0; j < 4; j++) p.push([ap.data32S[j * 2] - 1, ap.data32S[j * 2 + 1] - 1]); quad = orderQuad(p, 1 / k); }
+   else { const rr = cv.minAreaRect(hull), pts = cv.RotatedRect.points(rr); quad = orderQuad(pts.map(p => [p.x - 1, p.y - 1]), 1 / k); }
+   hull.delete(); ap.delete();
+  }
+  cs.delete(); hi.delete();
+  if (quad) { const qb = bbox(quad); if ((qb.x1 - qb.x0) * (qb.y1 - qb.y0) > src.width * src.height * .45) quad = null; else break; }
+ }
+ img.delete(); rgb.delete(); mask.delete();
+ return quad;
+}
+// Rückfall beim Tippen: vom Punkt aus in alle Richtungen bis zum Rahmen (Farbwechsel) laufen
+function rayPaneAt(src, x, y) {
+ const k = Math.min(1, 400 / src.width), W = Math.round(src.width * k), H = Math.round(src.height * k), c = document.createElement('canvas'); c.width = W; c.height = H;
+ const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(src, 0, 0, W, H); const D = g.getImageData(0, 0, W, H).data;
+ const px = (a, b) => { a = Math.round(a); b = Math.round(b); if (a < 0 || b < 0 || a >= W || b >= H) return null; const i = (b * W + a) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+ const avg = (a, b, hx, hy) => { let r = [0, 0, 0], n = 0; for (let o = -3; o <= 3; o++) { const p = px(a + hx * o, b + hy * o); if (p) { r[0] += p[0]; r[1] += p[1]; r[2] += p[2]; n++; } } return n ? r.map(v => v / n) : null; };
+ const cx = x * k, cy = y * k, ref = avg(cx, cy, 1, 0), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+ if (!ref) return null;
+ const run = (dx, dy, ox, oy) => { let t = 0, miss = 0; for (; t < Math.max(W, H); t++) { const p = avg(cx + ox + dx * t, cy + oy + dy * t, dy, dx); if (!p) return null; if (dist(p, ref) > 55) { if (++miss >= 3) return t - miss; } else miss = 0; } return null; };
+ const med = a => { const v = a.filter(z => z != null).sort((p, q) => p - q); return v.length >= 2 ? v[v.length >> 1] : null; };
+ const offs = [-12, -6, 0, 6, 12];
+ const r = med(offs.map(o => run(1, 0, 0, o))), l = med(offs.map(o => run(-1, 0, 0, o))), d = med(offs.map(o => run(0, 1, o, 0))), u = med(offs.map(o => run(0, -1, o, 0)));
+ if ([r, l, d, u].some(v => v == null) || r + l < W * .08 || u + d < H * .08) return null;
+ return rectQ((cx - l) / k, (cy - u) / k, (cx + r) / k, (cy + d) / k);
+}
+const inQuad = (q, x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], cr = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (cr) { if (s && Math.sign(cr) !== s) return false; s = Math.sign(cr); } } return true; };
+// Fortsetzung: alte Helligkeits-/Kantenerkennung als Rückfall
 // Automatische Fenstererkennung: sucht das Rechteck, dessen vier Seiten auf starken Rahmenkanten liegen
 function detectWindow(src) {
  const w = 200, h = Math.max(40, Math.round(src.height / src.width * 200)), c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -1051,26 +1127,160 @@ function detectWindow(src) {
  const k = src.width / w;
  return {q: [[m.x0 * k, m.y0 * k], [m.x1 * k, m.y0 * k], [m.x1 * k, m.y1 * k], [m.x0 * k, m.y1 * k]], split, gap, tsplit, tgap};
 }
-function quadAspect(q = S.q) { w = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, h = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2; return Math.max(.2, Math.min(5, w / h)); }
+
+// Fensterscheiben-Erkennung mit OpenCV.js: geschlossene Vierecke (Scheiben) finden und als Gruppe zurückgeben
+let cvReady = null;
+function loadCV(src) {
+ if (cvReady) return cvReady;
+ cvReady = new Promise((res, rej) => {
+  const s = document.createElement('script'); s.src = src; s.async = true;
+  s.onload = () => { let n = 0; const tick = async () => { const c = window.cv; if (c && c.Mat && c.imread) { const m = c; delete m.then; return res(m); } if (++n > 600) return rej(new Error('OpenCV timeout')); setTimeout(tick, 50); }; tick(); };
+  s.onerror = rej; document.head.appendChild(s);
+ });
+ return cvReady;
+}
+function cvPanes(cv, src) {
+ const MAXW = 640, k = Math.min(1, MAXW / src.width), W = Math.round(src.width * k), H = Math.round(src.height * k);
+ const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', {willReadFrequently: true}).drawImage(src, 0, 0, W, H);
+ const img = cv.imread(c), gray = new cv.Mat(), edges = new cv.Mat(), PX = c.getContext('2d').getImageData(0, 0, W, H).data;
+ const col = (x, y) => { x = Math.round(x * k); y = Math.round(y * k); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return [PX[i], PX[i + 1], PX[i + 2]]; };
+ const cd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+ cv.cvtColor(img, gray, cv.COLOR_RGBA2GRAY);
+ cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0);
+ const area0 = W * H, cands = [];
+ const tryEdges = (lo, hi) => {
+  cv.Canny(gray, edges, lo, hi);
+  const kern = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3));
+  cv.dilate(edges, edges, kern); kern.delete();
+  const cs = new cv.MatVector(), hier = new cv.Mat();
+  cv.findContours(edges, cs, hier, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
+  for (let i = 0; i < cs.size(); i++) {
+   const ct = cs.get(i), a = cv.contourArea(ct);
+   if (a < area0 * .012 || a > area0 * .7) { ct.delete(); continue; }
+   const ap = new cv.Mat(); cv.approxPolyDP(ct, ap, .03 * cv.arcLength(ct, true), true);
+   if (ap.rows === 4 && cv.isContourConvex(ap)) {
+    const p = []; for (let j = 0; j < 4; j++) p.push([ap.data32S[j * 2], ap.data32S[j * 2 + 1]]);
+    const rr = cv.minAreaRect(ap), rectA = rr.size.width * rr.size.height;
+    const pa = Math.abs(cv.contourArea(ap));
+    if (pa / rectA > .82) { const q = orderQuad(p, 1 / k), ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), dA = (x, y) => { let d = Math.abs(x - y) % Math.PI; return Math.min(d, Math.PI - d); };
+     const vOk = dA(ang(q[0], q[3]), ang(q[1], q[2])) < .25, hOk = dA(ang(q[0], q[1]), ang(q[3], q[2])) < .12, vert = Math.abs(Math.cos(ang(q[0], q[3]))) < .4;
+     if (vOk && hOk && vert) cands.push(q); }
+   }
+   ap.delete(); ct.delete();
+  }
+  cs.delete(); hier.delete();
+ };
+ tryEdges(70, 180); tryEdges(40, 120); tryEdges(20, 60);
+ // Kantenkarte (aus dem feinsten Durchlauf) für Prüfungen merken
+ const E = new Uint8Array(edges.data), inE = (x, y) => { x = Math.round(x * k); y = Math.round(y * k); if (x < 0 || y < 0 || x >= W || y >= H) return 0; return E[y * W + x] > 0; };
+ const support = q => { let hit = 0, n = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; for (let t = .04; t < .97; t += .04) { n++; if (inE(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) hit++; } } return hit / n; };
+ // Helligkeit innerhalb jeder Scheibe
+ for (const q of cands) { const b = bbox(q); q.area = polyArea(q); q.b = b; }
+ img.delete(); gray.delete(); edges.delete();
+ // Duplikate zusammenfassen (inneres = Glas bevorzugen)
+ cands.sort((a, b) => a.area - b.area);
+ const keep = [];
+ for (const q of cands) {
+  if (q.b.x0 <= 2 / k || q.b.y0 <= 2 / k || q.b.x1 >= src.width - 2 / k || q.b.y1 >= src.height - 2 / k) continue;
+  if (keep.some(o => iou(o.b, q.b) > .75)) continue;
+  keep.push(q);
+ }
+ // nur "Blätter": Vierecke, die keine andere große Scheibe enthalten (Rahmen fällt weg)
+ const leaves = keep.filter(q => keep.filter(o => o !== q && o.area > q.area * .12 && contains(q.b, o.b)).length < 2 && !keep.some(o => o !== q && o.area > q.area * .55 && o.area < q.area * .97 && contains(q.b, o.b)));
+ // Scheiben gruppieren, die nebeneinander/übereinander liegen
+ const n = leaves.length, par = [...Array(n).keys()], f = i => par[i] === i ? i : (par[i] = f(par[i]));
+ for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+  const a = leaves[i].b, b = leaves[j].b, sa = Math.min(a.x1 - a.x0, a.y1 - a.y0, b.x1 - b.x0, b.y1 - b.y0);
+  const gx = Math.max(a.x0 - b.x1, b.x0 - a.x1), gy = Math.max(a.y0 - b.y1, b.y0 - a.y1);
+  const ovx = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), ovy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  const sideBySide = gx >= -sa * .1 && gx < sa * .35 && ovy > Math.min(a.y1 - a.y0, b.y1 - b.y0) * .5;
+  const stacked = gy >= -sa * .1 && gy < sa * .35 && ovx > Math.min(a.x1 - a.x0, b.x1 - b.x0) * .5;
+  if (sideBySide || stacked) par[f(i)] = f(j);
+ }
+ const groups = {};
+ leaves.forEach((q, i) => (groups[f(i)] = groups[f(i)] || []).push(q));
+ let best = null, bs = 0;
+ for (const g of Object.values(groups)) {
+  const A = g.reduce((s, q) => s + q.area, 0), bx = g.reduce((m, q) => ({x0: Math.min(m.x0, q.b.x0), y0: Math.min(m.y0, q.b.y0), x1: Math.max(m.x1, q.b.x1), y1: Math.max(m.y1, q.b.y1)}), {x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9});
+  const cx = (bx.x0 + bx.x1) / 2 / src.width - .5, cy = (bx.y0 + bx.y1) / 2 / src.height - .45;
+  const sc = A * (1 - Math.hypot(cx, cy) * .9) * (1 + .15 * (g.length - 1));
+  if (sc > bs) { bs = sc; best = g; }
+ }
+ if (!best) return null;
+ // fehlende Nachbarscheiben: Rand muss Rahmenfarbe haben, Innenseite nicht
+ const off = 4 / k;
+ const sides = q => [0, 1, 2, 3].map(i => [q[i], q[(i + 1) % 4]]);
+ const ringOf = q => { const out = []; const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+  for (const [a, b] of sides(q)) { const side = []; let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; if (nx * ((a[0] + b[0]) / 2 - cx) + ny * ((a[1] + b[1]) / 2 - cy) < 0) { nx = -nx; ny = -ny; } for (let t = .08; t < .93; t += .06) { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; side.push([col(x + nx * off, y + ny * off), col(x - nx * off, y - ny * off)]); } out.push(side); } return out; };
+ const frameCol = (() => { const all = []; for (const p of best) for (const side of ringOf(p)) for (const [o] of side) if (o) all.push(o); all.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2])); return all[all.length >> 1] || [0, 0, 0]; })();
+ const frameScore = q => { const fs = []; for (const side of ringOf(q)) { let ok = 0, n = 0; for (const [o, i] of side) { if (!o || !i) continue; n++; if (cd(o, frameCol) < 50 && cd(i, frameCol) > 40) ok++; } fs.push(n ? ok / n : 0); } fs.sort((a, b) => a - b); return {worst: fs[1], tot: (fs[0] + fs[1] + fs[2] + fs[3]) / 4}; };
+ const panes = best.map(q => ({q, b: bbox(q)}));
+ const overlaps = b => panes.some(o => { const ix = Math.min(o.b.x1, b.x1) - Math.max(o.b.x0, b.x0), iy = Math.min(o.b.y1, b.y1) - Math.max(o.b.y0, b.y0); return ix > 0 && iy > 0 && ix * iy > .1 * (b.x1 - b.x0) * (b.y1 - b.y0); });
+ const rq = b => [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]];
+ // Strahlen: vom Scheibenrand durch den Rahmen in die nächste Scheibe bis zum nächsten Rahmen
+ const isF = c => c && cd(c, frameCol) < 50, colRaw = col;
+ const step = 1 / k, med = a => { const v = a.filter(x => x != null).sort((x, y) => x - y); return v.length >= 3 ? v[v.length >> 1] : null; };
+ const walk = (x, y, dx, dy, maxLen) => {
+  const colA = (px, py) => { let r = 0, g = 0, bb = 0, n = 0; for (let o = -4; o <= 4; o++) { const c = colRaw(px + dy * o / k, py + dx * o / k); if (c) { r += c[0]; g += c[1]; bb += c[2]; n++; } } return n ? [r / n, g / n, bb / n] : null; };
+  const col = colA;
+  let t = 0; const c0 = col(x, y); if (!isF(c0)) { // erst bis in den Rahmen
+   while (t < 12 * step && !isF(col(x + dx * t, y + dy * t))) t += step; if (t >= 12 * step) return null; }
+  const fs = t; while (t < maxLen * .5 && isF(col(x + dx * t, y + dy * t))) t += step; // Rahmenbreite
+  const g0 = t; if (t - fs > maxLen * .4) return null;
+  let miss = 0, gm = null, gn = 0; while (t < maxLen) { const c = col(x + dx * t, y + dy * t); if (!c) break; const off = isF(c) || (gn > 12 && cd(c, gm) > 70); if (off) { miss++; if (miss * step >= 4 / k) break; } else { miss = 0; if (gn < 40) { gm = gm ? gm.map((v, i) => v + (c[i] - v) / (gn + 1)) : c; gn++; } } t += step; }
+  const g1 = t - miss * step; if (g1 - g0 < maxLen * .12 || t >= maxLen || miss * step < 4 / k) return null;
+  return [g0, g1, gm];
+ };
+ const glassOf = b => { const cs = []; for (let i = 1; i < 4; i++) for (let j = 1; j < 4; j++) { const c = colRaw(b.x0 + (b.x1 - b.x0) * i / 4, b.y0 + (b.y1 - b.y0) * j / 4); if (c) cs.push(c); } return [0, 1, 2].map(i => cs.reduce((s, c) => s + c[i], 0) / (cs.length || 1)); };
+ const seedGlass = glassOf(panes[0].b);
+ for (let it = 0; it < panes.length && panes.length < 8; it++) {
+  const {b} = panes[it], pw = b.x1 - b.x0, ph = b.y1 - b.y0;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+   const horiz = dx !== 0, L0 = horiz ? pw : ph, starts = [], res = [];
+   for (let f = .15; f <= .86; f += .1) starts.push(horiz ? [dx > 0 ? b.x1 : b.x0, b.y0 + ph * f] : [b.x0 + pw * f, dy > 0 ? b.y1 : b.y0]);
+   for (const [sx, sy] of starts) res.push(walk(sx, sy, dx, dy, L0 * 2.8));
+   const ok = res.filter(Boolean); if (ok.length < 4) continue;
+   const g0 = med(ok.map(r => r[0])), g1 = med(ok.map(r => r[1]));
+   const nb = dx > 0 ? {x0: b.x1 + g0, x1: b.x1 + g1, y0: b.y0, y1: b.y1} : dx < 0 ? {x0: b.x0 - g1, x1: b.x0 - g0, y0: b.y0, y1: b.y1} : dy > 0 ? {x0: b.x0, x1: b.x1, y0: b.y1 + g0, y1: b.y1 + g1} : {x0: b.x0, x1: b.x1, y0: b.y0 - g1, y1: b.y0 - g0};
+   if (nb.x0 < 0 || nb.y0 < 0 || nb.x1 > src.width || nb.y1 > src.height || overlaps(nb)) continue;
+   if (cd(glassOf(nb), seedGlass) > 75) continue;
+   panes.push({q: rq(nb), b: nb});
+  }
+ }
+ return panes.map(p => p.q).map(q => q.slice(0, 4).map(p => [p[0], p[1]]));
+}
+function orderQuad(p, s) {
+ const c = [p.reduce((a, q) => a + q[0], 0) / 4, p.reduce((a, q) => a + q[1], 0) / 4];
+ const ang = q => Math.atan2(q[1] - c[1], q[0] - c[0]);
+ const o = [...p].sort((a, b) => ang(a) - ang(b)); // TL, TR, BR, BL beginnend bei -pi
+ let i0 = 0, m = 1e18; o.forEach((q, i) => { const v = q[0] + q[1]; if (v < m) { m = v; i0 = i; } });
+ const r = [0, 1, 2, 3].map(i => o[(i0 + i) % 4]).map(q => [q[0] * s, q[1] * s]);
+ return r;
+}
+const bbox = q => ({x0: Math.min(...q.map(p => p[0])), y0: Math.min(...q.map(p => p[1])), x1: Math.max(...q.map(p => p[0])), y1: Math.max(...q.map(p => p[1]))});
+const polyArea = q => Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % q.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2;
+const iou = (a, b) => { const ix = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)), iy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)), I = ix * iy; return I / ((a.x1 - a.x0) * (a.y1 - a.y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - I); };
+const contains = (a, b) => b.x0 >= a.x0 - 2 && b.y0 >= a.y0 - 2 && b.x1 <= a.x1 + 2 && b.y1 <= a.y1 + 2;
+
+function quadAspect(q) { const w = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, h = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2; return Math.max(.15, Math.min(6, w / h)); }
+// Stoff mit feinen Plissee-Falten; auf echten Fotos dichter (ca. 2 cm Faltenhöhe)
 function drawFabric(ctx, W, H, pleatsN, showBox) {
  ctx.clearRect(0, 0, W, H);
  ctx.fillStyle = ctx.createPattern(fabricTex(COLORS[S.c][1]), 'repeat'); ctx.fillRect(0, 0, W, H);
  if (S.pr) {
-  const iw = W * S.ps, ih = iw * S.pr.height / S.pr.width;
-  const x = S.px * W - iw / 2, y = S.py * H - ih / 2;
+  const iw = W * S.ps, ih = iw * S.pr.height / S.pr.width, x = S.px * W - iw / 2, y = S.py * H - ih / 2;
   ctx.drawImage(S.pr, x, y, iw, ih);
   if (showBox) { ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#b8895a'; ctx.lineWidth = 2; ctx.strokeRect(x, y, iw, ih); ctx.restore(); }
  }
  const s = H / pleatsN;
  for (let i = 0; i < pleatsN; i++) {
-  const gr = ctx.createLinearGradient(0, i * s, 0, (i + 1) * s);
-  if (i % 2) { gr.addColorStop(0, 'rgba(0,0,0,.22)'); gr.addColorStop(1, 'rgba(0,0,0,.05)'); }
-  else { gr.addColorStop(0, 'rgba(255,255,255,.18)'); gr.addColorStop(1, 'rgba(0,0,0,.04)'); }
-  ctx.fillStyle = gr; ctx.fillRect(0, i * s, W, s + .5);
+  const y = i * s, gr = ctx.createLinearGradient(0, y, 0, y + s);
+  gr.addColorStop(0, 'rgba(255,255,255,.26)'); gr.addColorStop(.48, 'rgba(255,255,255,.04)'); gr.addColorStop(.52, 'rgba(0,0,0,.10)'); gr.addColorStop(1, 'rgba(0,0,0,.30)');
+  ctx.fillStyle = gr; ctx.fillRect(0, y, W, s + .5);
  }
 }
 function tri(ctx, img, s0, s1, s2, d0, d1, d2) {
- const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3, ex = p => [p[0] + (p[0] - cx) * .04, p[1] + (p[1] - cy) * .04];
+ const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3, ex = p => [p[0] + (p[0] - cx) * .03, p[1] + (p[1] - cy) * .03];
  const [a, b, c] = [ex(d0), ex(d1), ex(d2)];
  ctx.save(); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.clip();
  const den = s0[0] * (s1[1] - s2[1]) + s1[0] * (s2[1] - s0[1]) + s2[0] * (s0[1] - s1[1]); if (!den) { ctx.restore(); return; }
@@ -1091,55 +1301,71 @@ function warp(ctx, img, q, n) {
   tri(ctx, img, s00, s10, s11, d00, d10, d11); tri(ctx, img, s00, s11, s01, d00, d11, d01);
  }
 }
+const poly = (ctx, q) => { ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
 function renderStudio() {
- // Flügel: Fensterfläche in 1 oder 2 Scheiben teilen
- const Q = S.q, P = (u, v) => lerp(lerp(Q[0], Q[1], u), lerp(Q[3], Q[2], u), v), sub = (u0, u1, v0, v1) => [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
- const us = S.fl === 2 ? [[0, S.split - S.gap / 2], [S.split + S.gap / 2, 1]] : [[0, 1]], vsp = S.rows === 2 ? [[0, S.tsplit - S.tgap / 2], [S.tsplit + S.tgap / 2, 1]] : [[0, 1]];
- const panes = []; for (const [v0, v1] of vsp) for (const [u0, u1] of us) panes.push(sub(u0, u1, v0, v1));
- const ar = quadAspect(panes[0]), FW = 600, FH = Math.round(FW / ar);
- // flat editor
+ const panes = S.panes, d = S.drop;
+ const ar = panes.length ? quadAspect(panes[0]) : 1, FW = 600, FH = Math.round(FW / ar);
  fabCv.width = FW; fabCv.height = Math.min(900, FH);
  drawFabric(fx, fabCv.width, fabCv.height, 24, true);
- // texture for the window, squeezed by drop
- const N = 28; fabTex.width = FW; fabTex.height = FH;
- drawFabric(tx, FW, FH, N, false);
  wx.clearRect(0, 0, winCv.width, winCv.height);
  wx.drawImage(S.win, 0, 0);
- const q = S.q, d = S.drop;
- const rail = (a, b, h) => { wx.save(); wx.strokeStyle = '#292a2b'; wx.lineWidth = h; wx.lineCap = 'round'; wx.beginPath(); wx.moveTo(a[0], a[1]); wx.lineTo(b[0], b[1]); wx.stroke(); wx.restore(); };
- const k = Math.max(5, winCv.width / 140);
+ const trans = [.22, .1, 0][S.l], alpha = [.86, .95, .99][S.l];
  for (const pq of panes) {
-  const bl = lerp(pq[0], pq[3], d), br = lerp(pq[1], pq[2], d);
-  wx.globalAlpha = S.l === 0 ? .84 : .97;
-  warp(wx, fabTex, [pq[0], pq[1], br, bl], 10);
-  wx.globalAlpha = 1;
-  rail(pq[0], pq[1], k * 1.2); rail(bl, br, k);
+  const hPx = (Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[1][0], pq[2][1] - pq[1][1])) / 2, wPx = (Math.hypot(pq[1][0] - pq[0][0], pq[1][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[3][0], pq[2][1] - pq[3][1])) / 2;
+  // Textur je Scheibe: Faltenzahl nach sichtbarer Höhe (ca. alle 6 px), beim Hochziehen enger
+  const tw = Math.max(64, Math.min(700, Math.round(wPx))), th = Math.max(64, Math.min(1400, Math.round(hPx)));
+  fabTex.width = tw; fabTex.height = th;
+  drawFabric(tx, tw, th, Math.max(10, Math.round(hPx / 6)), false);
+  const bl = lerp(pq[0], pq[3], d), br = lerp(pq[1], pq[2], d), fq = [pq[0], pq[1], br, bl];
+  wx.save(); poly(wx, fq); wx.clip();
+  wx.globalAlpha = alpha; warp(wx, fabTex, fq, 8); wx.globalAlpha = 1;
+  // Licht und Schatten des Fotos übernehmen, Gegenlicht scheint durch
+  wx.globalCompositeOperation = 'soft-light'; wx.globalAlpha = .55; wx.drawImage(S.win, 0, 0);
+  if (trans) { wx.globalCompositeOperation = 'screen'; wx.globalAlpha = trans; wx.drawImage(S.win, 0, 0); }
+  wx.globalCompositeOperation = 'source-over'; wx.globalAlpha = 1;
+  // leichter Schatten unter der oberen Schiene
+  const sg = wx.createLinearGradient(pq[0][0], pq[0][1], pq[0][0], pq[0][1] + hPx * .06); sg.addColorStop(0, 'rgba(0,0,0,.25)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); wx.fillStyle = sg; wx.fill();
+  wx.restore();
+  // Schienen in Rahmenfarbe mit Glanzkante
+  const rh = Math.max(3, hPx * .022);
+  const rail = (a, b, h) => { wx.save(); wx.lineCap = 'butt'; wx.strokeStyle = S.frame; wx.lineWidth = h; wx.beginPath(); wx.moveTo(a[0], a[1]); wx.lineTo(b[0], b[1]); wx.stroke(); wx.strokeStyle = 'rgba(255,255,255,.35)'; wx.lineWidth = Math.max(1, h * .18); wx.beginPath(); wx.moveTo(a[0], a[1] - h * .3); wx.lineTo(b[0], b[1] - h * .3); wx.stroke(); wx.strokeStyle = 'rgba(0,0,0,.35)'; wx.lineWidth = Math.max(1, h * .15); wx.beginPath(); wx.moveTo(a[0], a[1] + h * .45); wx.lineTo(b[0], b[1] + h * .45); wx.stroke(); wx.restore(); };
+  const off = (p, dy) => [p[0], p[1] + dy];
+  rail(off(pq[0], rh / 2), off(pq[1], rh / 2), rh); rail(bl, br, rh * .9);
+  if (S.edit) for (const p of pq) { wx.beginPath(); wx.arc(p[0], p[1], Math.max(7, winCv.width / 90), 0, 7); wx.fillStyle = '#b8895a'; wx.fill(); wx.lineWidth = 2; wx.strokeStyle = '#fff'; wx.stroke(); }
  }
- if (S.edit) for (const p of q) { wx.beginPath(); wx.arc(p[0], p[1], k * 1.6, 0, 7); wx.fillStyle = '#b8895a'; wx.fill(); wx.lineWidth = k / 3; wx.strokeStyle = '#fff'; wx.stroke(); }
  $('#sdropL').textContent = Math.round(d * 100) + ' %';
  $('#prPrice').textContent = tl(printPrice(S.ps));
- const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${S.fl * S.rows} Plissees)\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${S.pr ? `Ja, ${Math.round(S.ps * 100)} % der Breite, ${tl(printPrice(S.ps))} (Motiv sende ich separat)` : 'Nein'}`;
+ const n = panes.length;
+ const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${S.pr ? `Ja, ${Math.round(S.ps * 100)} % der Breite, ${tl(printPrice(S.ps))} je Plissee (Motiv sende ich separat)` : 'Nein'}`;
  $('#sOrder').href = waUrl(msg);
 }
 const cvPt = (cv, e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
-let dragI = -1;
-winCv.addEventListener('pointerdown', e => {
- if (!S.edit) return;
- const p = cvPt(winCv, e), r = winCv.width / winCv.getBoundingClientRect().width * 26;
- let best = -1, bd = r; S.q.forEach((c, i) => { const dd = Math.hypot(c[0] - p[0], c[1] - p[1]); if (dd < bd) { bd = dd; best = i; } });
- if (best >= 0) { dragI = best; winCv.setPointerCapture(e.pointerId); }
+let dragP = null;
+winCv.addEventListener('pointerdown', async e => {
+ const p = cvPt(winCv, e);
+ if (S.edit) {
+  const r = winCv.width / winCv.getBoundingClientRect().width * 26; let bd = r;
+  S.panes.forEach((q, i) => q.forEach((c, j) => { const dd = Math.hypot(c[0] - p[0], c[1] - p[1]); if (dd < bd) { bd = dd; dragP = [i, j]; } }));
+  if (dragP) winCv.setPointerCapture(e.pointerId);
+  return;
+ }
+ // Tippen: Scheibe entfernen oder hinzufügen
+ const hit = S.panes.findIndex(q => inQuad(q, p[0], p[1]));
+ if (hit >= 0) { S.panes.splice(hit, 1); updLayoutBtns(); renderStudio(); return; }
+ if (!S.photo) return;
+ try { hint('Scheibe wird gesucht …'); const cv = await loadCV('vendor/opencv.js'), q = cvPaneAt(cv, S.win, p[0], p[1]) || rayPaneAt(S.win, p[0], p[1]); if (q) { S.panes.push(q); updLayoutBtns(); hint('Plissee hinzugefügt. Nochmals tippen entfernt es wieder.'); } else hint('Hier wurde keine Glasscheibe gefunden – nutzen Sie „Ecken anpassen“.'); renderStudio(); } catch (err) { console.warn(err); }
 });
-winCv.addEventListener('pointermove', e => { if (dragI < 0) return; const p = cvPt(winCv, e); S.q[dragI] = [Math.max(0, Math.min(winCv.width, p[0])), Math.max(0, Math.min(winCv.height, p[1]))]; renderStudio(); });
-winCv.addEventListener('pointerup', () => dragI = -1);
+winCv.addEventListener('pointermove', e => { if (!dragP) return; const p = cvPt(winCv, e); S.panes[dragP[0]][dragP[1]] = [Math.max(0, Math.min(winCv.width, p[0])), Math.max(0, Math.min(winCv.height, p[1]))]; renderStudio(); });
+winCv.addEventListener('pointerup', () => dragP = null);
 let fDrag = null;
 fabCv.addEventListener('pointerdown', e => { if (!S.pr) return; const p = cvPt(fabCv, e); fDrag = [p[0] / fabCv.width - S.px, p[1] / fabCv.height - S.py]; fabCv.setPointerCapture(e.pointerId); });
 fabCv.addEventListener('pointermove', e => { if (!fDrag) return; const p = cvPt(fabCv, e); S.px = Math.max(0, Math.min(1, p[0] / fabCv.width - fDrag[0])); S.py = Math.max(0, Math.min(1, p[1] / fabCv.height - fDrag[1])); renderStudio(); });
 fabCv.addEventListener('pointerup', () => fDrag = null);
 const loadImg = (file, cb) => { if (!file || !file.type.startsWith('image/')) return; const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { cb(im); URL.revokeObjectURL(u); }; im.src = u; };
-$('#winUp').addEventListener('change', e => loadImg(e.target.files[0], im => { setWindowImage(im); renderStudio(); }));
-$('#sfl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setFl(+b.dataset.c, +b.dataset.r); renderStudio(); });
+$('#winUp').addEventListener('change', e => loadImg(e.target.files[0], im => setWindowImage(im)));
+$('#sfl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setLayout(+b.dataset.c, +b.dataset.r); renderStudio(); });
 $('#winEdit').addEventListener('click', () => { setEdit(!S.edit); renderStudio(); });
-$('#winReset').addEventListener('click', () => { setEdit(false); defaultWindow(); $('#winHint').textContent = 'Laden Sie ein Foto hoch – wir erkennen das Fenster automatisch.'; renderStudio(); });
+$('#winReset').addEventListener('click', () => { setEdit(false); defaultWindow(); hint('Laden Sie ein Foto hoch – wir erkennen die Glasscheiben automatisch.'); renderStudio(); });
 $('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { S.pr = im; S.px = .5; S.py = .45; $('#prDel').hidden = false; $('#prSizeL').hidden = false; $('#prHint').textContent = 'Verschieben Sie das Motiv auf dem Stoff an die gewünschte Stelle.'; renderStudio(); }));
 $('#prDel').addEventListener('click', () => { S.pr = null; $('#prUp').value = ''; $('#prDel').hidden = true; $('#prSizeL').hidden = true; renderStudio(); });
 $('#prSize').addEventListener('input', e => { S.ps = e.target.value / 100; renderStudio(); });
@@ -1149,11 +1375,9 @@ const studioColor = i => { S.c = i; $$('#scols button').forEach(b => b.setAttrib
 $('#scols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) studioColor(+b.dataset.i); });
 $('#slight').innerHTML = LIGHT.map(([a, b], i) => `<button data-i="${i}" aria-pressed="${i === S.l}">${a}<small>${b}</small></button>`).join('');
 $('#slight').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.l = +b.dataset.i; $$('#slight button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderStudio(); });
-defaultWindow(); renderStudio();
+defaultWindow(); setEdit(false); renderStudio();
 $('#ptry').addEventListener('click', () => { studioColor(st.c); S.l = st.l; $$('#slight button').forEach((x, i) => x.setAttribute('aria-pressed', i === S.l)); renderStudio(); });
-// intro: blind comes down once when section is first seen
-new IntersectionObserver((es, o) => { if (!es[0].isIntersecting || reduce) return; o.disconnect(); const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / 1600); S.drop = .05 + .65 * (1 - (1 - k) ** 3); $('#sdrop').value = S.drop * 100; renderStudio(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, {threshold: .3}).observe(winCv);
-
+new IntersectionObserver((es, o) => { if (!es[0].isIntersecting || reduce) return; o.disconnect(); dropIn(); }, {threshold: .3}).observe(winCv);
 // router
 function route() {
  const h = location.hash.slice(1);
