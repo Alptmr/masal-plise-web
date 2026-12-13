@@ -734,10 +734,10 @@ const SCENES = {
  schlafzimmer: {w: 864, h: 1152, frame: '#3a3c3e', panes: [[[247, 277], [412, 272], [412, 850], [247, 852]], [[453, 263], [637, 258], [637, 847], [453, 848]]]},
  balkontuer: {w: 864, h: 1152, frame: '#f1f0ec', panes: [RQ(305, 255, 508, 890), RQ(552, 242, 632, 902)]},
  dachfenster: {w: 1152, h: 864, frame: '#f2f2f0', panes: [[[450, 150], [705, 150], [685, 392], [465, 395]]]},
- wintergarten: {w: 1152, h: 864, frame: '#f0f0ee', panes: [RQ(93, 136, 218, 235), RQ(235, 136, 358, 235), RQ(376, 136, 498, 235), RQ(516, 136, 640, 235), RQ(657, 136, 780, 235), RQ(798, 136, 919, 235), RQ(938, 136, 1061, 235)]}
+ wintergarten: {w: 1152, h: 864, frame: '#3b3e42', panes: [[[592, 462], [700, 440], [700, 720], [592, 662]], [[725, 433], [880, 395], [880, 789], [725, 722]], [[890, 392], [1040, 352], [1040, 856], [890, 793]]]}
 };
 // Gegenstände vor dem Fenster (Pflanze, Bett …) als Maske: bleiben vor dem Plissee
-SCENES.wohnzimmer.fgSrc = 'assets/fenster/wohnzimmer-vorne.png'; SCENES.schlafzimmer.fgSrc = 'assets/fenster/schlafzimmer-vorne.png';
+SCENES.wohnzimmer.fgSrc = 'assets/fenster/wohnzimmer-vorne.png'; SCENES.schlafzimmer.fgSrc = 'assets/fenster/schlafzimmer-vorne.png'; SCENES.wintergarten.fgSrc = 'assets/fenster/wintergarten-vorne.png';
 const loadI = src => { const i = new Image(); i.src = src; return [i, i.decode().then(() => true, () => false)]; };
 for (const [k, sc] of Object.entries(SCENES)) { let r; [sc.img, r] = loadI(`assets/fenster/${k}.jpg`); const parts = [r]; if (sc.fgSrc) { let f; [sc.fg, f] = loadI(sc.fgSrc); parts.push(f); } sc.ready = Promise.all(parts).then(a => a[0]); }
 const STD = SCENES.wohnzimmer, stdImg = STD.img, stdReady = STD.ready;
