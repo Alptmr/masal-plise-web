@@ -577,6 +577,7 @@ footer a{color:#fff}
    <div class="wksvc" id="wkSvc">
     <h2>Service</h2>
     <label class="svc"><input type="checkbox" id="svcA"><span><b>Aufmaß-Service</b><small>Wir messen Ihre Fenster vor Ort aus. 15 € + 0,49 € je km (hin und zurück)</small></span><em id="svcAP"></em></label>
+    <label class="svc"><input type="checkbox" id="svcV"><span><b>Video-Aufmaß</b><small>Wir zeigen Ihnen per Videoanruf (WhatsApp), wie Sie richtig messen. 5 €, keine Fahrtkosten</small></span><em>5,00 €</em></label>
     <label class="svc"><input type="checkbox" id="svcM"><span><b>Montage-Service</b><small>Wir montieren Ihre Plissees. 10 € je Plissee + 0,49 € je km (hin und zurück)</small></span><em id="svcMP"></em></label>
     <div class="plzrow" id="plzRow" hidden><label>Ihre Postleitzahl<input class="cm" id="svcPlz" inputmode="numeric" maxlength="5" placeholder="z. B. 44135" autocomplete="postal-code"></label><p class="note" id="svcKm">Für die Fahrtkosten berechnen wir die Entfernung ab unserem Lager in Herne.</p></div>
    </div></div>
@@ -584,6 +585,7 @@ footer a{color:#fff}
    <h2>Übersicht</h2>
    <div class="wkrow"><span>Artikel</span><b id="wkCount">0</b></div>
    <div class="wkrow"><span>Plissees</span><b id="wkTotal">0 €</b></div>
+   <div class="wkrow" id="wkSvcRowV" hidden><span>Video-Aufmaß</span><b>5,00 €</b></div>
    <div class="wkrow" id="wkSvcRowA" hidden><span>Aufmaß-Service</span><b id="wkSvcA"></b></div>
    <div class="wkrow" id="wkSvcRowM" hidden><span>Montage-Service</span><b id="wkSvcM"></b></div>
    <div class="wkrow wksumt"><span>Gesamt</span><b id="wkGrand">0 €</b></div>
@@ -870,7 +872,7 @@ const TABS = [
  ['Beschreibung', P => `<p>${P[3]}</p><p>Alle Plissees von Masal Plissee Studio werden nach den Maßen Ihres Fensters gefertigt. Der Stoff ist zwischen zwei Schienen gespannt – so bleibt das Plissee in jeder Höhe stehen und lässt sich von oben wie von unten öffnen.</p>`],
  ['Technische Daten', P => `<table class="stack"><tbody><tr><th>Produkt</th><td>${P[1]}</td></tr><tr><th>Stoff</th><td>Plisseestoff aus Polyester (Beispielangabe)</td></tr><tr><th>Maßbereich</th><td>Breite 30–300 cm, Höhe 30–300 cm</td></tr><tr><th>Farben</th><td>${COLORS.length} Farben</td></tr><tr><th>Montage</th><td>${MOUNT.map(m => m[0]).join(', ')}</td></tr><tr><th>Bedienung</th><td>${MECH.map(m => m[0]).join(', ')}</td></tr><tr><th>Druck</th><td>Logo- oder Fotodruck möglich</td></tr></tbody></table><p class="note">Beispielangaben – die echten Produktdaten folgen.</p>`],
  ['Richtig messen', () => `<div class="measure"><video src="assets/video/richtig-messen.mp4?v=2" poster="assets/video/richtig-messen.jpg?v=2" autoplay muted loop playsinline preload="metadata" aria-label="Video: Glasmaß von Innenkante zu Innenkante der Glasleiste messen"></video>
-  <ol><li>Messen Sie die Breite auf dem Glas: von der Innenkante der linken Glasleiste bis zur Innenkante der rechten Glasleiste – nicht den Fensterrahmen.</li><li>Messen Sie ebenso die Höhe: von der Innenkante der oberen bis zur Innenkante der unteren Glasleiste.</li><li>Messen Sie bei mehreren Flügeln jede Scheibe einzeln.</li><li>Notieren Sie die Maße in Zentimetern – das genaue Aufmaß übernehmen wir vor Ort.</li></ol></div>`],
+  <ol><li>Messen Sie die Breite auf dem Glas: von der Innenkante der linken Glasleiste bis zur Innenkante der rechten Glasleiste – nicht den Fensterrahmen.</li><li>Messen Sie ebenso die Höhe: von der Innenkante der oberen bis zur Innenkante der unteren Glasleiste.</li><li>Messen Sie bei mehreren Flügeln jede Scheibe einzeln.</li><li>Notieren Sie die Maße in Zentimetern – das genaue Aufmaß übernehmen wir vor Ort.</li><li>Unsicher? Wir zeigen es Ihnen per Videoanruf (Video-Aufmaß, 5 €) – wählbar im Warenkorb.</li></ol></div>`],
  ['Lieferung und Montage', () => `<p>Nach Ihrer Bestellung vereinbaren wir einen Montagetermin. Unser Team montiert das Plissee und zeigt Ihnen die Bedienung.</p><p class="note">Lieferzeit und Einzugsgebiet folgen.</p>`]];
 let tab = 0;
 function drawTabs() {
@@ -1739,10 +1741,10 @@ function addToCart(item) {
 function cartMsg() {
  const L = cart.map((it, k) => `${k + 1}. ${it.name} – ${it.q} Stück${it.unit != null ? ` – ${tl(it.unit * it.q)}` : ' – Preis nach Aufmaß'}\n   ${it.lines.join('\n   ')}`);
  const tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);
- return `Hallo Masal Plissee Studio, ich möchte folgende Artikel bestellen:\n\n${L.join('\n\n')}\n\nPlissees laut Website: ${tl(tot)}${cart.some(it => it.unit == null) ? ' (zzgl. Artikel mit Preis nach Aufmaß)' : ''}${SVC.a ? `\nAufmaß-Service: ${eur(svcA())}` : ''}${SVC.m ? `\nMontage-Service (${plissees()} Plissees): ${eur(svcM())}` : ''}${SVC.a || SVC.m ? `\nPLZ: ${SVC.plz || '?'}${SVC.km != null ? ` (ca. ${SVC.km} km ab Herne, hin und zurück ${SVC.km * 2} km je Termin)` : ''}` : ''}\nGesamt: ${eur(tot + svcA() + svcM())}`;
+ return `Hallo Masal Plissee Studio, ich möchte folgende Artikel bestellen:\n\n${L.join('\n\n')}\n\nPlissees laut Website: ${tl(tot)}${cart.some(it => it.unit == null) ? ' (zzgl. Artikel mit Preis nach Aufmaß)' : ''}${SVC.v ? `\nVideo-Aufmaß per Videoanruf: ${eur(svcV())}` : ''}${SVC.a ? `\nAufmaß-Service: ${eur(svcA())}` : ''}${SVC.m ? `\nMontage-Service (${plissees()} Plissees): ${eur(svcM())}` : ''}${SVC.a || SVC.m ? `\nPLZ: ${SVC.plz || '?'}${SVC.km != null ? ` (ca. ${SVC.km} km ab Herne, hin und zurück ${SVC.km * 2} km je Termin)` : ''}` : ''}\nGesamt: ${eur(tot + svcV() + svcA() + svcM())}`;
 }
 // Service: Aufmaß 15 € + 0,49 €/km, Montage 10 € je Plissee + 0,49 €/km, hin und zurück ab Herne (Entfernung per PLZ)
-const SVC = {a: false, m: false, plz: '', km: null};
+const SVC = {a: false, v: false, m: false, plz: '', km: null};
 try { Object.assign(SVC, JSON.parse(localStorage.getItem('masal-service') || '{}')); } catch (e) {}
 const saveSvc = () => { try { localStorage.setItem('masal-service', JSON.stringify(SVC)); } catch (e) {} };
 const HOME = [51.515, 7.16]; let plzMap = null; // Abfahrt: Lager Tiefenbruchstraße, 44651 Herne
@@ -1755,7 +1757,7 @@ async function plzKm(plz) {
 }
 const plissees = () => cart.reduce((a, it) => a + (it.n || 1) * it.q, 0);
 const kmCost = () => SVC.km != null ? SVC.km * 2 * .49 : 0; // hin und zurück
-const svcA = () => SVC.a ? 15 + kmCost() : 0, svcM = () => SVC.m ? 10 * plissees() + kmCost() : 0;
+const svcV = () => SVC.v ? 5 : 0, svcA = () => SVC.a ? 15 + kmCost() : 0, svcM = () => SVC.m ? 10 * plissees() + kmCost() : 0;
 const eur = n => n.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
 function renderCart() {
  const list = $('#wkList');
@@ -1773,16 +1775,17 @@ function renderCart() {
  $('#wkCount').textContent = n; $('#wkTotal').textContent = tl(tot) + (cart.some(it => it.unit == null) ? ' *' : '');
  $('#wkNote').textContent = (cart.some(it => it.unit == null) ? '* Ohne Artikel, deren Preis erst nach dem Aufmaß feststeht. ' : '') + 'Beispielpreise inkl. MwSt. – die aktuelle Preisliste folgt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.';
  const kmT = SVC.km != null ? ` (${SVC.km} km × 0,99 €)` : '';
- $('#svcA').checked = SVC.a; $('#svcM').checked = SVC.m; $('#plzRow').hidden = !(SVC.a || SVC.m);
+ $('#svcA').checked = SVC.a; $('#svcV').checked = SVC.v; $('#svcM').checked = SVC.m; $('#plzRow').hidden = !(SVC.a || SVC.m);
  if (document.activeElement !== $('#svcPlz')) $('#svcPlz').value = SVC.plz;
  $('#svcAP').textContent = SVC.a ? eur(svcA()) : '15 € + km'; $('#svcMP').textContent = SVC.m ? eur(svcM()) : `${plissees() * 10} € + km`;
  $('#svcKm').textContent = SVC.plz.length === 5 ? (SVC.km != null ? `Entfernung ab Herne: ca. ${SVC.km} km, hin und zurück ${SVC.km * 2} km – Fahrtkosten ${eur(kmCost())} je Termin.` : 'Diese PLZ liegt nicht in unserem Gebiet (NRW) – bitte fragen Sie uns per WhatsApp an.') : 'Für die Fahrtkosten berechnen wir die Entfernung ab unserem Lager in Herne.';
- $('#wkSvcRowA').hidden = !SVC.a; $('#wkSvcA').textContent = eur(svcA()); $('#wkSvcRowM').hidden = !SVC.m; $('#wkSvcM').textContent = eur(svcM());
- $('#wkGrand').textContent = eur(tot + svcA() + svcM()) + (cart.some(it => it.unit == null) || ((SVC.a || SVC.m) && SVC.km == null) ? ' *' : '');
+ $('#wkSvcRowV').hidden = !SVC.v; $('#wkSvcRowA').hidden = !SVC.a; $('#wkSvcA').textContent = eur(svcA()); $('#wkSvcRowM').hidden = !SVC.m; $('#wkSvcM').textContent = eur(svcM());
+ $('#wkGrand').textContent = eur(tot + svcV() + svcA() + svcM()) + (cart.some(it => it.unit == null) || ((SVC.a || SVC.m) && SVC.km == null) ? ' *' : '');
  if ((SVC.a || SVC.m) && SVC.km == null) $('#wkNote').textContent = '* Fahrtkosten folgen nach Eingabe Ihrer Postleitzahl. ' + $('#wkNote').textContent.replace(/^\* /, '');
  $('#wkSend').href = waUrl(cartMsg());
 }
-$('#svcA').addEventListener('change', e => { SVC.a = e.target.checked; saveSvc(); renderCart(); });
+$('#svcA').addEventListener('change', e => { SVC.a = e.target.checked; if (SVC.a) SVC.v = false; saveSvc(); renderCart(); });
+$('#svcV').addEventListener('change', e => { SVC.v = e.target.checked; if (SVC.v) SVC.a = false; saveSvc(); renderCart(); });
 $('#svcM').addEventListener('change', e => { SVC.m = e.target.checked; saveSvc(); renderCart(); });
 $('#svcPlz').addEventListener('input', async e => { const v = e.target.value.replace(/\D/g, '').slice(0, 5); e.target.value = v; SVC.plz = v; SVC.km = v.length === 5 ? await plzKm(v) : null; saveSvc(); renderCart(); });
 $('#wkList').addEventListener('click', e => {
