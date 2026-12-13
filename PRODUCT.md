@@ -43,7 +43,7 @@ Masal Plissee Studio sells, produces and installs made-to-measure Plissees and P
 ## Evidence on Hand
 - 13 years in business (Tümer GmbH); warranty on Plissees (terms not yet given).
 - Install photos and one video: `assets/gallery/` (Gewerbe, Schlafzimmer, Gastronomie, Wohnraum).
-- Alp's own empty two-sash window photo: `assets/fenster/standard.jpg`.
+- Empty-window base photos for the renderer live in `assets/fenster/` (Alp wants photorealistic generated empty windows site-wide; never stylized renders).
 - No customer reviews, testimonials or certifications provided yet. Do not invent them. Real fabric photos will follow; fabric swatches are currently generated textures.
 
 ## Product Principles
