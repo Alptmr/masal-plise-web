@@ -299,6 +299,12 @@ details p{color:var(--mut);margin:12px 0 0;max-width:70ch;animation:up .4s}
 @media (max-width:560px){.wkitem{grid-template-columns:80px minmax(0,1fr)}.wkitem img,.wkitem .sw{width:80px;height:80px}.wkitem .wkr{grid-column:1/-1;flex-direction:row;align-items:center}}
 .wksum{position:sticky;top:96px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);display:flex;flex-direction:column;gap:12px}
 .wksum h2{margin:0;font-size:20px}.wkrow{display:flex;justify-content:space-between;font-size:16px}.wksum .btn{justify-content:center;text-align:center}
+.wksvc{margin-top:8px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.wksvc h2{margin:0 0 12px;font-size:20px}
+.svc{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer}
+.svc:has(input:checked){border-color:var(--acc);background:rgba(184,137,90,.08)}.svc input{width:22px;height:22px;accent-color:var(--acc)}
+.svc small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.svc em{font-style:normal;font-weight:600;white-space:nowrap}
+.plzrow{margin-top:6px}.plzrow label{font-weight:500;font-size:15px}.plzrow .cm{max-width:200px}
+.wksumt{border-top:1px solid var(--line);padding-top:10px;font-size:18px}
 .wkempty{padding:40px;border:1px dashed var(--line);border-radius:18px;text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:90;display:flex;gap:16px;align-items:center;background:#292a2b;color:#fff;padding:14px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:15px}
 .toast a{color:#e0b88a;font-weight:600}
@@ -567,11 +573,20 @@ footer a{color:#fff}
  <div class="crumb"><a href="#top">Startseite</a> / <span>Warenkorb</span></div>
  <h1 class="wkh">Ihr Warenkorb</h1>
  <div class="wkgrid">
-  <div id="wkList"></div>
+  <div><div id="wkList"></div>
+   <div class="wksvc" id="wkSvc">
+    <h2>Service</h2>
+    <label class="svc"><input type="checkbox" id="svcA"><span><b>Aufmaß-Service</b><small>Wir messen Ihre Fenster vor Ort aus. 15 € + 0,99 € je km</small></span><em id="svcAP"></em></label>
+    <label class="svc"><input type="checkbox" id="svcM"><span><b>Montage-Service</b><small>Wir montieren Ihre Plissees. 10 € je Plissee + 0,99 € je km</small></span><em id="svcMP"></em></label>
+    <div class="plzrow" id="plzRow" hidden><label>Ihre Postleitzahl<input class="cm" id="svcPlz" inputmode="numeric" maxlength="5" placeholder="z. B. 44135" autocomplete="postal-code"></label><p class="note" id="svcKm">Für die Fahrtkosten berechnen wir die Entfernung ab Hagen.</p></div>
+   </div></div>
   <aside class="wksum" id="wkSum">
    <h2>Übersicht</h2>
    <div class="wkrow"><span>Artikel</span><b id="wkCount">0</b></div>
-   <div class="wkrow"><span>Zwischensumme</span><b id="wkTotal">0 €</b></div>
+   <div class="wkrow"><span>Plissees</span><b id="wkTotal">0 €</b></div>
+   <div class="wkrow" id="wkSvcRowA" hidden><span>Aufmaß-Service</span><b id="wkSvcA"></b></div>
+   <div class="wkrow" id="wkSvcRowM" hidden><span>Montage-Service</span><b id="wkSvcM"></b></div>
+   <div class="wkrow wksumt"><span>Gesamt</span><b id="wkGrand">0 €</b></div>
    <p class="note" id="wkNote">Beispielpreise inkl. MwSt. – die aktuelle Preisliste folgt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.</p>
    <a class="btn pri" id="wkSend" href="#" target="_blank" rel="noopener">Bestellung per WhatsApp senden</a>
    <a class="btn ghost2" href="#produkte">Weiter einkaufen</a>
@@ -1724,15 +1739,31 @@ function addToCart(item) {
 function cartMsg() {
  const L = cart.map((it, k) => `${k + 1}. ${it.name} – ${it.q} Stück${it.unit != null ? ` – ${tl(it.unit * it.q)}` : ' – Preis nach Aufmaß'}\n   ${it.lines.join('\n   ')}`);
  const tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);
- return `Hallo Masal Plissee Studio, ich möchte folgende Artikel bestellen:\n\n${L.join('\n\n')}\n\nZwischensumme laut Website: ${tl(tot)}${cart.some(it => it.unit == null) ? ' (zzgl. Artikel mit Preis nach Aufmaß)' : ''}`;
+ return `Hallo Masal Plissee Studio, ich möchte folgende Artikel bestellen:\n\n${L.join('\n\n')}\n\nPlissees laut Website: ${tl(tot)}${cart.some(it => it.unit == null) ? ' (zzgl. Artikel mit Preis nach Aufmaß)' : ''}${SVC.a ? `\nAufmaß-Service: ${eur(svcA())}` : ''}${SVC.m ? `\nMontage-Service (${plissees()} Plissees): ${eur(svcM())}` : ''}${SVC.a || SVC.m ? `\nPLZ: ${SVC.plz || '?'}${SVC.km != null ? ` (ca. ${SVC.km} km ab Hagen)` : ''}` : ''}\nGesamt: ${eur(tot + svcA() + svcM())}`;
 }
+// Service: Aufmaß 15 € + 0,99 €/km, Montage 10 € je Plissee + 0,99 €/km (Entfernung ab Hagen per PLZ)
+const SVC = {a: false, m: false, plz: '', km: null};
+try { Object.assign(SVC, JSON.parse(localStorage.getItem('masal-service') || '{}')); } catch (e) {}
+const saveSvc = () => { try { localStorage.setItem('masal-service', JSON.stringify(SVC)); } catch (e) {} };
+const HOME = [51.338, 7.426]; let plzMap = null;
+const loadPlz = () => plzMap || (plzMap = fetch('vendor/plz-nrw.txt').then(r => r.text()).then(t => { const m = {}; t.split(';').forEach(x => { const [k, a, b] = x.split(','); m[k] = [+a, +b]; }); return m; }));
+async function plzKm(plz) {
+ const m = await loadPlz(), c = m[plz]; if (!c) return null;
+ const R0 = 6371, r = Math.PI / 180, dl = (c[0] - HOME[0]) * r, dg = (c[1] - HOME[1]) * r;
+ const a = Math.sin(dl / 2) ** 2 + Math.cos(HOME[0] * r) * Math.cos(c[0] * r) * Math.sin(dg / 2) ** 2;
+ return Math.max(1, Math.round(2 * R0 * Math.asin(Math.sqrt(a)) * 1.3)); // Luftlinie × 1,3 ≈ Straße
+}
+const plissees = () => cart.reduce((a, it) => a + (it.n || 1) * it.q, 0);
+const kmCost = () => SVC.km != null ? SVC.km * .99 : 0;
+const svcA = () => SVC.a ? 15 + kmCost() : 0, svcM = () => SVC.m ? 10 * plissees() + kmCost() : 0;
+const eur = n => n.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
 function renderCart() {
  const list = $('#wkList');
  if (!cart.length) {
   list.innerHTML = '<div class="wkempty"><h3>Ihr Warenkorb ist leer</h3><p class="note">Wählen Sie ein Produkt oder gestalten Sie Ihr Plissee direkt an Ihrem Fenster.</p><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn pri" href="#produkte">Produkte ansehen</a><a class="btn ghost2" href="#ausprobieren">Am Fenster testen</a></p></div>';
-  $('#wkSum').hidden = true; return;
+  $('#wkSum').hidden = true; $('#wkSvc').hidden = true; return;
  }
- $('#wkSum').hidden = false;
+ $('#wkSum').hidden = false; $('#wkSvc').hidden = false;
  list.innerHTML = cart.map(it => `<article class="wkitem" data-id="${esc(it.id)}">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<div class="sw" style="background:${esc(it.col || '#ddd')}"></div>`}
   <div><h3>${esc(it.name)}</h3><ul>${it.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>
   <div class="wkr"><div class="wkp">${it.unit != null ? tl(it.unit * it.q) : 'Preis nach Aufmaß'}</div>
@@ -1741,8 +1772,19 @@ function renderCart() {
  const n = cart.reduce((a, it) => a + it.q, 0), tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);
  $('#wkCount').textContent = n; $('#wkTotal').textContent = tl(tot) + (cart.some(it => it.unit == null) ? ' *' : '');
  $('#wkNote').textContent = (cart.some(it => it.unit == null) ? '* Ohne Artikel, deren Preis erst nach dem Aufmaß feststeht. ' : '') + 'Beispielpreise inkl. MwSt. – die aktuelle Preisliste folgt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.';
+ const kmT = SVC.km != null ? ` (${SVC.km} km × 0,99 €)` : '';
+ $('#svcA').checked = SVC.a; $('#svcM').checked = SVC.m; $('#plzRow').hidden = !(SVC.a || SVC.m);
+ if (document.activeElement !== $('#svcPlz')) $('#svcPlz').value = SVC.plz;
+ $('#svcAP').textContent = SVC.a ? eur(svcA()) : '15 € + km'; $('#svcMP').textContent = SVC.m ? eur(svcM()) : `${plissees() * 10} € + km`;
+ $('#svcKm').textContent = SVC.plz.length === 5 ? (SVC.km != null ? `Entfernung ab Hagen: ca. ${SVC.km} km – Fahrtkosten ${eur(kmCost())} je Termin.` : 'Diese PLZ liegt nicht in unserem Gebiet (NRW) – bitte fragen Sie uns per WhatsApp an.') : 'Für die Fahrtkosten berechnen wir die Entfernung ab Hagen.';
+ $('#wkSvcRowA').hidden = !SVC.a; $('#wkSvcA').textContent = eur(svcA()); $('#wkSvcRowM').hidden = !SVC.m; $('#wkSvcM').textContent = eur(svcM());
+ $('#wkGrand').textContent = eur(tot + svcA() + svcM()) + (cart.some(it => it.unit == null) || ((SVC.a || SVC.m) && SVC.km == null) ? ' *' : '');
+ if ((SVC.a || SVC.m) && SVC.km == null) $('#wkNote').textContent = '* Fahrtkosten folgen nach Eingabe Ihrer Postleitzahl. ' + $('#wkNote').textContent.replace(/^\* /, '');
  $('#wkSend').href = waUrl(cartMsg());
 }
+$('#svcA').addEventListener('change', e => { SVC.a = e.target.checked; saveSvc(); renderCart(); });
+$('#svcM').addEventListener('change', e => { SVC.m = e.target.checked; saveSvc(); renderCart(); });
+$('#svcPlz').addEventListener('input', async e => { const v = e.target.value.replace(/\D/g, '').slice(0, 5); e.target.value = v; SVC.plz = v; SVC.km = v.length === 5 ? await plzKm(v) : null; saveSvc(); renderCart(); });
 $('#wkList').addEventListener('click', e => {
  const b = e.target.closest('button[data-a]'); if (!b) return;
  const it = cart.find(x => x.id === b.closest('.wkitem').dataset.id); if (!it) return;
@@ -1751,7 +1793,7 @@ $('#wkList').addEventListener('click', e => {
 });
 $('#padd').addEventListener('click', () => {
  const P = st.p, unit = Math.max(st.w * st.h / 1e4, .5) * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2];
- addToCart({name: P[1], unit: Math.round(unit), q: st.q, col: COLORS[st.c][1], img: snap($('#c3d')),
+ addToCart({name: P[1], unit: Math.round(unit), q: st.q, n: 1, col: COLORS[st.c][1], img: snap($('#c3d')),
   lines: [`Maße: ${st.w} × ${st.h} cm`, `Stofffarbe: ${COLORS[st.c][0]}`, `Schienenfarbe: ${RAILS[st.r][0]}`, `Licht: ${LIGHT[st.l][0]}`, `Montage: ${MOUNT[st.m][0]} · Bedienung: ${MECH[st.k][0]}`, `Druck: ${PRINT[st.b][0]}`]});
 });
 $('#sAdd').addEventListener('click', () => {
@@ -1760,7 +1802,7 @@ $('#sAdd').addEventListener('click', () => {
  const ok = S.dims.length === n && S.dims.every(d => d && +d.w >= 30 && +d.h >= 30);
  const unit = ok ? Math.round(S.dims.reduce((a, d) => a + Math.max(d.w * d.h / 1e4, .5) * base * (+d.q || 1), 0) + pp) : null;
  const nq = S.dims.reduce((a, d) => a + (+(d && d.q) || 1), 0);
- addToCart({name: `Plissee nach Ihrem Entwurf (${nq} ${nq === 1 ? 'Plissee' : 'Plissees'})`, unit, col: COLORS[S.c][1], img: snap(winCv),
+ addToCart({name: `Plissee nach Ihrem Entwurf (${nq} ${nq === 1 ? 'Plissee' : 'Plissees'})`, unit, n: nq, col: COLORS[S.c][1], img: snap(winCv),
   lines: [`Fenster: ${layoutName()}`, `Maße: ${dimsText()}`, `Stofffarbe: ${COLORS[S.c][0]}`, `Schienenfarbe: ${RAILS[S.r][0]}`, `Licht: ${LIGHT[S.l][0]}`, `Druck: ${parts.length ? parts.map(p => paneName(p[0])).join(', ') + (S.split ? ' (aufgeteilt)' : '') + ' – Motiv separat senden' : 'Nein'}`]});
  if (!ok) hint('Im Warenkorb. Tragen Sie unter „Ihre Maße“ alle Breiten und Höhen ein, dann berechnen wir den Preis.');
 });
