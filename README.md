@@ -1,6 +1,6 @@
 # Masal Plise web sitesi
 
-Masal Plise için statik tanıtım sitesi (plise perde ve plise sineklik).
+Statische Website für Masal Plissee Studio (Hagen), Sprache: Deutsch.
 
 - `index.html`: tüm sayfa (HTML, CSS, JS tek dosyada)
 - `vendor/three.min.js`: Three.js r149 (MIT lisansı, `vendor/three.LICENSE`), açılıştaki 3B plise perde animasyonu için

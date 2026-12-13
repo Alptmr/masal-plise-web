@@ -1,15 +1,93 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Masal Plissee</title>
-<meta name="claude:search" content="Masal Plissee Studio için Türkçe, animasyonlu bir plise perde mağaza sitesi. Açılışta Three.js ile gün döngüsü yaşayan 3B bir pencerede plise perde sabah açılıp gece kapanıyor. Ürün sayfalarında ölçü, kumaş, montaj ve baskı seçip örnek fiyatı görüyor; Pencerende dene bölümünde kendi pencere fotoğrafınızı yükleyip kumaşı ve logo baskısını üstünde deniyorsunuz. Antrasit zemin, bronz vurgu ve fildişi yazıyla bir e-ticaret vitrini.">
-<meta name="description" content="Masal Plissee: ölçüye özel plise perde ve plise sineklik. Keşif, ölçü, üretim ve montaj.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Masal Plissee Studio</title>
+<meta name="claude:search" content="Deutschsprachige, animierte Website für ein Plissee-Studio mit 3D-Fenster, in dem sich ein Plissee im Tagesverlauf öffnet und schließt. Produktseiten mit Maß-, Stoff-, Montage- und Druckauswahl und Beispielpreis; im Bereich Am eigenen Fenster testen lädt man ein Fensterfoto hoch und sieht Stoff und Logo-Druck darauf. Galerie mit echten Montagefotos, Anthrazit, Bronze und Elfenbein wie ein Onlineshop.">
+<meta name="description" content="Masal Plissee Studio in Hagen: Plissees und Plissee-Insektenschutz nach Maß. Aufmaß, Fertigung und Montage.">
+<link rel="icon" href="assets/emblem.png">
 <style>
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-ext-0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Marcellus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/marcellus-latin-ext-2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Marcellus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(assets/fonts/marcellus-latin-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root{color-scheme:light dark;
 --plum:#292a2b;--plum2:#3e3f42;--acc:#b8895a;--acc2:#ff7a59;
 --bg:light-dark(#ffffff,#18191a);--ink:light-dark(#1f1f20,#eeebe6);--mut:light-dark(#5f5a54,#bdb7ae);
@@ -142,12 +220,12 @@ nav .btn{min-height:42px;padding:0 18px;box-shadow:none}
 @media(max-width:480px){.steps{grid-template-columns:1fr}}
 
 /* colours */
-.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:14px;margin-top:32px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:14px;margin-top:32px}
 .sw button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:0 0 12px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;overflow:hidden;transition:transform .3s,box-shadow .3s}
 .sw button:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 14px 30px rgba(41,42,43,.18)}
-.sw svg{display:block;width:100%;height:96px;margin-bottom:10px}
-.sw .wv{animation:wave 3s ease-in-out infinite;transform-box:fill-box;transform-origin:top}
-.sw button:hover .wv{animation-duration:.9s}
+.sw .tex{display:block;height:110px;margin-bottom:10px;background-size:128px;position:relative;overflow:hidden}
+.sw .tex::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 7px,rgba(0,0,0,.16) 7px 14px);animation:wave 3s ease-in-out infinite;transform-origin:top}
+.sw button:hover .tex::after{animation-duration:.9s}
 @keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.8)}}
 .sw span{padding:0 12px;display:block;font-weight:600}
 .sw small{padding:0 12px;color:var(--mut)}
@@ -155,14 +233,14 @@ nav .btn{min-height:42px;padding:0 18px;box-shadow:none}
 
 /* gallery */
 .gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-top:36px;scrollbar-width:thin}
-.gal figure{flex:0 0 min(78vw,420px);scroll-snap-align:start;margin:0;border-radius:20px;overflow:hidden;background:var(--card);transition:transform .3s}
+.gal figure{flex:0 0 min(78vw,360px);scroll-snap-align:start;margin:0;border-radius:20px;overflow:hidden;background:var(--card);transition:transform .3s}
 .gal figure:hover{transform:scale(1.02)}
-.gal svg{display:block;width:100%;height:auto}
-.gal .bl{transform-box:fill-box;transform-origin:top;transform:scaleY(.08);transition:transform 1.6s cubic-bezier(.3,.7,.2,1)}
-.gal .rl{transition:transform 1.6s cubic-bezier(.3,.7,.2,1)}
-.gal figure.in .bl{transform:scaleY(1)}
-.gal .sun{animation:sun 6s ease-in-out infinite alternate}
-@keyframes sun{to{transform:translate(40px,-20px)}}
+.gal .media{position:relative;height:min(62vh,480px);overflow:hidden;background:#1d1e1f}
+.gal .media img,.gal .media video{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 1.6s cubic-bezier(.3,.7,.2,1)}
+.gal figure.in .media img,.gal figure.in .media video{transform:scale(1)}
+.gal figure:hover .media img{transform:scale(1.05)}
+.gal .media::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,#e3e1dd 0 9px,#cfc9bf 9px 18px);transform-origin:top;transition:transform 1.4s cubic-bezier(.6,0,.2,1) .2s;pointer-events:none}
+.gal figure.in .media::after{transform:scaleY(0)}
 .gal figcaption{padding:12px 16px;font-weight:600}
 .gal figcaption small{display:block;font-weight:400;color:var(--mut)}
 .gnav{display:flex;gap:10px;margin-top:12px}
@@ -280,7 +358,7 @@ footer a{color:#fff}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}50%{box-shadow:0 0 0 14px rgba(37,211,102,0)}}
 .bar{position:fixed;left:0;top:0;height:3px;background:var(--acc);z-index:40;width:0}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv,.hero h1 span,.hero .lead,.hero .acts,.dots{opacity:1;transform:none}.gal .bl{transform:none}.zz path{stroke-dashoffset:0}.measure .ar{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv,.hero h1 span,.hero .lead,.hero .acts,.dots{opacity:1;transform:none}.gal .media::after{display:none}.zz path{stroke-dashoffset:0}.measure .ar{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -291,14 +369,14 @@ footer a{color:#fff}
   <img src="assets/emblem.png" alt="" width="40" height="40"><span>MASAL<small>PLISSEE STUDIO</small></span></a>
  <button class="burger" id="burger" aria-label="Menü" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2"/></svg></button>
  <ul id="menu">
-  <li><a href="#urunler">Ürünler</a></li>
-  <li><a href="#renkler">Renkler</a></li>
-  <li><a href="#dene">Pencerende dene</a></li>
-  <li><a href="#galeri">Galeri</a></li>
-  <li><a href="#surec">Nasıl çalışıyoruz</a></li>
-  <li><a href="#sss">SSS</a></li>
+  <li><a href="#produkte">Produkte</a></li>
+  <li><a href="#farben">Farben</a></li>
+  <li><a href="#ausprobieren">Ausprobieren</a></li>
+  <li><a href="#galerie">Galerie</a></li>
+  <li><a href="#ablauf">Ablauf</a></li>
+  <li><a href="#faq">FAQ</a></li>
  </ul>
- <a class="btn pri cta" href="#teklif">Teklif al</a>
+ <a class="btn pri cta" href="#angebot">Angebot anfragen</a>
 </div></nav>
 
 <main id="home">
@@ -306,19 +384,19 @@ footer a{color:#fff}
  <div class="glow" id="glow"></div>
  <div class="wrap">
  <div>
-  <h1><span>Işığı</span> <span>siz</span> <span>yönetin,</span> <span><em>plise</em></span> <span>katlansın</span></h1>
-  <p class="lead">Ölçüye özel plise perde ve plise sineklik. Sabah açın, akşam kapatın; keşiften montaja kadar yanınızdayız.</p>
+  <h1><span>Sie</span> <span>lenken</span> <span>das</span> <span>Licht,</span> <span>das</span> <span><em>Plissee</em></span> <span>faltet</span> <span>sich</span></h1>
+  <p class="lead">Plissees und Plissee-Insektenschutz nach Maß aus Hagen. Morgens öffnen, abends schließen – vom Aufmaß bis zur Montage sind wir für Sie da.</p>
   <div class="acts">
-   <a class="btn pri" href="#urun-plise-perde">Fiyatını hesapla</a>
-   <a class="btn gho" href="#urunler">Ürünleri gör</a>
+   <a class="btn pri" href="#produkt-plissee">Preis berechnen</a>
+   <a class="btn gho" href="#produkte">Produkte ansehen</a>
   </div>
-  <div class="dots" id="dots"><span>Kumaşı dene:</span></div>
+  <div class="dots" id="dots"><span>Stoff testen:</span></div>
  </div>
  <div class="stage" id="stage">
   <div id="rig">
-   <canvas id="c3d" aria-label="Gün boyunca açılıp kapanan 3B plise perde"></canvas>
-   <div class="chip" id="chip"><i></i><span>Sabah</span></div>
-   <div class="ctrl"><span>Kapalı</span><input type="range" id="drop" min="0" max="100" value="70" aria-label="Perde yüksekliği"><span>Açık</span></div>
+   <canvas id="c3d" aria-label="3D-Plissee, das sich im Tagesverlauf öffnet und schließt"></canvas>
+   <div class="chip" id="chip"><i></i><span>Morgen</span></div>
+   <div class="ctrl"><span>Zu</span><input type="range" id="drop" min="0" max="100" value="70" aria-label="Plissee-Höhe"><span>Auf</span></div>
   </div>
  </div>
  </div>
@@ -327,102 +405,112 @@ footer a{color:#fff}
 
 <div class="mq" aria-hidden="true"><div id="mq"></div><div id="mq2"></div></div>
 
-<section class="sec" id="urunler"><div class="wrap">
- <h2 class="rv">Ürünlerimiz</h2>
- <p class="lead rv">Her pencere için bir plise var. Bir ürüne girin, ölçünüzü yazın, 3B önizlemede kendi perdenizi görün.</p>
+<section class="sec" id="produkte"><div class="wrap">
+ <h2 class="rv">Unsere Produkte</h2>
+ <p class="lead rv">Für jedes Fenster das passende Plissee. Produkt wählen, Maße eingeben und Ihr Plissee direkt in der 3D-Vorschau sehen.</p>
  <div class="grid" id="prods"></div>
- <p class="note">Fiyatlar örnektir; gerçek fiyat listesi eklenecek.</p>
+ <p class="note">Beispielpreise – die aktuelle Preisliste folgt.</p>
 </div></section>
 
-<section class="sec band" id="neden"><div class="wrap">
- <h2 class="rv">Neden plise?</h2>
- <p class="lead rv">Katlanan kumaşı sayesinde pencereyi yukarıdan, aşağıdan ya da ortadan açabilirsiniz. Az yer kaplar, her pencereye oturur.</p>
+<section class="sec band" id="warum"><div class="wrap">
+ <h2 class="rv">Warum Plissee?</h2>
+ <p class="lead rv">Dank des gefalteten Stoffs öffnen Sie das Fenster von oben, von unten oder in der Mitte. Platzsparend und passend für jedes Fenster.</p>
  <div class="feats" id="feats"></div>
  </div>
  <svg class="zz" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path id="zzp" fill="none" stroke="#b8895a" stroke-width="3"/></svg>
 </section>
 
-<section class="sec" id="renkler"><div class="wrap">
- <h2 class="rv">Renk ve kumaş kartelası</h2>
- <p class="lead rv">Bir renge dokunun, yukarıdaki 3B perde o kumaşla yeniden dokunsun.</p>
+<section class="sec" id="farben"><div class="wrap">
+ <h2 class="rv">Farben und Stoffe</h2>
+ <p class="lead rv">Tippen Sie auf eine Farbe – das 3D-Plissee oben wird sofort mit diesem Stoff bezogen.</p>
  <div class="sw" id="sw"></div>
- <p class="note">Örnek renkler gösteriliyor; gerçek kartela eklenecek.</p>
+ <p class="note">Beispielfarben mit generierter Stoffstruktur – echte Stofffotos folgen.</p>
 </div></section>
 
-<section class="sec studio" id="dene"><div class="wrap">
- <h2 class="rv">Pencerende dene</h2>
- <p class="lead rv">Penceresinin fotoğrafını yükleyin, kumaşı seçin, isterseniz perdeye logonuzu ya da bir fotoğrafı bastırın. Perdeyi kendi pencerenizin üstünde indirip kaldırın.</p>
+<section class="sec studio" id="ausprobieren"><div class="wrap">
+ <h2 class="rv">Am eigenen Fenster testen</h2>
+ <p class="lead rv">Laden Sie ein Foto Ihres Fensters hoch, wählen Sie den Stoff und lassen Sie auf Wunsch Ihr Logo oder ein Foto aufdrucken. Dann fahren Sie das Plissee an Ihrem eigenen Fenster hoch und runter.</p>
  <div class="sgrid">
   <div class="spane">
-   <div class="shead"><b>1. Pencereniz</b>
-    <label class="btn sm"><input type="file" id="winUp" accept="image/*" hidden>Fotoğraf yükle</label>
-    <button class="btn sm ghost" id="winReset" type="button">Standart pencere</button></div>
-   <div class="cwrap"><canvas id="winCv" aria-label="Pencere üzerinde plise önizlemesi"></canvas></div>
-   <p class="note">Sarı noktaları sürükleyip camın dört köşesine oturtun.</p>
-   <label class="srange">Perde: <span id="sdropL">%70</span><input type="range" id="sdrop" min="5" max="100" value="70"></label>
+   <div class="shead"><b>1. Ihr Fenster</b>
+    <label class="btn sm"><input type="file" id="winUp" accept="image/*" hidden>Foto hochladen</label>
+    <button class="btn sm ghost" id="winReset" type="button">Standardfenster</button></div>
+   <div class="cwrap"><canvas id="winCv" aria-label="Plissee-Vorschau auf dem Fenster"></canvas></div>
+   <p class="note" id="winHint">Laden Sie ein Foto hoch – wir erkennen das Fenster automatisch.</p>
+   <label class="srange">Plissee: <span id="sdropL">%70</span><input type="range" id="sdrop" min="5" max="100" value="70"></label>
   </div>
   <div class="spane">
-   <div class="shead"><b>2. Kumaş</b></div>
+   <div class="shead"><b>2. Stoff</b></div>
    <div class="cdots" id="scols"></div>
    <div class="seg" id="slight" style="margin-top:12px"></div>
-   <div class="shead" style="margin-top:22px"><b>3. Baskı (isteğe bağlı)</b>
-    <label class="btn sm"><input type="file" id="prUp" accept="image/*" hidden>Logo / fotoğraf ekle</label>
-    <button class="btn sm ghost" id="prDel" type="button" hidden>Kaldır</button></div>
-   <div class="cwrap fab"><canvas id="fabCv" aria-label="Baskıyı perde üzerinde konumlandırma alanı"></canvas></div>
-   <p class="note" id="prHint">Görsel ekleyince kumaşın üstünde sürükleyerek yerini seçin.</p>
-   <label class="srange" id="prSizeL" hidden>Baskı boyutu<input type="range" id="prSize" min="10" max="100" value="45"></label>
-   <a class="btn pri" id="sOrder" href="#" target="_blank" rel="noopener" style="margin-top:14px">Bu tasarımı WhatsApp ile gönder</a>
-   <p class="note">Baskı görselinizi WhatsApp mesajının ardından ayrıca gönderin. Fotoğraflarınız cihazınızda kalır, hiçbir yere yüklenmez.</p>
+   <div class="shead" style="margin-top:22px"><b>3. Druck (optional)</b>
+    <label class="btn sm"><input type="file" id="prUp" accept="image/*" hidden>Logo / Foto hinzufügen</label>
+    <button class="btn sm ghost" id="prDel" type="button" hidden>Entfernen</button></div>
+   <div class="cwrap fab"><canvas id="fabCv" aria-label="Druckmotiv auf dem Stoff platzieren"></canvas></div>
+   <p class="note" id="prHint">Nach dem Hinzufügen können Sie das Motiv auf dem Stoff verschieben.</p>
+   <label class="srange" id="prSizeL" hidden>Druckgröße · Logodruck: <b id="prPrice"></b><input type="range" id="prSize" min="10" max="100" value="45"></label>
+   <a class="btn pri" id="sOrder" href="#" target="_blank" rel="noopener" style="margin-top:14px">Diesen Entwurf per WhatsApp senden</a>
+   <p class="note">Senden Sie Ihr Druckmotiv bitte im Anschluss separat per WhatsApp. Ihre Fotos bleiben auf Ihrem Gerät und werden nirgendwo hochgeladen.</p>
   </div>
  </div>
 </div></section>
 
-<section class="sec" id="galeri" style="background:var(--soft)"><div class="wrap">
- <h2 class="rv">Uygulamalarımızdan</h2>
- <p class="lead rv">Montajını yaptığımız pencerelerden seçmeler.</p>
- <div class="gal" id="gal" tabindex="0" aria-label="Galeri"></div>
- <div class="gnav"><button id="gp" aria-label="Önceki">‹</button><button id="gn" aria-label="Sonraki">›</button></div>
- <p class="note">Çizimler yer tutucudur; gerçek iş fotoğrafları eklenecek.</p>
+<section class="sec" id="galerie" style="background:var(--soft)"><div class="wrap">
+ <h2 class="rv">Aus unseren Montagen</h2>
+ <p class="lead rv">Eine Auswahl an Fenstern, die wir mit Plissees ausgestattet haben.</p>
+ <div class="gal" id="gal" tabindex="0" aria-label="Galerie"></div>
+ <div class="gnav"><button id="gp" aria-label="Zurück">‹</button><button id="gn" aria-label="Weiter">›</button></div>
+ 
 </div></section>
 
-<section class="sec" id="surec"><div class="wrap">
- <h2 class="rv">Nasıl çalışıyoruz</h2>
- <p class="lead rv">Dört adımda pencereniz hazır.</p>
+<section class="sec" id="ablauf"><div class="wrap">
+ <h2 class="rv">So läuft es ab</h2>
+ <p class="lead rv">In vier Schritten zum fertigen Fenster.</p>
  <ol class="steps" id="steps"><div class="track"><b id="trk"></b></div></ol>
 </div></section>
 
-<section class="sec quote" id="teklif"><div class="wrap qgrid">
+<section class="sec quote" id="angebot"><div class="wrap qgrid">
  <div>
-  <h2 class="rv">Teklif alın</h2>
-  <p class="lead">Ölçüleri yaklaşık yazmanız yeterli, kesin ölçüyü keşifte biz alıyoruz. Form, bilgilerinizi WhatsApp mesajı olarak hazırlar.</p>
+  <h2 class="rv">Angebot anfragen</h2>
+  <p class="lead">Ungefähre Maße reichen – das genaue Aufmaß nehmen wir vor Ort. Das Formular bereitet Ihre Anfrage als WhatsApp-Nachricht vor.</p>
   <ul class="contact">
-   <li><i>☏</i><span>Telefon: <b>eklenecek</b></span></li>
-   <li><i>✉</i><span>E-posta: <b>eklenecek</b></span></li>
-   <li><i>⌂</i><span>Adres: <b>eklenecek</b></span></li>
+   <li><i>☏</i><span>Telefon: <a href="tel:+491633344743"><b>+49 163 3344743</b></a></span></li>
+   <li><i>✆</i><span>WhatsApp-Hotline: <a href="https://wa.me/4923259087580" target="_blank" rel="noopener"><b>+49 2325 9087580</b></a></span></li>
+   <li><i>✉</i><span>E-Mail: <b>folgt</b></span></li>
+   <li><i>⌂</i><span>Adresse: <b>Westerbauerstraße 12, 58135 Hagen</b></span></li>
   </ul>
  </div>
  <form id="qf" novalidate>
-  <label>Adınız<input id="f-ad" required autocomplete="name"></label>
+  <label>Ihr Name<input id="f-ad" required autocomplete="name"></label>
   <label>Telefon<input id="f-tel" type="tel" required autocomplete="tel" inputmode="tel"></label>
-  <label class="full">Ürün<select id="f-urun"></select></label>
-  <label>Genişlik (cm)<input id="f-en" type="number" min="20" max="400" inputmode="numeric"></label>
-  <label>Yükseklik (cm)<input id="f-boy" type="number" min="20" max="400" inputmode="numeric"></label>
-  <label>Adet<input id="f-adet" type="number" min="1" value="1" inputmode="numeric"></label>
-  <label>Renk<select id="f-renk"></select></label>
-  <label class="full">Not<textarea id="f-not" placeholder="İlçe, pencere tipi, uygun saatler…"></textarea></label>
-  <button class="btn pri" type="submit">Teklif mesajını hazırla</button>
+  <label class="full">Produkt<select id="f-urun"></select></label>
+  <label>Breite (cm)<input id="f-en" type="number" min="20" max="400" inputmode="numeric"></label>
+  <label>Höhe (cm)<input id="f-boy" type="number" min="20" max="400" inputmode="numeric"></label>
+  <label>Anzahl<input id="f-adet" type="number" min="1" value="1" inputmode="numeric"></label>
+  <label>Farbe<select id="f-renk"></select></label>
+  <label class="full">Nachricht<textarea id="f-not" placeholder="Ort, Fenstertyp, Wunschtermin…"></textarea></label>
+  <button class="btn pri" type="submit">Anfrage vorbereiten</button>
   <div class="out" id="out" role="status"></div>
  </form>
 </div></section>
 
-<section class="sec" id="sss"><div class="wrap" style="max-width:900px">
- <h2 class="rv">Sık sorulanlar</h2>
+<section class="sec" id="faq"><div class="wrap" style="max-width:900px">
+ <h2 class="rv">Häufige Fragen</h2>
  <div id="faq"></div>
+</div></section>
+<section class="sec legal" id="impressum"><div class="wrap" style="max-width:900px">
+ <h2>Impressum</h2>
+ <p><b>Masal Plissee Studio</b><br>Westerbauerstraße 12<br>58135 Hagen</p>
+ <p>Telefon: +49 163 3344743<br>WhatsApp: +49 2325 9087580<br>E-Mail: folgt</p>
+ <p class="note">Inhaber, Rechtsform und USt-IdNr. werden vor der Veröffentlichung ergänzt.</p>
+ <h2 id="datenschutz" style="margin-top:40px">Datenschutz</h2>
+ <p>Diese Website setzt keine Cookies und lädt keine Inhalte von Drittanbietern; Schriftarten werden lokal ausgeliefert. Fotos, die Sie im Bereich „Am eigenen Fenster testen“ verwenden, werden nur in Ihrem Browser verarbeitet und nicht hochgeladen. Anfragen senden Sie selbst über WhatsApp; dafür gelten die Datenschutzbestimmungen von WhatsApp.</p>
+ <p class="note">Die vollständige Datenschutzerklärung wird vor der Veröffentlichung ergänzt.</p>
 </div></section>
 </main>
 
 <section id="pd" hidden><div class="wrap">
- <div class="crumb"><a href="#top">Ana sayfa</a> / <a href="#urunler">Ürünler</a> / <span id="pcrumb"></span></div>
+ <div class="crumb"><a href="#top">Startseite</a> / <a href="#produkte">Produkte</a> / <span id="pcrumb"></span></div>
  <div class="pgrid">
   <div class="pstage" id="pstage"><span class="dim" id="pdim"></span></div>
   <div class="pinfo">
@@ -430,81 +518,104 @@ footer a{color:#fff}
    <h1 id="pname"></h1>
    <p class="lead" id="pdesc"></p>
    <div class="price"><b id="pprice">0 ₺</b><span id="punit"></span></div>
-   <p class="note" style="margin:0">Örnek fiyat; gerçek fiyat listesi eklenecek. KDV dahil gösterim varsayılmıştır.</p>
-   <div class="opt"><b>Ölçü</b><div class="dimrow">
-    <label>Genişlik: <span id="lw"></span> cm<input type="range" id="pw" min="30" max="300" value="120"></label>
-    <label>Yükseklik: <span id="lh"></span> cm<input type="range" id="ph" min="30" max="300" value="150"></label>
+   <p class="note" style="margin:0">Beispielpreis inkl. MwSt. – die aktuelle Preisliste folgt.</p>
+   <div class="opt"><b>Maße</b><div class="dimrow">
+    <label>Breite: <span id="lw"></span> cm<input type="range" id="pw" min="30" max="300" value="120"></label>
+    <label>Höhe: <span id="lh"></span> cm<input type="range" id="ph" min="30" max="300" value="150"></label>
    </div></div>
-   <div class="opt"><b>Renk: <span id="pcol"></span></b><div class="cdots" id="pcols"></div></div>
-   <div class="opt"><b>Işık geçirgenliği</b><div class="seg" id="plight"></div></div>
-   <div class="opt"><b>Montaj</b><div class="seg" id="pmount"></div></div>
-   <div class="opt"><b>Kullanım</b><div class="seg" id="pmech"></div></div>
-   <div class="opt"><b>Baskı</b><div class="seg" id="pprint"></div></div>
+   <div class="opt"><b>Farbe: <span id="pcol"></span></b><div class="cdots" id="pcols"></div></div>
+   <div class="opt"><b>Lichtdurchlässigkeit</b><div class="seg" id="plight"></div></div>
+   <div class="opt"><b>Montage</b><div class="seg" id="pmount"></div></div>
+   <div class="opt"><b>Bedienung</b><div class="seg" id="pmech"></div></div>
+   <div class="opt"><b>Druck</b><div class="seg" id="pprint"></div></div>
    <div class="buy">
-    <div class="qty"><button id="qm" aria-label="Azalt">−</button><output id="pq">1</output><button id="qp" aria-label="Arttır">+</button></div>
-    <a class="btn ghost2" id="ptry" href="#dene">Pencerende dene</a>
-    <a class="btn pri" id="pbuy" href="#" target="_blank" rel="noopener">WhatsApp ile sipariş ver</a>
+    <div class="qty"><button id="qm" aria-label="Weniger">−</button><output id="pq">1</output><button id="qp" aria-label="Mehr">+</button></div>
+    <a class="btn ghost2" id="ptry" href="#ausprobieren">Am Fenster testen</a>
+    <a class="btn pri" id="pbuy" href="#" target="_blank" rel="noopener">Per WhatsApp bestellen</a>
    </div>
-   <div class="perks"><div><b>Ölçüye özel</b>Santim santim</div><div><b>Keşif ve ölçü</b>Adresinizde</div><div><b>Montaj</b>Ekibimizden</div></div>
+   <div class="perks"><div><b>Nach Maß</b>auf den Zentimeter</div><div><b>Aufmaß</b>bei Ihnen vor Ort</div><div><b>Montage</b>durch unser Team</div></div>
   </div>
  </div>
  <div class="tabs">
   <div role="tablist" id="tl"></div>
   <div role="tabpanel" id="tp"></div>
  </div>
- <h2 style="margin-top:40px">Bunlara da bakın</h2>
+ <h2 style="margin-top:40px">Das könnte Sie auch interessieren</h2>
  <div class="grid" id="rel"></div>
 </div></section>
 
 <footer><div class="wrap">
  <a href="#top"><img src="assets/logo.png" alt="Masal Plissee Studio" width="180" height="169" style="display:block;height:auto"></a>
- <span>© <span id="yr"></span> Masal Plissee. Tüm hakları saklıdır.</span>
+ <span>© <span id="yr"></span> Masal Plissee Studio · Westerbauerstraße 12, 58135 Hagen · <a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></span>
 </div></footer>
 
-<a class="wa" id="wa" href="#teklif" aria-label="WhatsApp ile yazın"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg></a>
+<a class="wa" id="wa" href="https://wa.me/4923259087580" target="_blank" rel="noopener" aria-label="Per WhatsApp schreiben"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg></a>
 
 <script src="vendor/three.min.js"></script>
 <script>
 {
-const WA = ''; // işletme WhatsApp numarası, ör. 905xxxxxxxxx
+const WA = '4923259087580'; // WhatsApp-Hotline
 const COLORS = [
- ['Keten','#e9dcc6','Yarı geçirgen'],['Kum','#cdb48e','Yarı geçirgen'],['Beyaz','#f5f3ef','Tül etkisi'],
- ['Gül kurusu','#c98f8b','Yarı karartma'],['Okyanus','#3f74a3','Yarı karartma'],['Hardal','#d9a62e','Yarı geçirgen'],
- ['Gri','#9aa0a7','Karartma'],['Antrasit','#3c3f45','Tam karartma']];
-// slug, ad, etiket, açıklama, renk, örnek m² fiyatı (TL)
+ ['Leinen','#e9dcc6','Halbtransparent'],['Sand','#cdb48e','Halbtransparent'],['Weiß','#f5f3ef','Voile-Effekt'],
+ ['Altrosa','#c98f8b','Abdunkelnd'],['Ozean','#3f74a3','Abdunkelnd'],['Senf','#d9a62e','Halbtransparent'],
+ ['Grau','#9aa0a7','Verdunkelnd'],['Anthrazit','#3c3f45','Blackout']];
+// slug, Name, Etikett, Beschreibung, Farbe, Beispielpreis pro m² (€)
 const PRODUCTS = [
- ['plise-perde','Plise perde','En çok tercih edilen','Pencere camına ya da kasaya monte edilir; yukarıdan ve aşağıdan açılabilir.','#e9dcc6',1200],
- ['plise-sineklik','Plise sineklik','Yaz için','Katlanan tül sineklik; balkon kapısında yana, pencerede yukarı kayar.','#4a4f58',1500],
- ['petek-plise','Petek (duette) plise','Isı yalıtımı','Çift katlı bal peteği yapısı odayı yazın serin, kışın sıcak tutmaya yardımcı olur.','#cdb48e',1900],
- ['cati-plise','Çatı penceresi plise','Eğimli camlar','Ray sistemiyle eğimli ve yatay camlarda sarkmadan durur.','#c98f8b',2200],
- ['motorlu-plise','Motorlu plise','Kumandalı','Uzaktan kumanda ya da akıllı ev sistemiyle açılıp kapanır.','#3f74a3',3400],
- ['kis-bahcesi-plise','Kış bahçesi plise','Büyük yüzeyler','Cam tavan ve geniş cam yüzeyler için ölçüye özel çözümler.','#d9a62e',2600]];
-const LIGHT = [['Tül','Işığı yumuşatır',1],['Yarı karartma','Gölgeler',1.15],['Tam karartma','Işığı keser',1.35]];
-const MOUNT = [['Cam çıtasına','Vidasız',0],['Kasaya vidalı','Sağlam',0],['Delmeden','Yapışkanlı',150]];
-const PRINT = [['Baskısız','Düz kumaş',0],['Logo / fotoğraf baskısı','m² başına',400]];
-const MECH = [['Tutamaklı','Elle',0],['Zincirli','Geniş camlar',250],['Motorlu','Kumandalı',2200]];
+ ['plissee','Plissee','Am beliebtesten','Wird am Glasfalz oder am Rahmen montiert und lässt sich von oben und von unten öffnen.','#e9dcc6',89],
+ ['plissee-insektenschutz','Plissee-Insektenschutz','Für den Sommer','Faltbares Insektenschutzgitter: an der Balkontür seitlich, am Fenster nach oben verschiebbar.','#4a4f58',109],
+ ['wabenplissee','Wabenplissee (Duette)','Wärmedämmung','Die doppellagige Wabenstruktur hilft, den Raum im Sommer kühl und im Winter warm zu halten.','#cdb48e',139],
+ ['dachfenster-plissee','Dachfenster-Plissee','Schräge Fenster','Läuft in Seitenschienen und hängt auch an schrägen und waagerechten Fenstern nicht durch.','#c98f8b',159],
+ ['motor-plissee','Plissee mit Motor','Mit Fernbedienung','Öffnet und schließt per Fernbedienung oder Smart-Home-System.','#3f74a3',249],
+ ['wintergarten-plissee','Wintergarten-Plissee','Große Flächen','Maßgefertigte Lösungen für Glasdächer und große Glasflächen.','#d9a62e',189]];
+const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','Blackout',1.35]];
+const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Klemmträger','Ohne Bohren',12]];
+const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
+// Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
+const printPrice = ps => Math.round((60 + 40 * Math.min(1, Math.max(0, (ps - .1) / .9))) / 5) * 5;
+const MECH = [['Griff','Manuell',0],['Kette','Für große Fenster',19],['Motor','Fernbedienung',169]];
 const FEATS = [
- ['Her ölçüye','Kare, dikdörtgen, eğimli ya da üçgen pencerelere ölçüye özel üretim.','<rect class="m" x="10" y="12" width="36" height="32" rx="2"/><path class="a" d="M8 50h40M8 47v6M48 47v6"/>'],
- ['Yukarıdan ve aşağıdan','Mahremiyeti korurken üstten ışık almak için perdeyi ortada durdurun.','<rect x="10" y="8" width="36" height="40" rx="2"/><path class="a m" d="M10 22h36M10 34h36M14 26l28 2M14 30l28 2"/>'],
- ['Az yer','Toplandığında birkaç santimlik bir pakete katlanır, manzarayı kapatmaz.','<path d="M8 12h40"/><path class="a m" d="M12 16l32 3-32 3 32 3"/><circle cx="36" cy="40" r="6"/>'],
- ['Delmeden montaj','Pencere tipine göre vidasız, kasaya oturan montaj seçenekleri.','<rect x="12" y="8" width="32" height="40" rx="3"/><path class="a m" d="M20 28l6 6 12-14"/>']];
+ ['Jedes Maß','Maßanfertigung für quadratische, rechteckige, schräge oder dreieckige Fenster.','<rect class="m" x="10" y="12" width="36" height="32" rx="2"/><path class="a" d="M8 50h40M8 47v6M48 47v6"/>'],
+ ['Von oben und unten','Stoppen Sie das Plissee in der Mitte: Licht von oben, Sichtschutz unten.','<rect x="10" y="8" width="36" height="40" rx="2"/><path class="a m" d="M10 22h36M10 34h36M14 26l28 2M14 30l28 2"/>'],
+ ['Platzsparend','Zusammengefaltet nur wenige Zentimeter hoch – der Ausblick bleibt frei.','<path d="M8 12h40"/><path class="a m" d="M12 16l32 3-32 3 32 3"/><circle cx="36" cy="40" r="6"/>'],
+ ['Ohne Bohren','Je nach Fenster Montage ohne Schrauben, direkt am Rahmen.','<rect x="12" y="8" width="32" height="40" rx="3"/><path class="a m" d="M20 28l6 6 12-14"/>']];
 const STEPS = [
- ['Keşif ve ölçü','Adresinize gelip pencerelerinizi ölçüyoruz.'],
- ['Kumaş seçimi','Kartelamızdan renk ve ışık geçirgenliğini birlikte seçiyoruz.'],
- ['Üretim','Perdeniz ölçünüze göre hazırlanıyor.'],
- ['Montaj','Ekibimiz takıp kullanımını gösteriyor.']];
-const GAL = [['Salon','Plise perde · Keten','#e9dcc6','#f4e6c8'],['Yatak odası','Petek plise · Antrasit','#3c3f45','#d7d0dc'],['Balkon kapısı','Plise sineklik','#4a4f58','#cfe3f0'],['Çocuk odası','Plise perde · Hardal','#d9a62e','#fbe9c2'],['Çatı katı','Çatı penceresi plise · Gül kurusu','#c98f8b','#e9dcef']];
+ ['Beratung und Aufmaß','Wir kommen zu Ihnen und messen Ihre Fenster aus.'],
+ ['Stoffauswahl','Gemeinsam wählen wir Farbe und Lichtdurchlässigkeit aus unserer Kollektion.'],
+ ['Fertigung','Ihr Plissee wird exakt nach Ihren Maßen gefertigt.'],
+ ['Montage','Unser Team montiert und zeigt Ihnen die Bedienung.']];
+// Montagefotos: [Datei, Titel, Untertitel, Video?]
+const GAL = [
+ ['fensterfront','Gewerbe','Große Fensterfront mit Oberlichtern',1],
+ ['schlafzimmer-rose','Schlafzimmer','Bodentiefe Fenster, Plissee in Rosé',0],
+ ['gastronomie','Gastronomie','Plissees an Tür und Fenster',0],
+ ['schlafzimmer-weiss','Wohnraum','Zweiflügeliges Fenster, Plissee in Weiß',0]];
 const FAQ = [
- ['Plise perde nedir?','Akordeon gibi katlanan kumaştan yapılan, iki ray arasında gerilerek çalışan perde sistemidir. Raylar sayesinde perde istediğiniz yükseklikte durur.'],
- ['Ölçüyü ben mi almalıyım?','Teklif için yaklaşık ölçü yeterli. Kesin ölçüyü keşif sırasında biz alıyoruz.'],
- ['Plise perde nasıl temizlenir?','Toz için tüy alıcı fırça ya da süpürgenin düşük kademesi yeterlidir. Lekeler nemli bezle hafifçe silinebilir.'],
- ['Plise sineklik rüzgârda dayanır mı?','Plise sineklik kasaya sabitlenen raylar içinde çalışır; kumaş ray içinde gergin kalır.'],
- ['Fiyat neye göre belirlenir?','Pencere ölçüsü, kumaş türü, adet ve montaj şekline göre. Ürün sayfasında örnek hesabı görebilir, formu doldurup size özel teklif alabilirsiniz.']];
+ ['Was ist ein Plissee?','Ein Sonnenschutz aus gefaltetem Stoff, der zwischen zwei Schienen gespannt ist. So bleibt das Plissee in jeder gewünschten Höhe stehen.'],
+ ['Muss ich selbst messen?','Für ein Angebot reichen ungefähre Maße. Das genaue Aufmaß nehmen wir bei Ihnen vor Ort.'],
+ ['Wie reinige ich ein Plissee?','Staub entfernen Sie mit einem Staubwedel oder dem Staubsauger auf niedriger Stufe. Flecken lassen sich mit einem feuchten Tuch vorsichtig abtupfen.'],
+ ['Hält der Plissee-Insektenschutz Wind stand?','Das Gitter läuft in Schienen, die fest am Rahmen sitzen, und bleibt darin gespannt.'],
+ ['Wovon hängt der Preis ab?','Von Fenstermaß, Stoff, Anzahl und Montageart. Auf der Produktseite sehen Sie eine Beispielrechnung – für ein verbindliches Angebot einfach das Formular ausfüllen.'],
+ ['Können Sie unser Logo auf das Plissee drucken?','Ja, wir bedrucken Plissees mit Logos oder Fotos. Probieren Sie es im Bereich „Am eigenen Fenster testen“ aus.']];
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
+// Generierte Stoffstruktur (keine fremden Fotos): Grundfarbe + Webmuster + Rauschen
+const texCache = {};
+function fabricTex(col) {
+ if (texCache[col]) return texCache[col];
+ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+ g.fillStyle = col; g.fillRect(0, 0, 256, 256);
+ const img = g.getImageData(0, 0, 256, 256), d = img.data;
+ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+ for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+  const i = (y * 256 + x) * 4, weave = ((x % 4 < 2) ^ (y % 4 < 2)) ? 7 : -7, slub = Math.sin(y * .9 + Math.sin(x * .05) * 3) * 4, n = (rnd() - .5) * 18 + weave + slub;
+  d[i] += n; d[i + 1] += n; d[i + 2] += n;
+ }
+ g.putImageData(img, 0, 0);
+ return texCache[col] = c;
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tl = n => Math.round(n).toLocaleString('tr-TR') + ' ₺';
+const tl = n => Math.round(n).toLocaleString('de-DE') + ' €';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const waUrl = msg => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
 
@@ -513,28 +624,26 @@ function pleats(col, w, h, n, x0, y0, cls) {
  for (let i = 0; i < n; i++) r += `<rect x="${x0}" y="${(y0 + i * s).toFixed(1)}" width="${w}" height="${(s + .3).toFixed(1)}" fill="${col}" opacity="${i % 2 ? .78 : 1}"/>`;
  return r + '</g>';
 }
-const card = ([slug, t, g, p, c, base], i) => `<a class="card rv" href="#urun-${slug}">
+const card = ([slug, t, g, p, c, base], i) => `<a class="card rv" href="#produkt-${slug}">
  <svg class="pic" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice"><rect width="300" height="190" fill="${i % 2 ? '#3a3b3d' : '#f5f3ef'}"/>
  <circle cx="${200 - i * 12}" cy="130" r="26" fill="#ffd36b" opacity=".9"/>
  <rect x="80" y="22" width="140" height="150" rx="4" fill="#bfe0f2" opacity=".85"/><rect x="74" y="16" width="152" height="9" rx="3" fill="#292a2b"/>
  ${pleats(c, 140, 120, 16, 80, 25, 'pl')}</svg>
- <div class="tx"><span class="tag">${g}</span><h3>${t}</h3><p>${p}</p><div class="more"><b>m²: ${tl(base)}'den</b><i>İncele →</i></div></div></a>`;
+ <div class="tx"><span class="tag">${g}</span><h3>${t}</h3><p>${p}</p><div class="more"><b>ab ${tl(base)} / m²</b><i>Ansehen →</i></div></div></a>`;
 
 $('#prods').innerHTML = PRODUCTS.map(card).join('');
 $('#feats').innerHTML = FEATS.map(([b, p, ic]) => `<div class="rv"><svg class="ico" viewBox="0 0 56 56">${ic}</svg><b>${b}</b><p>${p}</p></div>`).join('');
 $('#steps').insertAdjacentHTML('beforeend', STEPS.map(([t, p], i) => `<li class="rv"><span>${i + 1}</span><h3>${t}</h3><p>${p}</p></li>`).join(''));
 $('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-$('#sw').innerHTML = COLORS.map(([n, c, k], i) => `<button data-i="${i}" class="rv"><svg viewBox="0 0 140 96" preserveAspectRatio="none">${pleats(c, 140, 96, 9, 0, 0, 'wv')}</svg><span>${n}</span><small>${k}</small></button>`).join('');
+$('#sw').innerHTML = COLORS.map(([n, c, k], i) => `<button data-i="${i}" class="rv"><i class="tex" style="background-image:url(${fabricTex(c).toDataURL('image/jpeg', .8)})"></i><span>${n}</span><small>${k}</small></button>`).join('');
 $('#dots').insertAdjacentHTML('beforeend', COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i ? 'false' : 'true'}"></button>`).join(''));
-$('#gal').innerHTML = GAL.map(([t, s, c, wall]) => `<figure><svg viewBox="0 0 420 300"><rect width="420" height="300" fill="${wall}"/><rect y="250" width="420" height="50" fill="#8a6a55" opacity=".35"/>
- <rect x="120" y="40" width="180" height="190" fill="#bfe0f2"/><circle class="sun" cx="190" cy="120" r="22" fill="#ffd36b"/><path d="M120 170 Q160 130 210 160 T300 140 V230 H120Z" fill="#8cc59a" opacity=".75"/>
- <rect x="112" y="34" width="196" height="10" rx="3" fill="#292a2b"/>${pleats(c, 180, 120, 20, 120, 44, 'bl')}
- <rect x="112" y="228" width="196" height="8" fill="#fff" opacity=".8"/><rect x="40" y="196" width="56" height="56" rx="8" fill="#292a2b" opacity=".2"/><rect x="330" y="150" width="14" height="100" rx="4" fill="#292a2b" opacity=".2"/><circle cx="337" cy="140" r="26" fill="#8cc59a" opacity=".6"/></svg>
- <figcaption>${t}<small>${s}</small></figcaption></figure>`).join('');
-const mqTxt = PRODUCTS.map(p => `<span>${p[1]}</span>`).join('') + '<span>Ölçüye özel</span><span>Keşif ve montaj</span>';
+$('#gal').innerHTML = GAL.map(([f, t, sub, vid]) => `<figure><div class="media">${vid ? `<video src="assets/gallery/${f}.mp4" poster="assets/gallery/${f}.jpg" muted loop playsinline autoplay preload="metadata" aria-label="${t}: ${sub}"></video>` : `<img src="assets/gallery/${f}.jpg" alt="${t}: ${sub}" loading="lazy">`}</div>
+ <figcaption>${t}<small>${sub}</small></figcaption></figure>`).join('');
+if (reduce) $$('#gal video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+const mqTxt = PRODUCTS.map(p => `<span>${p[1]}</span>`).join('') + '<span>Nach Maß</span><span>Aufmaß und Montage</span><span>Logo-Druck</span>';
 $('#mq').innerHTML = mqTxt; $('#mq2').innerHTML = mqTxt;
 $('#f-urun').innerHTML = PRODUCTS.map(p => `<option>${p[1]}</option>`).join('');
-$('#f-renk').innerHTML = '<option>Karar vermedim</option>' + COLORS.map(c => `<option>${c[0]}</option>`).join('');
+$('#f-renk').innerHTML = '<option>Noch offen</option>' + COLORS.map(c => `<option>${c[0]}</option>`).join('');
 $('#yr').textContent = new Date().getFullYear();
 { let d = 'M0 60'; for (let x = 0; x <= 1200; x += 40) d += ` L${x} ${(x / 40) % 2 ? 20 : 100}`; $('#zzp').setAttribute('d', d); }
 
@@ -582,12 +691,12 @@ $('#qf').addEventListener('submit', e => {
  e.preventDefault();
  const v = id => $('#f-' + id).value.trim();
  const out = $('#out');
- if (!v('ad') || !v('tel')) { out.className = 'out on'; out.textContent = 'Lütfen adınızı ve telefonunuzu yazın.'; return; }
+ if (!v('ad') || !v('tel')) { out.className = 'out on'; out.textContent = 'Bitte geben Sie Ihren Namen und Ihre Telefonnummer an.'; return; }
  const en = +v('en'), boy = +v('boy'), adet = Math.max(1, +v('adet') || 1);
  const m2 = en && boy ? (en * boy / 10000 * adet).toFixed(2) : '';
- const msg = `Merhaba Masal Plissee, teklif almak istiyorum.\nAd: ${v('ad')}\nTelefon: ${v('tel')}\nÜrün: ${v('urun')}\nÖlçü: ${en || '?'} x ${boy || '?'} cm, ${adet} adet${m2 ? ` (toplam ${m2} m²)` : ''}\nRenk: ${v('renk')}${v('not') ? '\nNot: ' + v('not') : ''}`;
+ const msg = `Hallo Masal Plissee Studio, ich möchte ein Angebot anfragen.\nName: ${v('ad')}\nTelefon: ${v('tel')}\nProdukt: ${v('urun')}\nMaße: ${en || '?'} x ${boy || '?'} cm, ${adet} Stück${m2 ? ` (gesamt ${m2.replace('.', ',')} m²)` : ''}\nFarbe: ${v('renk')}${v('not') ? '\nNachricht: ' + v('not') : ''}`;
  out.className = 'out on';
- out.innerHTML = `<p><b>Mesajınız hazır.</b>${m2 ? ' Toplam alan yaklaşık ' + m2 + ' m².' : ''}</p><p style="white-space:pre-line;margin:0 0 10px">${esc(msg)}</p><a href="${waUrl(msg)}" target="_blank" rel="noopener">WhatsApp'ta gönder →</a>`;
+ out.innerHTML = `<p><b>Ihre Nachricht ist bereit.</b>${m2 ? ' Gesamtfläche ca. ' + m2.replace('.', ',') + ' m².' : ''}</p><p style="white-space:pre-line;margin:0 0 10px">${esc(msg)}</p><a href="${waUrl(msg)}" target="_blank" rel="noopener">In WhatsApp senden →</a>`;
 });
 
 // ---------- 3D scene ----------
@@ -655,7 +764,7 @@ if (window.THREE) try {
 
  // day cycle palette: [phase, sky, sun opacity, beam, label]
  const C = (h) => new T.Color(h);
- const KEYS = [[0, C(0x1d2450), 'Gece'], [.18, C(0xffb38a), 'Sabah'], [.35, C(0xbfe3ff), 'Öğle'], [.62, C(0xffc98a), 'İkindi'], [.8, C(0xff8a6b), 'Akşam'], [1, C(0x1d2450), 'Gece']];
+ const KEYS = [[0, C(0x1d2450), 'Nacht'], [.18, C(0xffb38a), 'Morgen'], [.35, C(0xbfe3ff), 'Mittag'], [.62, C(0xffc98a), 'Nachmittag'], [.8, C(0xff8a6b), 'Abend'], [1, C(0x1d2450), 'Nacht']];
  const tmp = new T.Color();
  function day(ph) {
   let i = 0; while (i < KEYS.length - 2 && ph > KEYS[i + 1][0]) i++;
@@ -691,7 +800,7 @@ if (window.THREE) try {
  const ro = new ResizeObserver(size); ro.observe($('#stage')); ro.observe($('#pstage'));
 
  scene3d = {
-  setColor(c) { fab.color.set(c); fab.opacity = c === '#f5f3ef' ? .86 : .97; },
+  setColor(c) { const t = new T.CanvasTexture(fabricTex(c)); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 3); if (fab.map) fab.map.dispose(); fab.map = t; fab.color.set('#ffffff'); fab.needsUpdate = true; fab.opacity = c === '#f5f3ef' ? .86 : .97; },
   setDims(w, h) { const ar = (w / h) / (W / H); sx = Math.min(1.5, Math.max(.45, ar)); sy = 1; const k = Math.min(1, 1.25 / sx); sx *= k; sy *= k; },
   mount(el) { el.prepend(rig); size(); },
   setAuto(a) { auto = a && !reduce; if (!a) { target = .75; drop.value = 75; } }
@@ -718,7 +827,7 @@ if (window.THREE) try {
   r.render(sc, cam);
  }
  requestAnimationFrame(frame);
-} catch (err) { console.warn('3B sahne açılamadı', err); }
+} catch (err) { console.warn('3D-Szene nicht verfügbar', err); }
 
 const pickHero = i => { scene3d.setColor(COLORS[i][1]); $$('#dots button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); };
 $('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickHero(+b.dataset.i); });
@@ -736,26 +845,26 @@ function animPrice(to) {
 const seg = (el, arr, key) => { el.innerHTML = arr.map(([a, b, x], i) => `<button data-i="${i}" aria-pressed="${st[key] === i}">${a}<small>${b}${x > 2 ? ' · +' + tl(x) : x > 1 ? ' · ×' + x : ''}</small></button>`).join(''); };
 function calc() {
  const P = st.p, area = Math.max(st.w * st.h / 1e4, .5);
- const unit = area * (P[5] * LIGHT[st.l][2] + PRINT[st.b][2]) + MOUNT[st.m][2] + MECH[st.k][2];
+ const unit = area * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2];
  const total = unit * st.q;
  animPrice(total);
- $('#punit').textContent = `${area.toFixed(2)} m² × ${st.q} adet`;
+ $('#punit').textContent = `${area.toFixed(2).replace('.', ',')} m² × ${st.q} Stück`;
  $('#lw').textContent = st.w; $('#lh').textContent = st.h;
  $('#pdim').textContent = `${st.w} × ${st.h} cm`;
  $('#pcol').textContent = COLORS[st.c][0];
  $('#pq').textContent = st.q;
  scene3d.setDims(st.w, st.h); scene3d.setColor(COLORS[st.c][1]);
- const msg = `Merhaba Masal Plissee, sipariş vermek istiyorum.\nÜrün: ${P[1]}\nÖlçü: ${st.w} x ${st.h} cm, ${st.q} adet\nRenk: ${COLORS[st.c][0]}\nIşık: ${LIGHT[st.l][0]}\nMontaj: ${MOUNT[st.m][0]}\nKullanım: ${MECH[st.k][0]}\nBaskı: ${PRINT[st.b][0]}\nSitedeki örnek fiyat: ${tl(total)}`;
+ const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${st.w} x ${st.h} cm, ${st.q} Stück\nFarbe: ${COLORS[st.c][0]}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
  $('#pbuy').href = waUrl(msg);
 }
 const TABS = [
- ['Açıklama', P => `<p>${P[3]}</p><p>Masal Plissee ürünleri pencerenizin ölçüsüne göre hazırlanır. Kumaş, iki ray arasında gerili durur; perdeyi istediğiniz yükseklikte bırakabilir, yukarıdan ya da aşağıdan açabilirsiniz.</p>`],
- ['Teknik özellikler', P => `<table class="stack"><tbody><tr><th>Ürün</th><td>${P[1]}</td></tr><tr><th>Kumaş</th><td>Polyester plise kumaş (örnek bilgi)</td></tr><tr><th>Ölçü aralığı</th><td>30–300 cm genişlik, 30–300 cm yükseklik</td></tr><tr><th>Renk seçenekleri</th><td>${COLORS.length} renk</td></tr><tr><th>Montaj</th><td>${MOUNT.map(m => m[0]).join(', ')}</td></tr><tr><th>Kullanım</th><td>${MECH.map(m => m[0]).join(', ')}</td></tr></tbody></table><p class="note">Teknik bilgiler örnektir; gerçek ürün bilgileri eklenecek.</p>`],
- ['Ölçü nasıl alınır', () => `<div class="measure"><svg viewBox="0 0 300 260" aria-label="Ölçü alma çizimi"><rect x="50" y="20" width="200" height="210" rx="4" fill="none" stroke="currentColor" stroke-width="6" opacity=".25"/><rect x="62" y="32" width="176" height="186" fill="#bfe0f2"/>
+ ['Beschreibung', P => `<p>${P[3]}</p><p>Alle Plissees von Masal Plissee Studio werden nach den Maßen Ihres Fensters gefertigt. Der Stoff ist zwischen zwei Schienen gespannt – so bleibt das Plissee in jeder Höhe stehen und lässt sich von oben wie von unten öffnen.</p>`],
+ ['Technische Daten', P => `<table class="stack"><tbody><tr><th>Produkt</th><td>${P[1]}</td></tr><tr><th>Stoff</th><td>Plisseestoff aus Polyester (Beispielangabe)</td></tr><tr><th>Maßbereich</th><td>Breite 30–300 cm, Höhe 30–300 cm</td></tr><tr><th>Farben</th><td>${COLORS.length} Farben</td></tr><tr><th>Montage</th><td>${MOUNT.map(m => m[0]).join(', ')}</td></tr><tr><th>Bedienung</th><td>${MECH.map(m => m[0]).join(', ')}</td></tr><tr><th>Druck</th><td>Logo- oder Fotodruck möglich</td></tr></tbody></table><p class="note">Beispielangaben – die echten Produktdaten folgen.</p>`],
+ ['Richtig messen', () => `<div class="measure"><svg viewBox="0 0 300 260" aria-label="Skizze zum Ausmessen"><rect x="50" y="20" width="200" height="210" rx="4" fill="none" stroke="currentColor" stroke-width="6" opacity=".25"/><rect x="62" y="32" width="176" height="186" fill="#bfe0f2"/>
   <path class="ar" d="M62 246 H238 M62 238 v16 M238 238 v16" stroke="#b8895a" stroke-width="3" fill="none"/><path class="ar ar2" d="M266 32 V218 M258 32 h16 M258 218 h16" stroke="#b8895a" stroke-width="3" fill="none"/>
-  <text x="150" y="258" text-anchor="middle" font-size="12" fill="currentColor">Genişlik</text><text x="284" y="128" font-size="12" fill="currentColor" transform="rotate(90 284 128)" text-anchor="middle">Yükseklik</text></svg>
-  <ol><li>Camın çevresindeki çıtanın iç kenarından iç kenarına genişliği ölçün.</li><li>Aynı şekilde üstten alta yüksekliği ölçün.</li><li>Ölçüleri santim olarak yazın; kesin ölçüyü keşifte biz alırız.</li></ol></div>`],
- ['Teslimat ve montaj', () => `<p>Siparişinizi aldıktan sonra montaj için sizinle gün belirleriz. Ekibimiz perdeyi takar ve kullanımını gösterir.</p><p class="note">Teslim süresi ve bölge bilgisi eklenecek.</p>`]];
+  <text x="150" y="258" text-anchor="middle" font-size="12" fill="currentColor">Breite</text><text x="284" y="128" font-size="12" fill="currentColor" transform="rotate(90 284 128)" text-anchor="middle">Höhe</text></svg>
+  <ol><li>Messen Sie die Breite von Innenkante zu Innenkante der Glasleiste.</li><li>Messen Sie ebenso die Höhe von oben nach unten.</li><li>Notieren Sie die Maße in Zentimetern – das genaue Aufmaß übernehmen wir vor Ort.</li></ol></div>`],
+ ['Lieferung und Montage', () => `<p>Nach Ihrer Bestellung vereinbaren wir einen Montagetermin. Unser Team montiert das Plissee und zeigt Ihnen die Bedienung.</p><p class="note">Lieferzeit und Einzugsgebiet folgen.</p>`]];
 let tab = 0;
 function drawTabs() {
  $('#tl').innerHTML = TABS.map((t, i) => `<button role="tab" aria-selected="${i === tab}" data-i="${i}">${t[0]}</button>`).join('');
@@ -763,17 +872,17 @@ function drawTabs() {
 }
 function openProduct(slug) {
  const P = PRODUCTS.find(p => p[0] === slug); if (!P) return false;
- if (st.p !== P) Object.assign(st, {p: P, w: 120, h: 150, c: Math.max(0, COLORS.findIndex(c => c[1] === P[4])), l: 0, m: 0, k: P[0] === 'motorlu-plise' ? 2 : 0, b: 0, q: 1});
+ if (st.p !== P) Object.assign(st, {p: P, w: 120, h: 150, c: Math.max(0, COLORS.findIndex(c => c[1] === P[4])), l: 0, m: 0, k: P[0] === 'motor-plissee' ? 2 : 0, b: 0, q: 1});
  $('#pcrumb').textContent = P[1]; $('#ptag').textContent = P[2]; $('#pname').textContent = P[1]; $('#pdesc').textContent = P[3];
  $('#pw').value = st.w; $('#ph').value = st.h;
  $('#pcols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === st.c}"></button>`).join('');
- seg($('#plight'), LIGHT, 'l'); seg($('#pmount'), MOUNT, 'm'); seg($('#pmech'), MECH, 'k'); seg($('#pprint'), PRINT, 'b'); $$('#pprint small')[1].textContent = 'm² başına +' + tl(PRINT[1][2]);
+ seg($('#plight'), LIGHT, 'l'); seg($('#pmount'), MOUNT, 'm'); seg($('#pmech'), MECH, 'k'); seg($('#pprint'), PRINT, 'b'); $$('#pprint small')[1].textContent = 'ab 60 €, max. 100 €';
  $('#rel').innerHTML = PRODUCTS.filter(p => p !== P).slice(0, 3).map(card).join('');
  watch($('#rel'));
  tab = 0; drawTabs();
  scene3d.mount($('#pstage')); scene3d.setAuto(false);
  calc();
- document.title = P[1] + ' · Masal Plissee';
+ document.title = P[1] + ' · Masal Plissee Studio';
  return true;
 }
 $('#pw').addEventListener('input', e => { st.w = +e.target.value; calc(); });
@@ -809,12 +918,59 @@ function setWindowImage(img) {
  winCv.width = Math.round(img.width * k); winCv.height = Math.round(img.height * k);
  const c = document.createElement('canvas'); c.width = winCv.width; c.height = winCv.height; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
  S.win = c; const W = c.width, H = c.height;
- S.q = [[W * .3, H * .18], [W * .7, H * .18], [W * .7, H * .78], [W * .3, H * .78]];
+ const q = detectWindow(c);
+ S.q = q || [[W * .3, H * .18], [W * .7, H * .18], [W * .7, H * .78], [W * .3, H * .78]];
+ $('#winHint').textContent = q ? 'Fenster automatisch erkannt. Falls nötig, können Sie die Ecken noch verschieben.' : 'Kein Fenster erkannt – bitte die Punkte auf die vier Ecken der Glasscheibe ziehen.';
+}
+// Automatische Fenstererkennung: hellste, rechteckige Fläche, die nicht am Bildrand klebt
+function detectWindow(src) {
+ const w = 160, h = Math.max(20, Math.round(src.height / src.width * 160)), c = document.createElement('canvas'); c.width = w; c.height = h;
+ const g = c.getContext('2d'); g.drawImage(src, 0, 0, w, h);
+ const d = g.getImageData(0, 0, w, h).data, L = new Float32Array(w * h), hist = new Array(256).fill(0);
+ for (let i = 0; i < w * h; i++) { const v = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; L[i] = v; hist[v | 0]++; }
+ // Otsu
+ let sum = 0, sumB = 0, wB = 0, best = 0, th = 128; for (let i = 0; i < 256; i++) sum += i * hist[i];
+ for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = w * h - wB; if (!wF) break; sumB += i * hist[i]; const mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) ** 2; if (v > best) { best = v; th = i; } }
+ const sorted = Array.from(L).sort((a, b) => a - b), p70 = sorted[Math.floor(sorted.length * .7)];
+ const T0 = Math.max(th, p70);
+ const lab = new Int32Array(w * h).fill(-1), comps = [];
+ for (let i = 0; i < w * h; i++) {
+  if (lab[i] >= 0 || L[i] < T0) continue;
+  const id = comps.length, st = [i]; lab[i] = id; let n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, lum = 0;
+  while (st.length) {
+   const j = st.pop(), x = j % w, y = (j / w) | 0; n++; lum += L[j];
+   if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+   for (const k of [j - 1, j + 1, j - w, j + w]) { if (k < 0 || k >= w * h) continue; if ((k % w) - x > 1 || x - (k % w) > 1) continue; if (lab[k] < 0 && L[k] >= T0) { lab[k] = id; st.push(k); } }
+  }
+  comps.push({n, x0, y0, x1, y1, lum: lum / n});
+ }
+ const ring = b => { let t = 0, m = 0; for (let x = Math.max(0, b.x0 - 3); x <= Math.min(w - 1, b.x1 + 3); x++) for (const y of [b.y0 - 3, b.y1 + 3]) if (y >= 0 && y < h) { t += L[y * w + x]; m++; } for (let y = Math.max(0, b.y0); y <= Math.min(h - 1, b.y1); y++) for (const x of [b.x0 - 3, b.x1 + 3]) if (x >= 0 && x < w) { t += L[y * w + x]; m++; } return m ? t / m : 255; };
+ let top = null, ts = 0;
+ for (const b of comps) {
+  const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1, area = bw * bh, fill = b.n / area;
+  if (b.n < w * h * .015 || fill < .45 || bw < 6 || bh < 6) continue;
+  const touch = (b.x0 <= 0) + (b.y0 <= 0) + (b.x1 >= w - 1) + (b.y1 >= h - 1);
+  const cx = (b.x0 + b.x1) / 2 / w - .5, cy = (b.y0 + b.y1) / 2 / h - .5;
+  const contrast = Math.max(0, b.lum - ring(b));
+  const sc = b.n * fill * fill * Math.pow(.25, touch) * (1 - Math.hypot(cx, cy)) * (1 + contrast / 25);
+  b.sc = sc; if (sc > ts) { ts = sc; top = b; }
+ }
+ if (!top) return null;
+ // benachbarte Scheiben desselben Fensters (z. B. zweiflügelig) zusammenfassen
+ let m = {...top};
+ for (const b of comps) {
+  if (b === top || !b.sc) continue;
+  const ov = Math.min(b.y1, m.y1) - Math.max(b.y0, m.y0), hh = Math.min(b.y1 - b.y0, m.y1 - m.y0);
+  const gap = Math.max(b.x0 - m.x1, m.x0 - b.x1);
+  if (ov > hh * .7 && gap < w * .08 && b.n > top.n * .4) m = {x0: Math.min(m.x0, b.x0), y0: Math.min(m.y0, b.y0), x1: Math.max(m.x1, b.x1), y1: Math.max(m.y1, b.y1)};
+ }
+ const k = src.width / w;
+ return [[m.x0 * k, m.y0 * k], [(m.x1 + 1) * k, m.y0 * k], [(m.x1 + 1) * k, (m.y1 + 1) * k], [m.x0 * k, (m.y1 + 1) * k]];
 }
 function quadAspect() { const q = S.q, w = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, h = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2; return Math.max(.2, Math.min(5, w / h)); }
 function drawFabric(ctx, W, H, pleatsN, showBox) {
  ctx.clearRect(0, 0, W, H);
- ctx.fillStyle = COLORS[S.c][1]; ctx.fillRect(0, 0, W, H);
+ ctx.fillStyle = ctx.createPattern(fabricTex(COLORS[S.c][1]), 'repeat'); ctx.fillRect(0, 0, W, H);
  if (S.pr) {
   const iw = W * S.ps, ih = iw * S.pr.height / S.pr.width;
   const x = S.px * W - iw / 2, y = S.py * H - ih / 2;
@@ -862,15 +1018,16 @@ function renderStudio() {
  wx.clearRect(0, 0, winCv.width, winCv.height);
  wx.drawImage(S.win, 0, 0);
  const q = S.q, d = S.drop, bl = lerp(q[0], q[3], d), br = lerp(q[1], q[2], d);
- wx.globalAlpha = LIGHT[S.l][0] === 'Tül' ? .84 : .97;
+ wx.globalAlpha = S.l === 0 ? .84 : .97;
  warp(wx, fabTex, [q[0], q[1], br, bl], 10);
  wx.globalAlpha = 1;
  const rail = (a, b, h) => { wx.save(); wx.strokeStyle = '#292a2b'; wx.lineWidth = h; wx.lineCap = 'round'; wx.beginPath(); wx.moveTo(a[0], a[1]); wx.lineTo(b[0], b[1]); wx.stroke(); wx.restore(); };
  const k = Math.max(6, winCv.width / 120);
  rail(q[0], q[1], k * 1.2); rail(bl, br, k);
  for (const p of q) { wx.beginPath(); wx.arc(p[0], p[1], k * 1.6, 0, 7); wx.fillStyle = '#b8895a'; wx.fill(); wx.lineWidth = k / 3; wx.strokeStyle = '#fff'; wx.stroke(); }
- $('#sdropL').textContent = '%' + Math.round(d * 100);
- const msg = `Merhaba Masal Plissee, pencerem için tasarım hazırladım.\nKumaş: ${COLORS[S.c][0]}\nIşık: ${LIGHT[S.l][0]}\nBaskı: ${S.pr ? 'Var (görseli ayrıca gönderiyorum)' : 'Yok'}`;
+ $('#sdropL').textContent = Math.round(d * 100) + ' %';
+ $('#prPrice').textContent = tl(printPrice(S.ps));
+ const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${S.pr ? `Ja, ${Math.round(S.ps * 100)} % der Breite, ${tl(printPrice(S.ps))} (Motiv sende ich separat)` : 'Nein'}`;
  $('#sOrder').href = waUrl(msg);
 }
 const cvPt = (cv, e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
@@ -888,8 +1045,8 @@ fabCv.addEventListener('pointermove', e => { if (!fDrag) return; const p = cvPt(
 fabCv.addEventListener('pointerup', () => fDrag = null);
 const loadImg = (file, cb) => { if (!file || !file.type.startsWith('image/')) return; const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { cb(im); URL.revokeObjectURL(u); }; im.src = u; };
 $('#winUp').addEventListener('change', e => loadImg(e.target.files[0], im => { setWindowImage(im); renderStudio(); }));
-$('#winReset').addEventListener('click', () => { defaultWindow(); renderStudio(); });
-$('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { S.pr = im; S.px = .5; S.py = .45; $('#prDel').hidden = false; $('#prSizeL').hidden = false; $('#prHint').textContent = 'Görseli kumaşın üstünde sürükleyerek yerleştirin.'; renderStudio(); }));
+$('#winReset').addEventListener('click', () => { defaultWindow(); $('#winHint').textContent = 'Laden Sie ein Foto hoch – wir erkennen das Fenster automatisch.'; renderStudio(); });
+$('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { S.pr = im; S.px = .5; S.py = .45; $('#prDel').hidden = false; $('#prSizeL').hidden = false; $('#prHint').textContent = 'Verschieben Sie das Motiv auf dem Stoff an die gewünschte Stelle.'; renderStudio(); }));
 $('#prDel').addEventListener('click', () => { S.pr = null; $('#prUp').value = ''; $('#prDel').hidden = true; $('#prSizeL').hidden = true; renderStudio(); });
 $('#prSize').addEventListener('input', e => { S.ps = e.target.value / 100; renderStudio(); });
 $('#sdrop').addEventListener('input', e => { S.drop = e.target.value / 100; renderStudio(); });
@@ -906,11 +1063,11 @@ new IntersectionObserver((es, o) => { if (!es[0].isIntersecting || reduce) retur
 // router
 function route() {
  const h = location.hash.slice(1);
- const isP = h.startsWith('urun-') && openProduct(h.slice(5));
+ const isP = h.startsWith('produkt-') && openProduct(h.slice(5));
  $('#pd').hidden = !isP; $('#home').hidden = isP;
  if (isP) { scrollTo(0, 0); }
  else {
-  document.title = 'Masal Plissee';
+  document.title = 'Masal Plissee Studio';
   if (rig.parentElement.id !== 'stage') { scene3d.mount($('#stage')); scene3d.setAuto(true); }
   const t = h && document.getElementById(h);
   if (t) requestAnimationFrame(() => t.scrollIntoView({behavior: 'auto'}));
