@@ -323,6 +323,11 @@ details p{color:var(--mut);margin:12px 0 0;max-width:70ch;animation:up .4s}
 .pay:has(input:checked){border-color:var(--acc);background:rgba(184,137,90,.08)}.pay input{width:20px;height:20px;accent-color:var(--acc)}.pay small{display:block;color:var(--mut);font-size:13px}
 .pays.bad .pay{border-color:#e7b3ad}
 .ksit{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tdays{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.tdays button{flex:none;min-width:92px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;font:500 14px Inter,sans-serif;text-align:center}
+.tdays button b{display:block;font-size:17px}.tdays button small{display:block;font-size:11px;color:var(--acc);font-weight:600;margin-top:2px}
+.tdays button[aria-pressed=true]{border-color:var(--acc);background:rgba(184,137,90,.1)}
+.tslots{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tslots button{padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tslots button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}#kTermBox.bad .tdays button{border-color:#e7b3ad}
 .kerr{color:#c0392b;font-size:14px;margin:0}.kdone{max-width:720px;padding-top:20px}
 #ksForm{display:block;padding:0;border:0;background:none;box-shadow:none}.pay input{flex:none;width:20px!important;height:20px;margin:0}.kbox{min-width:0}
 #ks,#kd{padding:110px 0 80px;min-height:80vh}
@@ -645,6 +650,12 @@ footer a{color:#fff}
      <div class="frow f13"><label class="fld"><span>PLZ *</span><input id="bPlz" required inputmode="numeric" maxlength="5" pattern="[0-9]{{5}}"></label><label class="fld"><span>Ort *</span><input id="bOrt" required></label></div>
      <label class="fld"><span>USt-IdNr. (für Firmen, optional)</span><input id="bUst" ></label>
     </div>
+   </fieldset>
+   <fieldset class="kbox" id="kTermBox" hidden><legend id="kTermL">Wunschtermin</legend>
+    <p class="note" id="kTermN"></p>
+    <div class="tdays" id="kDays"></div>
+    <div class="tslots" id="kSlots"></div>
+    <p class="note" id="kTermDemo" hidden>Beispieltermine – nach der Kalender-Anbindung sehen Sie hier unsere echten freien Termine.</p>
    </fieldset>
    <fieldset class="kbox"><legend>3. Zahlungsart</legend>
     <div class="pays" id="kPay">
@@ -1894,6 +1905,43 @@ $('#sAdd').addEventListener('click', () => {
  if (!ok) hint('Im Warenkorb. Tragen Sie unter „Ihre Maße“ alle Breiten und Höhen ein, dann berechnen wir den Preis.');
 });
 updCartBadge();
+// ---------- Termin (Aufmaß vor Ort / Video-Aufmaß) ----------
+const TERM = {type: null, plz: '', list: [], day: null, slot: null, demo: false};
+let termLib = null;
+const loadTerm = () => termLib || (termLib = import('./assets/termine.js'));
+const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString('de-DE', {weekday: 'short', timeZone: 'UTC'});
+const dayNum = d => new Date(d + 'T12:00:00Z').toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
+const berlinToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Berlin'}).format(new Date());
+// Beispielkalender, solange kein Google-Kalender angebunden ist
+function demoEvents(T, today) {
+ const P = ['44787', '44135', '45127', '58095', '44623', '45879', '42103', '50667', '44866', '59065'], out = [];
+ T.nextDays(today, 14).forEach((d, i) => { if (i % 3 === 2) return; const n = 1 + (i % 2); for (let k = 0; k < n; k++) { const st = 540 + k * 270 + (i % 4) * 30; out.push({day: d, start: st, end: st + 60, plz: P[(i * 3 + k) % P.length]}); } });
+ return out;
+}
+async function loadSlots() {
+ const type = SVC.a ? 'aufmass' : SVC.v ? 'video' : null, plz = kv('kPlz') || SVC.plz;
+ $('#kTermBox').hidden = !type; if (!type) { TERM.type = null; return; }
+ $('#kTermL').textContent = type === 'aufmass' ? 'Wunschtermin für das Aufmaß' : 'Termin für den Videoanruf';
+ if (type === 'aufmass' && !/^\d{5}$/.test(plz)) { $('#kTermN').textContent = 'Bitte geben Sie Ihre Postleitzahl ein – dann zeigen wir passende Termine.'; $('#kDays').innerHTML = $('#kSlots').innerHTML = ''; return; }
+ if (TERM.type === type && TERM.plz === plz && TERM.list.length) return;
+ Object.assign(TERM, {type, plz, day: null, slot: null});
+ $('#kTermN').textContent = 'Freie Termine werden gesucht …';
+ let list = null;
+ try { const r = await fetch(`/api/slots?type=${type}&plz=${plz}`); if (r.ok && (r.headers.get('content-type') || '').includes('json')) list = (await r.json()).days; } catch (e) {}
+ TERM.demo = !list;
+ if (!list) { const T = await loadTerm(), m = T.parsePlz(await (await fetch('vendor/plz-nrw.txt')).text()), today = berlinToday(); list = T.suggest({events: demoEvents(T, today), plzMap: m, plz: plz || T.CFG.home, type, today}); }
+ TERM.list = list; TERM.day = list[0] && list[0].day; drawTerm();
+}
+function drawTerm() {
+ const L = TERM.list; $('#kTermDemo').hidden = !TERM.demo;
+ $('#kTermN').textContent = !L.length ? 'Zurzeit sind keine Termine frei – wir melden uns mit einem Vorschlag.' : TERM.type === 'aufmass' ? 'An Tagen mit „in Ihrer Nähe“ sind wir ohnehin in Ihrer Gegend. Wählen Sie Tag und Uhrzeit:' : 'Wählen Sie Tag und Uhrzeit für den Videoanruf (ca. 15 Minuten, per WhatsApp):';
+ $('#kDays').innerHTML = L.map(d => `<button type="button" data-d="${d.day}" aria-pressed="${d.day === TERM.day}">${dayName(d.day)}<b>${dayNum(d.day)}</b>${d.tag === 'near' ? '<small>in Ihrer Nähe</small>' : ''}</button>`).join('');
+ const D = L.find(d => d.day === TERM.day);
+ $('#kSlots').innerHTML = D ? D.slots.map(m => `<button type="button" data-m="${m}" aria-pressed="${TERM.slot === m}">${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} Uhr</button>`).join('') : '';
+}
+$('#kDays').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; TERM.day = b.dataset.d; TERM.slot = null; drawTerm(); });
+$('#kSlots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; TERM.slot = +b.dataset.m; $('#kTermBox').classList.remove('bad'); drawTerm(); });
+const termText = () => TERM.type && TERM.slot != null ? `${TERM.type === 'aufmass' ? 'Aufmaß-Termin' : 'Videoanruf'}: ${dayName(TERM.day)} ${dayNum(TERM.day)}${TERM.day.slice(0, 4)}, ${String(Math.floor(TERM.slot / 60)).padStart(2, '0')}:${String(TERM.slot % 60).padStart(2, '0')} Uhr${TERM.demo ? ' (Wunschtermin)' : ''}` : '';
 // ---------- Kasse ----------
 function renderKasse() {
  const tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);
@@ -1905,7 +1953,9 @@ function renderKasse() {
  rows.push(['Gesamt inkl. MwSt.', eur(tot + svcV() + svcA() + svcM())]);
  $('#ksRows').innerHTML = rows.map((r, i) => `<div class="wkrow${i === rows.length - 1 ? ' wksumt' : ''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
  if (!$('#kPlz').value && SVC.plz) $('#kPlz').value = SVC.plz;
+ loadSlots();
 }
+$('#kPlz').addEventListener('input', () => { if (/^\d{5}$/.test(kv('kPlz'))) loadSlots(); });
 $('#kSame').addEventListener('change', e => { $('#kBill').hidden = e.target.checked; });
 const kv = id => $('#' + id).value.trim();
 function kasseOk() {
@@ -1915,15 +1965,25 @@ function kasseOk() {
  need.forEach(id => { const el = $('#' + id); if (!el.value.trim() || !el.checkValidity()) { bad.push(id); el.closest('.fld').classList.add('bad'); } });
  const pay = $('#kPay input:checked'); $('#kPay').classList.toggle('bad', !pay);
  ['kAgb', 'kDs'].forEach(id => $('#' + id).closest('.chk').classList.toggle('bad', !$('#' + id).checked));
- const msg = bad.length ? 'Bitte füllen Sie alle Pflichtfelder (*) korrekt aus.' : !pay ? 'Bitte wählen Sie eine Zahlungsart.' : !($('#kAgb').checked && $('#kDs').checked) ? 'Bitte bestätigen Sie AGB/Widerruf und Datenschutz.' : '';
+ const noTerm = TERM.type && TERM.list.length && TERM.slot == null; $('#kTermBox').classList.toggle('bad', !!noTerm);
+ const msg = bad.length ? 'Bitte füllen Sie alle Pflichtfelder (*) korrekt aus.' : noTerm ? 'Bitte wählen Sie einen Termin.' : !pay ? 'Bitte wählen Sie eine Zahlungsart.' : !($('#kAgb').checked && $('#kDs').checked) ? 'Bitte bestätigen Sie AGB/Widerruf und Datenschutz.' : '';
  $('#kErr').textContent = msg; $('#kErr').hidden = !msg;
  if (bad.length) $('#' + bad[0]).focus();
  return !msg;
 }
-$('#kBuy').addEventListener('click', () => {
+$('#kBuy').addEventListener('click', async () => {
  if (!kasseOk()) return;
+ if (TERM.type && TERM.slot != null && !TERM.demo) { // echten Kalendertermin reservieren
+  $('#kBuy').disabled = true;
+  try {
+   const r = await fetch('/api/book', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({type: TERM.type, plz: kv('kPlz'), day: TERM.day, start: TERM.slot,
+    name: `${kv('kVor')} ${kv('kNach')}`, street: `${kv('kStr')} ${kv('kNr')}`, city: kv('kOrt'), phone: kv('kTel'), email: kv('kEmail'), note: kv('kMsg')})});
+   if (!r.ok) { const j = await r.json().catch(() => ({})); $('#kErr').textContent = j.error || 'Der Termin konnte nicht gebucht werden.'; $('#kErr').hidden = false; if (r.status === 409) { TERM.list = j.days || []; TERM.slot = null; drawTerm(); } return; }
+  } catch (e) { $('#kErr').textContent = 'Keine Verbindung – bitte erneut versuchen.'; $('#kErr').hidden = false; return; }
+  finally { $('#kBuy').disabled = false; }
+ }
  const adr = p => `${kv(p + 'Vor')} ${kv(p + 'Nach')}${kv(p + 'Firma') ? ', ' + kv(p + 'Firma') : ''}\n${kv(p + 'Str')} ${kv(p + 'Nr')}\n${kv(p + 'Plz')} ${kv(p + 'Ort')}`;
- const msg = `${cartMsg()}\n\n— Kundendaten —\n${kv('kAnr') ? kv('kAnr') + ' ' : ''}${adr('k')}${kv('kZus') ? '\n' + kv('kZus') : ''}\nE-Mail: ${kv('kEmail')}\nTelefon: ${kv('kTel')}\nRechnungsadresse: ${$('#kSame').checked ? 'wie Lieferadresse' : '\n' + adr('b') + (kv('bUst') ? '\nUSt-IdNr.: ' + kv('bUst') : '')}\nZahlungsart: ${$('#kPay input:checked').value}${kv('kMsg') ? '\nHinweis: ' + kv('kMsg') : ''}\n\nAGB/Widerruf und Datenschutz bestätigt.`;
+ const msg = `${cartMsg()}\n\n— Kundendaten —\n${kv('kAnr') ? kv('kAnr') + ' ' : ''}${adr('k')}${kv('kZus') ? '\n' + kv('kZus') : ''}\nE-Mail: ${kv('kEmail')}\nTelefon: ${kv('kTel')}\nRechnungsadresse: ${$('#kSame').checked ? 'wie Lieferadresse' : '\n' + adr('b') + (kv('bUst') ? '\nUSt-IdNr.: ' + kv('bUst') : '')}${termText() ? '\n' + termText() : ''}\nZahlungsart: ${$('#kPay input:checked').value}${kv('kMsg') ? '\nHinweis: ' + kv('kMsg') : ''}\n\nAGB/Widerruf und Datenschutz bestätigt.`;
  const url = waUrl(msg); $('#kdWa').href = url; window.open(url, '_blank', 'noopener'); location.hash = 'danke';
 });
 function route() {
