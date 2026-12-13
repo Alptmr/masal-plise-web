@@ -576,8 +576,8 @@ footer a{color:#fff}
   <div><div id="wkList"></div>
    <div class="wksvc" id="wkSvc">
     <h2>Service</h2>
-    <label class="svc"><input type="checkbox" id="svcA"><span><b>Aufmaß-Service</b><small>Wir messen Ihre Fenster vor Ort aus. 15 € + 0,99 € je km</small></span><em id="svcAP"></em></label>
-    <label class="svc"><input type="checkbox" id="svcM"><span><b>Montage-Service</b><small>Wir montieren Ihre Plissees. 10 € je Plissee + 0,99 € je km</small></span><em id="svcMP"></em></label>
+    <label class="svc"><input type="checkbox" id="svcA"><span><b>Aufmaß-Service</b><small>Wir messen Ihre Fenster vor Ort aus. 15 € + 0,99 € je km (hin und zurück)</small></span><em id="svcAP"></em></label>
+    <label class="svc"><input type="checkbox" id="svcM"><span><b>Montage-Service</b><small>Wir montieren Ihre Plissees. 10 € je Plissee + 0,99 € je km (hin und zurück)</small></span><em id="svcMP"></em></label>
     <div class="plzrow" id="plzRow" hidden><label>Ihre Postleitzahl<input class="cm" id="svcPlz" inputmode="numeric" maxlength="5" placeholder="z. B. 44135" autocomplete="postal-code"></label><p class="note" id="svcKm">Für die Fahrtkosten berechnen wir die Entfernung ab Hagen.</p></div>
    </div></div>
   <aside class="wksum" id="wkSum">
@@ -1739,7 +1739,7 @@ function addToCart(item) {
 function cartMsg() {
  const L = cart.map((it, k) => `${k + 1}. ${it.name} – ${it.q} Stück${it.unit != null ? ` – ${tl(it.unit * it.q)}` : ' – Preis nach Aufmaß'}\n   ${it.lines.join('\n   ')}`);
  const tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);
- return `Hallo Masal Plissee Studio, ich möchte folgende Artikel bestellen:\n\n${L.join('\n\n')}\n\nPlissees laut Website: ${tl(tot)}${cart.some(it => it.unit == null) ? ' (zzgl. Artikel mit Preis nach Aufmaß)' : ''}${SVC.a ? `\nAufmaß-Service: ${eur(svcA())}` : ''}${SVC.m ? `\nMontage-Service (${plissees()} Plissees): ${eur(svcM())}` : ''}${SVC.a || SVC.m ? `\nPLZ: ${SVC.plz || '?'}${SVC.km != null ? ` (ca. ${SVC.km} km ab Hagen)` : ''}` : ''}\nGesamt: ${eur(tot + svcA() + svcM())}`;
+ return `Hallo Masal Plissee Studio, ich möchte folgende Artikel bestellen:\n\n${L.join('\n\n')}\n\nPlissees laut Website: ${tl(tot)}${cart.some(it => it.unit == null) ? ' (zzgl. Artikel mit Preis nach Aufmaß)' : ''}${SVC.a ? `\nAufmaß-Service: ${eur(svcA())}` : ''}${SVC.m ? `\nMontage-Service (${plissees()} Plissees): ${eur(svcM())}` : ''}${SVC.a || SVC.m ? `\nPLZ: ${SVC.plz || '?'}${SVC.km != null ? ` (ca. ${SVC.km} km ab Hagen, hin und zurück ${SVC.km * 2} km je Termin)` : ''}` : ''}\nGesamt: ${eur(tot + svcA() + svcM())}`;
 }
 // Service: Aufmaß 15 € + 0,99 €/km, Montage 10 € je Plissee + 0,99 €/km (Entfernung ab Hagen per PLZ)
 const SVC = {a: false, m: false, plz: '', km: null};
@@ -1754,7 +1754,7 @@ async function plzKm(plz) {
  return Math.max(1, Math.round(2 * R0 * Math.asin(Math.sqrt(a)) * 1.3)); // Luftlinie × 1,3 ≈ Straße
 }
 const plissees = () => cart.reduce((a, it) => a + (it.n || 1) * it.q, 0);
-const kmCost = () => SVC.km != null ? SVC.km * .99 : 0;
+const kmCost = () => SVC.km != null ? SVC.km * 2 * .99 : 0; // hin und zurück
 const svcA = () => SVC.a ? 15 + kmCost() : 0, svcM = () => SVC.m ? 10 * plissees() + kmCost() : 0;
 const eur = n => n.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
 function renderCart() {
@@ -1776,7 +1776,7 @@ function renderCart() {
  $('#svcA').checked = SVC.a; $('#svcM').checked = SVC.m; $('#plzRow').hidden = !(SVC.a || SVC.m);
  if (document.activeElement !== $('#svcPlz')) $('#svcPlz').value = SVC.plz;
  $('#svcAP').textContent = SVC.a ? eur(svcA()) : '15 € + km'; $('#svcMP').textContent = SVC.m ? eur(svcM()) : `${plissees() * 10} € + km`;
- $('#svcKm').textContent = SVC.plz.length === 5 ? (SVC.km != null ? `Entfernung ab Hagen: ca. ${SVC.km} km – Fahrtkosten ${eur(kmCost())} je Termin.` : 'Diese PLZ liegt nicht in unserem Gebiet (NRW) – bitte fragen Sie uns per WhatsApp an.') : 'Für die Fahrtkosten berechnen wir die Entfernung ab Hagen.';
+ $('#svcKm').textContent = SVC.plz.length === 5 ? (SVC.km != null ? `Entfernung ab Hagen: ca. ${SVC.km} km, hin und zurück ${SVC.km * 2} km – Fahrtkosten ${eur(kmCost())} je Termin.` : 'Diese PLZ liegt nicht in unserem Gebiet (NRW) – bitte fragen Sie uns per WhatsApp an.') : 'Für die Fahrtkosten berechnen wir die Entfernung ab Hagen.';
  $('#wkSvcRowA').hidden = !SVC.a; $('#wkSvcA').textContent = eur(svcA()); $('#wkSvcRowM').hidden = !SVC.m; $('#wkSvcM').textContent = eur(svcM());
  $('#wkGrand').textContent = eur(tot + svcA() + svcM()) + (cart.some(it => it.unit == null) || ((SVC.a || SVC.m) && SVC.km == null) ? ' *' : '');
  if ((SVC.a || SVC.m) && SVC.km == null) $('#wkNote').textContent = '* Fahrtkosten folgen nach Eingabe Ihrer Postleitzahl. ' + $('#wkNote').textContent.replace(/^\* /, '');
