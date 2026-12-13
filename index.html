@@ -300,6 +300,8 @@ details p{color:var(--mut);margin:12px 0 0;max-width:70ch;animation:up .4s}
 .opt>b{display:block;font-size:15px;margin-bottom:10px}
 .dimrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .dimrow label{font-weight:500}
+.cm{display:block;width:100%;margin:6px 0 4px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:600 17px Inter,sans-serif;background:var(--card);color:var(--ink)}.cm:focus{border-color:var(--acc);outline:none}.cm:invalid{border-color:#c0392b}
+.rdots button{border-radius:10px;width:46px;height:30px}
 .dimrow input[type=range]{accent-color:var(--acc);min-height:28px;padding:0;border:0}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:46px;cursor:pointer;font:500 15px Inter,sans-serif;transition:border-color .2s,transform .2s,background .2s}
@@ -348,6 +350,7 @@ th{width:40%;color:var(--mut);font-weight:500}
 .cwrap canvas{display:block;width:100%;height:auto;touch-action:pan-y}
 .cwrap.fab canvas{cursor:move;max-height:380px;object-fit:contain}
 .prtgt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.prtgt b{margin-right:4px;font-size:14px}
+.sdims{margin-top:16px}.sdims .drow{display:grid;grid-template-columns:5.5em 1fr auto 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}.sdims .cm{margin:0;padding:8px 10px;font-size:16px}
 .prmode{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}#prMode button[aria-pressed=true],#prTgt button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .flrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
 .srange{display:grid;gap:6px;margin-top:12px;font-size:14px}
@@ -465,11 +468,13 @@ footer a{color:#fff}
    <button class="btn sm ghost" id="winFgUndo" type="button" hidden>Rückgängig</button></div>
    <p class="note" id="winHint">Laden Sie ein Foto hoch – wir erkennen die Glasscheiben automatisch.</p>
    <label class="srange">Plissee: <span id="sdropL">%70</span><input type="range" id="sdrop" min="5" max="100" value="70"></label>
+   <div class="sdims"><b>Ihre Maße (cm)</b><p class="note" style="margin:2px 0 8px">Glasmaß je Plissee, Breite × Höhe. Das genaue Aufmaß prüfen wir vor Ort.</p><div id="sdims"></div></div>
   </div>
   <div class="spane">
    <div class="shead"><b>2. Stoff</b></div>
    <div class="cdots" id="scols"></div>
    <div class="seg" id="slight" style="margin-top:12px"></div>
+   <div style="margin-top:16px"><b style="font-size:15px">Schienenfarbe: <span id="srailN"></span></b><div class="cdots rdots" id="srails" style="margin-top:8px"></div></div>
    <div class="shead" style="margin-top:22px"><b>3. Druck (optional)</b>
     <label class="btn sm"><input type="file" id="prUp" accept="image/*,.heic,.heif" hidden><span id="prUpT">Logo / Foto hinzufügen</span></label>
     <button class="btn sm ghost" id="prDel" type="button" hidden>Entfernen</button></div>
@@ -549,10 +554,11 @@ footer a{color:#fff}
    <div class="price"><b id="pprice">0 ₺</b><span id="punit"></span></div>
    <p class="note" style="margin:0">Beispielpreis inkl. MwSt. – die aktuelle Preisliste folgt.</p>
    <div class="opt"><b>Maße</b><div class="dimrow">
-    <label>Breite: <span id="lw"></span> cm<input type="range" id="pw" min="30" max="300" value="120"></label>
-    <label>Höhe: <span id="lh"></span> cm<input type="range" id="ph" min="30" max="300" value="150"></label>
-   </div></div>
+    <label>Breite (cm)<input type="number" class="cm" id="pwn" min="30" max="300" step="1" inputmode="numeric" value="120"><input type="range" id="pw" min="30" max="300" value="120" aria-label="Breite"></label>
+    <label>Höhe (cm)<input type="number" class="cm" id="phn" min="30" max="300" step="1" inputmode="numeric" value="150"><input type="range" id="ph" min="30" max="300" value="150" aria-label="Höhe"></label>
+   </div><p class="note" style="margin:6px 0 0">Glasmaß von Dichtung zu Dichtung, 30–300 cm. Das genaue Aufmaß prüfen wir vor Ort.</p></div>
    <div class="opt"><b>Farbe: <span id="pcol"></span></b><div class="cdots" id="pcols"></div></div>
+   <div class="opt"><b>Schienenfarbe: <span id="prail"></span></b><div class="cdots rdots" id="prails"></div></div>
    <div class="opt"><b>Lichtdurchlässigkeit</b><div class="seg" id="plight"></div></div>
    <div class="opt"><b>Montage</b><div class="seg" id="pmount"></div></div>
    <div class="opt"><b>Bedienung</b><div class="seg" id="pmech"></div></div>
@@ -601,6 +607,7 @@ const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Kl
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
 // Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
 const printPrice = ps => Math.round((60 + 40 * Math.min(1, Math.max(0, (ps - .1) / .9))) / 5) * 5;
+const RAILS = [['Weiß', '#f3f3f1'], ['Silber', '#b9bcbf'], ['Anthrazit', '#3b3e42'], ['Schwarz', '#1c1c1e'], ['Braun', '#5b4636']];
 const MECH = [['Griff','Manuell',0],['Kette','Für große Fenster',19]];
 const FEATS = [
  ['Jedes Maß','Maßanfertigung für quadratische, rechteckige, schräge oder dreieckige Fenster.','<rect class="m" x="10" y="12" width="36" height="32" rx="2"/><path class="a" d="M8 50h40M8 47v6M48 47v6"/>'],
@@ -752,13 +759,14 @@ function paintFixed(ctx, sc, col) {
  g.fillStyle = col; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-in'; g.drawImage(sc.mask, 0, 0, W, H); g.globalCompositeOperation = 'source-over';
  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(t, 0, 0); ctx.restore();
 }
-function paintHero() { const sc = HS.sc; if (!sc.img.naturalWidth) return; if (cv.width !== sc.w || cv.height !== sc.h) { cv.width = sc.w; cv.height = sc.h; } $('#rig .ctrl').hidden = !!sc.fixed; if (sc.fixed) { paintFixed(hx, sc, HS.col); return; } paintBlinds(hx, sc.img, sc.panes, {drop: HS.drop, col: HS.col, l: HS.l, frame: sc.frame, fg: sc.fg}); }
+function paintHero() { const sc = HS.sc; if (!sc.img.naturalWidth) return; if (cv.width !== sc.w || cv.height !== sc.h) { cv.width = sc.w; cv.height = sc.h; } $('#rig .ctrl').hidden = !!sc.fixed; if (sc.fixed) { paintFixed(hx, sc, HS.col); return; } paintBlinds(hx, sc.img, sc.panes, {drop: HS.drop, col: HS.col, l: HS.l, frame: sc.frame, rail: HS.rail, fg: sc.fg}); }
 drop.value = HS.drop * 100;
 drop.addEventListener('input', () => { HS.drop = Math.max(.05, drop.value / 100); paintHero(); });
 let scene3d = {
  setColor(c) { HS.col = c; paintHero(); },
  setDims() {},
  setLight(l) { HS.l = l; paintHero(); },
+ setRail(r) { HS.rail = r; paintHero(); },
  setScene(k) { HS.sc = SCENES[k] || STD; HS.sc.ready.then(paintHero); },
  mount(el) { el.prepend(rig); },
  setAuto() {}
@@ -780,7 +788,7 @@ $('#dots').addEventListener('click', e => { const b = e.target.closest('button')
 $('#sw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pickHero(+b.dataset.i); $('#top').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); } });
 
 // ---------- product page ----------
-const st = {p: null, w: 120, h: 150, c: 0, l: 0, m: 0, k: 0, b: 0, q: 1};
+const st = {p: null, w: 120, h: 150, c: 0, r: 0, l: 0, m: 0, k: 0, b: 0, q: 1};
 let shown = 0;
 function animPrice(to) {
  const from = shown, t0 = performance.now(), el = $('#pprice');
@@ -795,12 +803,13 @@ function calc() {
  const total = unit * st.q;
  animPrice(total);
  $('#punit').textContent = `${area.toFixed(2).replace('.', ',')} m² × ${st.q} Stück`;
- $('#lw').textContent = st.w; $('#lh').textContent = st.h;
+ if (document.activeElement !== $('#pwn')) $('#pwn').value = st.w; if (document.activeElement !== $('#phn')) $('#phn').value = st.h; $('#pw').value = st.w; $('#ph').value = st.h;
+ $('#prail').textContent = RAILS[st.r][0];
  $('#pdim').textContent = `${st.w} × ${st.h} cm`;
  $('#pcol').textContent = COLORS[st.c][0];
  $('#pq').textContent = st.q;
- scene3d.setDims(st.w, st.h); scene3d.setLight(st.l); scene3d.setColor(COLORS[st.c][1]);
- const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${st.w} x ${st.h} cm, ${st.q} Stück\nFarbe: ${COLORS[st.c][0]}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
+ scene3d.setDims(st.w, st.h); scene3d.setLight(st.l); scene3d.setRail(RAILS[st.r][1]); scene3d.setColor(COLORS[st.c][1]);
+ const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${st.w} x ${st.h} cm, ${st.q} Stück\nStofffarbe: ${COLORS[st.c][0]}\nSchienenfarbe: ${RAILS[st.r][0]}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
  $('#pbuy').href = waUrl(msg);
 }
 const TABS = [
@@ -818,10 +827,11 @@ function drawTabs() {
 }
 function openProduct(slug) {
  const P = PRODUCTS.find(p => p[0] === slug); if (!P) return false;
- if (st.p !== P) Object.assign(st, {p: P, w: 120, h: 150, c: Math.max(0, COLORS.findIndex(c => c[1] === P[4])), l: 0, m: 0, k: 0, b: 0, q: 1});
+ if (st.p !== P) Object.assign(st, {p: P, w: 120, h: 150, c: Math.max(0, COLORS.findIndex(c => c[1] === P[4])), r: 0, l: 0, m: 0, k: 0, b: 0, q: 1});
  $('#pcrumb').textContent = P[1]; $('#ptag').textContent = P[2]; $('#pname').textContent = P[1]; $('#pdesc').textContent = P[3];
  $('#pw').value = st.w; $('#ph').value = st.h;
  $('#pcols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === st.c}"></button>`).join('');
+ $('#prails').innerHTML = RAILS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="Schiene ${n}" style="background:${c}" aria-pressed="${i === st.r}"></button>`).join('');
  seg($('#plight'), LIGHT, 'l'); seg($('#pmount'), MOUNT, 'm'); seg($('#pmech'), MECH, 'k'); seg($('#pprint'), PRINT, 'b'); $$('#pprint small')[1].textContent = 'ab 60 €, max. 100 €';
  $('#rel').innerHTML = PRODUCTS.filter(p => p !== P).slice(0, 3).map(card).join('');
  watch($('#rel')); fillThumbs();
@@ -833,6 +843,9 @@ function openProduct(slug) {
 }
 $('#pw').addEventListener('input', e => { st.w = +e.target.value; calc(); });
 $('#ph').addEventListener('input', e => { st.h = +e.target.value; calc(); });
+const cmVal = v => Math.max(30, Math.min(300, Math.round(+String(v).replace(',', '.')) || 0));
+[['#pwn', 'w'], ['#phn', 'h']].forEach(([s, k]) => { const el = $(s); el.addEventListener('input', () => { const v = +el.value.replace(',', '.'); if (v >= 30 && v <= 300) { st[k] = Math.round(v); calc(); } }); el.addEventListener('change', () => { st[k] = cmVal(el.value); el.value = st[k]; calc(); }); });
+$('#prails').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.r = +b.dataset.i; $$('#prails button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); });
 $('#pcols').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.c = +b.dataset.i; $$('#pcols button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); });
 [['#plight', 'l'], ['#pmount', 'm'], ['#pmech', 'k'], ['#pprint', 'b']].forEach(([s, k]) => $(s).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[k] = +b.dataset.i; $$(s + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); }));
 $('#qm').addEventListener('click', () => { st.q = Math.max(1, st.q - 1); calc(); });
@@ -840,7 +853,7 @@ $('#qp').addEventListener('click', () => { st.q = Math.min(50, st.q + 1); calc()
 $('#tl').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { tab = +b.dataset.i; drawTabs(); } });
 
 // ---------- Am eigenen Fenster testen ----------
-const S = {c: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', edit: false, photo: false, prT: [0], split: false, mot: [], spm: null, act: 0, ps0: .45};
+const S = {c: 0, r: 0, dims: [], l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', edit: false, photo: false, prT: [0], split: false, mot: [], spm: null, act: 0, ps0: .45};
 // Druckmotive: je Flügel ein eigenes (S.mot[i]) oder eines über mehrere Flügel aufgeteilt (S.spm über S.prT).
 // S.pr / S.px / S.py / S.ps zeigen immer auf das gerade bearbeitete Motiv.
 const curM = () => S.split ? S.spm : S.mot[S.act];
@@ -1319,7 +1332,7 @@ function paintBlinds(ctx, img, panes, o) {
   ctx.restore();
   // Schienen in Rahmenfarbe mit Glanzkante
   const rh = Math.max(3, hPx * .022);
-  const rail = (a, b, h) => { ctx.save(); ctx.lineCap = 'butt'; ctx.strokeStyle = o.frame; ctx.lineWidth = h; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, h * .18); ctx.beginPath(); ctx.moveTo(a[0], a[1] - h * .3); ctx.lineTo(b[0], b[1] - h * .3); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(1, h * .15); ctx.beginPath(); ctx.moveTo(a[0], a[1] + h * .45); ctx.lineTo(b[0], b[1] + h * .45); ctx.stroke(); ctx.restore(); };
+  const rail = (a, b, h) => { ctx.save(); ctx.lineCap = 'butt'; ctx.strokeStyle = o.rail || o.frame; ctx.lineWidth = h; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, h * .18); ctx.beginPath(); ctx.moveTo(a[0], a[1] - h * .3); ctx.lineTo(b[0], b[1] - h * .3); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(1, h * .15); ctx.beginPath(); ctx.moveTo(a[0], a[1] + h * .45); ctx.lineTo(b[0], b[1] + h * .45); ctx.stroke(); ctx.restore(); };
   const off = (p, dy) => [p[0], p[1] + dy];
   rail(off(pq[0], rh / 2), off(pq[1], rh / 2), rh); rail(bl, br, rh * .9);
   if (o.after) o.after(i, pq, fq);
@@ -1400,7 +1413,7 @@ function panesChanged() {
  const hs = S.panes.map(q => bb4(q)[3] - bb4(q)[1]), mh = hs.length ? Math.min(...hs) : 1;
  S.panes.sort((a, b) => { const A = c(a), B = c(b); return Math.abs(A[1] - B[1]) > mh * .5 ? A[1] - B[1] : A[0] - B[0]; });
  S.prT = S.prT.filter(i => i < S.panes.length); if (!S.prT.length && S.panes.length) S.prT = [0]; S.mot.length = Math.min(S.mot.length, S.panes.length);
- updLayoutBtns(); updPrTargets();
+ updLayoutBtns(); updPrTargets(); renderDims();
 }
 function renderStudio() {
  if (!S.win) return;
@@ -1414,7 +1427,7 @@ function renderStudio() {
   fx.restore();
  }
  const multi = panes.length > 1, fs = Math.max(16, winCv.width / 34);
- paintBlinds(wx, S.win, panes, {drop: S.drop, col: COLORS[S.c][1], l: S.l, frame: S.frame, fg: S.fg,
+ paintBlinds(wx, S.win, panes, {drop: S.drop, col: COLORS[S.c][1], l: S.l, frame: S.frame, rail: RAILS[S.r][1], fg: S.fg,
   deco: i => motOf(i) ? prDeco(prRegion(i), false, motOf(i)) : null,
   after: (i, pq, fq) => {
    const cx = (pq[0][0] + pq[1][0]) / 2, cy = (pq[0][1] + pq[1][1]) / 2 + fs * 1.4;
@@ -1431,7 +1444,7 @@ function renderStudio() {
  const canv = anyMot() ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit && !S.fgMode) winCv.style.touchAction = canv;
  const n = panes.length;
  const druck = !parts.length ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ')}${S.split ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : parts.length > 1 ? ' (je Plissee eigenes Motiv)' : ''}, zusammen ${tl(prTotal)} (Motive sende ich separat)`;
- const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
+ const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nMaße: ${dimsText()}\nStofffarbe: ${COLORS[S.c][0]}\nSchienenfarbe: ${RAILS[S.r][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
  $('#sOrder').href = waUrl(msg);
 }
 const paneCenter = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
@@ -1617,6 +1630,18 @@ $('#prMode').addEventListener('click', e => { const b = e.target.closest('button
 $('#prDel').addEventListener('click', () => { S.pr = null; $('#prUp').value = ''; updPrTargets(); renderStudio(); });
 $('#prSize').addEventListener('input', e => { S.ps = e.target.value / 100; renderStudio(); });
 $('#sdrop').addEventListener('input', e => { S.drop = e.target.value / 100; renderStudio(); });
+// Maße je Plissee (vom Kunden eingegeben)
+function renderDims() {
+ const n = S.panes.length, box = $('#sdims'); S.dims.length = n;
+ for (let i = 0; i < n; i++) S.dims[i] = S.dims[i] || {w: '', h: ''};
+ box.innerHTML = n ? S.panes.map((_, i) => `<div class="drow"><span>${paneName(i)}</span><input class="cm" type="number" min="30" max="300" step="1" inputmode="numeric" placeholder="Breite" aria-label="${paneName(i)} Breite in cm" data-i="${i}" data-k="w" value="${S.dims[i].w}"><span>×</span><input class="cm" type="number" min="30" max="300" step="1" inputmode="numeric" placeholder="Höhe" aria-label="${paneName(i)} Höhe in cm" data-i="${i}" data-k="h" value="${S.dims[i].h}"></div>`).join('') : '<p class="note">Erst ein Fenster wählen.</p>';
+}
+const dimsText = () => S.dims.map((d, i) => d && (d.w || d.h) ? `${paneName(i)} ${d.w || '?'} x ${d.h || '?'} cm` : null).filter(Boolean).join(', ') || 'noch nicht angegeben';
+$('#sdims').addEventListener('input', e => { const el = e.target.closest('input'); if (!el) return; S.dims[+el.dataset.i][el.dataset.k] = el.value.replace(/[^0-9]/g, '').slice(0, 3); renderStudio(); });
+$('#sdims').addEventListener('change', e => { const el = e.target.closest('input'); if (!el || !el.value) return; el.value = S.dims[+el.dataset.i][el.dataset.k] = String(cmVal(el.value)); renderStudio(); });
+$('#srails').innerHTML = RAILS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="Schiene ${n}" style="background:${c}" aria-pressed="${i === S.r}"></button>`).join('');
+$('#srailN').textContent = RAILS[S.r][0];
+$('#srails').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.r = +b.dataset.i; $$('#srails button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#srailN').textContent = RAILS[S.r][0]; renderStudio(); });
 $('#scols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === S.c}"></button>`).join('');
 const studioColor = i => { S.c = i; $$('#scols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); renderStudio(); };
 $('#scols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) studioColor(+b.dataset.i); });
@@ -1633,7 +1658,7 @@ function route() {
  if (isP) { scrollTo(0, 0); }
  else {
   document.title = 'Masal Plissee Studio';
-  if (rig.parentElement.id !== 'stage') { scene3d.mount($('#stage')); scene3d.setScene('wohnzimmer'); scene3d.setLight(0); }
+  if (rig.parentElement.id !== 'stage') { scene3d.mount($('#stage')); scene3d.setScene('wohnzimmer'); scene3d.setLight(0); scene3d.setRail(null); }
   const t = h && document.getElementById(h);
   if (t) requestAnimationFrame(() => t.scrollIntoView({behavior: 'auto'}));
  }
