@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masal Plissee Studio</title>
-<meta name="claude:search" content="Deutschsprachige, Website für ein Plissee-Studio: echtes Fensterfoto, auf dem das Plissee in der gewählten Farbe hoch- und runterfährt. Produktseiten mit Maß-, Stoff-, Montage- und Druckauswahl und Beispielpreis; im Bereich Am eigenen Fenster testen lädt man ein Fensterfoto hoch und sieht Stoff und Logo-Druck darauf. Galerie mit echten Montagefotos, Anthrazit, Bronze und Elfenbein wie ein Onlineshop.">
+<meta name="claude:search" content="Deutschsprachige, Website für ein Plissee-Studio: fotorealistische Fensterfotos, auf dem das Plissee in der gewählten Farbe hoch- und runterfährt. Produktseiten mit Maß-, Stoff-, Montage- und Druckauswahl und Beispielpreis; im Bereich Am eigenen Fenster testen lädt man ein Fensterfoto hoch und sieht Stoff und Logo-Druck darauf. Galerie mit echten Montagefotos, Anthrazit, Bronze und Elfenbein wie ein Onlineshop.">
 <meta name="description" content="Masal Plissee Studio in Hagen: Plissees und Plissee-Insektenschutz nach Maß. Aufmaß, Fertigung und Montage.">
 <link rel="icon" href="assets/emblem.png">
 <style>
@@ -396,8 +396,8 @@ footer a{color:#fff}
  </div>
  <div class="stage" id="stage">
   <div id="rig">
-   <canvas id="c3d" aria-label="Echtes Fensterfoto mit Plissee in der gewählten Farbe"></canvas>
-   <div class="chip"><i></i><span>Echtes Fenster</span></div>
+   <canvas id="c3d" aria-label="Fensterfoto mit Plissee in der gewählten Farbe"></canvas>
+   <div class="chip"><i></i><span>Stoff live ansehen</span></div>
    <div class="ctrl"><span>Auf</span><input type="range" id="drop" min="0" max="100" value="62" aria-label="Plissee-Höhe"><span>Zu</span></div>
   </div>
  </div>
@@ -409,7 +409,7 @@ footer a{color:#fff}
 
 <section class="sec" id="produkte"><div class="wrap">
  <h2 class="rv">Unsere Produkte</h2>
- <p class="lead rv">Für jedes Fenster das passende Plissee. Produkt wählen, Maße eingeben und Ihr Plissee direkt an einem echten Fenster sehen.</p>
+ <p class="lead rv">Für jedes Fenster das passende Plissee. Produkt wählen, Maße eingeben und Ihr Plissee direkt an einem fotorealistischen Fenster sehen.</p>
  <div class="grid" id="prods"></div>
  <p class="note">Beispielpreise – die aktuelle Preisliste folgt.</p>
 </div></section>
@@ -571,6 +571,8 @@ const PRODUCTS = [
  ['wabenplissee','Wabenplissee (Duette)','Wärmedämmung','Die doppellagige Wabenstruktur hilft, den Raum im Sommer kühl und im Winter warm zu halten.','#cdb48e',139],
  ['dachfenster-plissee','Dachfenster-Plissee','Schräge Fenster','Läuft in Seitenschienen und hängt auch an schrägen und waagerechten Fenstern nicht durch.','#c98f8b',159],
  ['wintergarten-plissee','Wintergarten-Plissee','Große Flächen','Maßgefertigte Lösungen für Glasdächer und große Glasflächen.','#d9a62e',189]];
+// Produkt -> Beispielfenster
+const PSCENE = {'plissee': 'wohnzimmer', 'plissee-insektenschutz': 'balkontuer', 'wabenplissee': 'schlafzimmer', 'dachfenster-plissee': 'dachfenster', 'wintergarten-plissee': 'wintergarten'};
 const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','Blackout',1.35]];
 const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Klemmträger','Ohne Bohren',12]];
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
@@ -629,7 +631,7 @@ function pleats(col, w, h, n, x0, y0, cls) {
  return r + '</g>';
 }
 const card = ([slug, t, g, p, c, base], i) => `<a class="card rv" href="#produkt-${slug}">
- <img class="pic" data-col="${c}" alt="${t} an einem echten Fenster" width="300" height="190">
+ <img class="pic" data-col="${c}" data-scene="${PSCENE[slug] || 'wohnzimmer'}" alt="${t} an einem Beispielfenster" width="300" height="190">
  <div class="tx"><span class="tag">${g}</span><h3>${t}</h3><p>${p}</p><div class="more"><b>ab ${tl(base)} / m²</b><i>Ansehen →</i></div></div></a>`;
 
 $('#prods').innerHTML = PRODUCTS.map(card).join('');
@@ -700,34 +702,40 @@ $('#qf').addEventListener('submit', e => {
  out.innerHTML = `<p><b>Ihre Nachricht ist bereit.</b>${m2 ? ' Gesamtfläche ca. ' + m2.replace('.', ',') + ' m².' : ''}</p><p style="white-space:pre-line;margin:0 0 10px">${esc(msg)}</p><a href="${waUrl(msg)}" target="_blank" rel="noopener">In WhatsApp senden →</a>`;
 });
 
-// ---------- Echtes Fensterfoto mit Plissee (keine 3D-Zeichnung) ----------
-// Eigenes Foto von Masal Plissee; die Scheiben sind fest eingemessen, der Stoff wird perspektivisch eingesetzt.
-const STD = {src: 'assets/fenster/standard.jpg', w: 1200, h: 1600, frame: '#e8e6e1',
- panes: [[[103, 175], [556, 335], [556, 1217], [165, 1373]], [[648, 313], [901, 416], [881, 1107], [648, 1204]]]};
-const stdImg = new Image(); stdImg.src = STD.src;
-const stdReady = stdImg.decode().then(() => true, () => false);
+// ---------- Fensterfotos mit Plissee (fotorealistische KI-Beispielfenster, keine 3D-Zeichnung) ----------
+// Scheiben je Foto fest eingemessen; der Stoff wird perspektivisch in jede Glasscheibe eingesetzt.
+const RQ = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const SCENES = {
+ wohnzimmer: {w: 864, h: 1152, frame: '#f1f0ec', panes: [RQ(233, 328, 408, 690), RQ(453, 328, 630, 690)]},
+ schlafzimmer: {w: 864, h: 1152, frame: '#3a3c3e', panes: [[[247, 277], [412, 272], [412, 850], [247, 852]], [[453, 263], [637, 258], [637, 847], [453, 848]]]},
+ balkontuer: {w: 864, h: 1152, frame: '#f1f0ec', panes: [RQ(305, 255, 508, 890), RQ(552, 242, 632, 902)]},
+ dachfenster: {w: 1152, h: 864, frame: '#f2f2f0', panes: [[[450, 150], [705, 150], [685, 392], [465, 395]]]},
+ wintergarten: {w: 1152, h: 864, frame: '#f0f0ee', panes: [RQ(93, 136, 218, 235), RQ(235, 136, 358, 235), RQ(376, 136, 498, 235), RQ(516, 136, 640, 235), RQ(657, 136, 780, 235), RQ(798, 136, 919, 235), RQ(938, 136, 1061, 235)]}
+};
+for (const [k, sc] of Object.entries(SCENES)) { sc.img = new Image(); sc.img.src = `assets/fenster/${k}.jpg`; sc.ready = sc.img.decode().then(() => true, () => false); }
+const STD = SCENES.wohnzimmer, stdImg = STD.img, stdReady = STD.ready;
 const rig = $('#rig'), cv = $('#c3d'), drop = $('#drop'), hx = cv.getContext('2d');
-cv.width = STD.w; cv.height = STD.h;
-const HS = {col: COLORS[0][1], drop: .62, l: 0};
-function paintHero() { if (!stdImg.complete || !stdImg.naturalWidth) return; paintBlinds(hx, stdImg, STD.panes, {drop: HS.drop, col: HS.col, l: HS.l, frame: STD.frame}); }
+const HS = {col: COLORS[0][1], drop: .62, l: 0, sc: STD};
+function paintHero() { const sc = HS.sc; if (!sc.img.naturalWidth) return; if (cv.width !== sc.w || cv.height !== sc.h) { cv.width = sc.w; cv.height = sc.h; } paintBlinds(hx, sc.img, sc.panes, {drop: HS.drop, col: HS.col, l: HS.l, frame: sc.frame}); }
 drop.value = HS.drop * 100;
 drop.addEventListener('input', () => { HS.drop = Math.max(.05, drop.value / 100); paintHero(); });
 let scene3d = {
  setColor(c) { HS.col = c; paintHero(); },
  setDims() {},
  setLight(l) { HS.l = l; paintHero(); },
+ setScene(k) { HS.sc = SCENES[k] || STD; HS.sc.ready.then(paintHero); },
  mount(el) { el.prepend(rig); },
  setAuto() {}
 };
-// Produktbilder: dasselbe echte Fenster, Plissee in der Produktfarbe
+// Produktbilder: Beispielfenster des Produkts, Plissee in der Produktfarbe
 const thumbCache = {};
-function thumb(col) {
- if (thumbCache[col]) return thumbCache[col];
- const c = document.createElement('canvas'); c.width = 600; c.height = 800;
- paintBlinds(c.getContext('2d'), stdImg, STD.panes.map(q => q.map(p => [p[0] / 2, p[1] / 2])), {drop: .55, col, l: 0, frame: STD.frame});
- return thumbCache[col] = c.toDataURL('image/jpeg', .8);
+function thumb(k, col) {
+ const key = k + col; if (thumbCache[key]) return thumbCache[key];
+ const sc = SCENES[k], f = 600 / Math.max(sc.w, sc.h), c = document.createElement('canvas'); c.width = Math.round(sc.w * f); c.height = Math.round(sc.h * f);
+ paintBlinds(c.getContext('2d'), sc.img, sc.panes.map(q => q.map(p => [p[0] * f, p[1] * f])), {drop: .55, col, l: 0, frame: sc.frame});
+ return thumbCache[key] = c.toDataURL('image/jpeg', .82);
 }
-function fillThumbs() { if (!stdImg.naturalWidth) return; $$('img.pic[data-col]').forEach(im => { if (!im.src) im.src = thumb(im.dataset.col); }); }
+function fillThumbs() { $$('img.pic[data-col]').forEach(im => { const k = im.dataset.scene || 'wohnzimmer'; if (!im.src) SCENES[k].ready.then(ok => { if (ok && !im.src) im.src = thumb(k, im.dataset.col); }); }); }
 stdReady.then(ok => { if (!ok) return; paintHero(); fillThumbs(); });
 
 const pickHero = i => { scene3d.setColor(COLORS[i][1]); if (!reduce) heroDrop(); $$('#dots button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); };
@@ -782,7 +790,7 @@ function openProduct(slug) {
  $('#rel').innerHTML = PRODUCTS.filter(p => p !== P).slice(0, 3).map(card).join('');
  watch($('#rel')); fillThumbs();
  tab = 0; drawTabs();
- scene3d.mount($('#pstage')); scene3d.setAuto(false);
+ scene3d.mount($('#pstage')); scene3d.setScene(PSCENE[P[0]]);
  calc();
  document.title = P[1] + ' · Masal Plissee Studio';
  return true;
@@ -1474,12 +1482,12 @@ new IntersectionObserver((es, o) => { if (!es[0].isIntersecting || reduce) retur
 // router
 function route() {
  const h = location.hash.slice(1);
- const isP = h.startsWith('produkt-') && openProduct(h.slice(5));
+ const isP = h.startsWith('produkt-') && openProduct(h.slice(8));
  $('#pd').hidden = !isP; $('#home').hidden = isP;
  if (isP) { scrollTo(0, 0); }
  else {
   document.title = 'Masal Plissee Studio';
-  if (rig.parentElement.id !== 'stage') { scene3d.mount($('#stage')); scene3d.setLight(0); }
+  if (rig.parentElement.id !== 'stage') { scene3d.mount($('#stage')); scene3d.setScene('wohnzimmer'); scene3d.setLight(0); }
   const t = h && document.getElementById(h);
   if (t) requestAnimationFrame(() => t.scrollIntoView({behavior: 'auto'}));
  }
