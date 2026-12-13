@@ -459,7 +459,9 @@ footer a{color:#fff}
     <button class="btn sm ghost" id="winReset" type="button">Standardfenster</button></div>
    <div class="cwrap"><canvas id="winCv" aria-label="Plissee-Vorschau auf dem Fenster"></canvas></div>
    <div class="flrow"><div class="seg" id="sfl" aria-label="Fensteraufteilung"><button type="button" data-c="1" data-r="1" title="1 Feld"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="3" width="22" height="24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="1" title="2 Flügel nebeneinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="1" data-r="2" title="2 Felder übereinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="2" title="4 Felder (2 × 2)"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24M4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
-   <button class="btn sm ghost" id="winEdit" type="button" aria-pressed="false">Ecken anpassen</button></div>
+   <button class="btn sm ghost" id="winEdit" type="button" aria-pressed="false">Ecken anpassen</button>
+   <button class="btn sm ghost" id="winFg" type="button" aria-pressed="false" title="Pflanzen, Möbel usw. vor dem Fenster bleiben vor dem Plissee">Gegenstand vorne</button>
+   <button class="btn sm ghost" id="winFgUndo" type="button" hidden>Rückgängig</button></div>
    <p class="note" id="winHint">Laden Sie ein Foto hoch – wir erkennen die Glasscheiben automatisch.</p>
    <label class="srange">Plissee: <span id="sdropL">%70</span><input type="range" id="sdrop" min="5" max="100" value="70"></label>
   </div>
@@ -593,7 +595,7 @@ const PRODUCTS = [
  ['wintergarten-plissee','Wintergarten-Plissee','Große Flächen','Maßgefertigte Lösungen für Glasdächer und große Glasflächen.','#d9a62e',189]];
 // Produkt -> Beispielfenster
 const PSCENE = {'plissee': 'wohnzimmer', 'plissee-insektenschutz': 'balkontuer', 'wabenplissee': 'schlafzimmer', 'dachfenster-plissee': 'dachfenster', 'wintergarten-plissee': 'wintergarten'};
-const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','Blackout',1.35]];
+const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','100 % blickdicht · Blackout',1.35]];
 const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Klemmträger','Ohne Bohren',12]];
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
 // Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
@@ -838,7 +840,7 @@ async function defaultWindow() {
  await stdReady;
  const c = document.createElement('canvas'); c.width = STD.w; c.height = STD.h; c.getContext('2d', {willReadFrequently: true}).drawImage(stdImg, 0, 0);
  winCv.width = STD.w; winCv.height = STD.h;
- S.win = c; S.photo = true; S.frame = STD.frame; S.fg = STD.fg;
+ S.win = c; S.photo = true; S.frame = STD.frame; fgReset(STD.fg);
  S.panes = STD.panes.map(q => q.map(p => p.slice()));
  panesChanged();
 }
@@ -847,7 +849,7 @@ async function setWindowImage(img) {
  const k = Math.min(1, 1200 / img.width);
  winCv.width = Math.round(img.width * k); winCv.height = Math.round(img.height * k);
  const c = document.createElement('canvas'); c.width = winCv.width; c.height = winCv.height; c.getContext('2d', {willReadFrequently: true}).drawImage(img, 0, 0, c.width, c.height);
- S.win = c; S.photo = true; S.fg = null; S.panes = []; setEdit(false);
+ S.win = c; S.photo = true; fgReset(null); S.panes = []; setEdit(false); setFgMode(false);
  hint('Fenster wird erkannt …'); renderStudio();
  let panes = null;
  try {
@@ -860,8 +862,9 @@ async function setWindowImage(img) {
  } catch (e) { console.warn('OpenCV', e); }
  if (!panes || !panes.length) panes = gridPanes(detectWindow(c));
  S.panes = panes; S.frame = frameColor(c, panes);
+ const nFg = autoForeground();
  panesChanged();
- hint(`${panes.length} ${panes.length === 1 ? 'Glasscheibe' : 'Glasscheiben'} erkannt. Fehlt eine Scheibe, tippen Sie auf das Glas – über „Ecken anpassen“ korrigieren oder entfernen Sie Plissees.`);
+ hint(`${panes.length} ${panes.length === 1 ? 'Glasscheibe' : 'Glasscheiben'} erkannt.${nFg ? ' Gegenstände vor dem Fenster bleiben vorne.' : ''} Steht etwas vor dem Glas, tippen Sie auf „Gegenstand vorne“. Fehlt eine Scheibe, tippen Sie auf das Glas – über „Ecken anpassen“ korrigieren oder entfernen Sie Plissees.`);
  dropIn();
 }
 // Scheibenerkennung über lange gerade Kanten (Hough-Linien): robust bei Perspektive und Aussicht hinter dem Glas
@@ -960,7 +963,7 @@ function setLayout(c, r) {
 function updLayoutBtns() { const n = S.panes.length; $$('#sfl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c * +b.dataset.r === n && (n !== 2 || ((+b.dataset.c === 2) === isSideBySide())))); }
 function isSideBySide() { if (S.panes.length !== 2) return false; const [a, b] = S.panes.map(q => q[0]); return Math.abs(a[1] - b[1]) < Math.abs(a[0] - b[0]); }
 const layoutName = () => { const n = S.panes.length; return n === 1 ? '1 Scheibe' : n === 2 ? (isSideBySide() ? '2 Flügel nebeneinander' : '2 Felder übereinander') : `${n} Scheiben`; };
-function setEdit(on) { S.edit = on; $('#winEdit').setAttribute('aria-pressed', on); $('#winEdit').textContent = on ? 'Fertig' : 'Ecken anpassen'; winCv.style.touchAction = on ? 'none' : 'pan-y'; }
+function setEdit(on) { if (on && S.fgMode) setFgMode(false); S.edit = on; $('#winEdit').setAttribute('aria-pressed', on); $('#winEdit').textContent = on ? 'Fertig' : 'Ecken anpassen'; winCv.style.touchAction = on ? 'none' : 'pan-y'; }
 function dropIn() { if (reduce) { renderStudio(); return; } const t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / 1400); S.drop = .05 + .65 * (1 - (1 - k) ** 3); $('#sdrop').value = S.drop * 100; renderStudio(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 // Scheibe per Fingertipp: Flutfüllung ab dem angetippten Punkt
 function cvPaneAt(cv, src, x, y) {
@@ -1282,7 +1285,7 @@ function drawFabric(ctx, W, H, pleatsN, col, deco) {
 function paintBlinds(ctx, img, panes, o) {
  const d = o.drop, CW = ctx.canvas.width, CH = ctx.canvas.height;
  ctx.clearRect(0, 0, CW, CH); ctx.drawImage(img, 0, 0, CW, CH);
- const trans = [.22, .1, 0][o.l], alpha = [.86, .95, .99][o.l];
+ const trans = [.22, .1, 0][o.l], alpha = [.86, .95, 1][o.l], soft = [.55, .42, .1][o.l]; // Verdunkelnd: kein Licht, keine Aussicht scheint durch
  panes.forEach((pq, i) => {
   const hPx = (Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[1][0], pq[2][1] - pq[1][1])) / 2, wPx = (Math.hypot(pq[1][0] - pq[0][0], pq[1][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[3][0], pq[2][1] - pq[3][1])) / 2;
   // Textur je Scheibe: Faltenzahl nach sichtbarer Höhe (ca. alle 6 px)
@@ -1293,7 +1296,7 @@ function paintBlinds(ctx, img, panes, o) {
   ctx.save(); poly(ctx, fq); ctx.clip();
   ctx.globalAlpha = alpha; warp(ctx, fabTex, fq, 8); ctx.globalAlpha = 1;
   // Licht und Schatten des Fotos übernehmen, Gegenlicht scheint durch
-  ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = .55; ctx.drawImage(img, 0, 0, CW, CH);
+  ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = soft; ctx.drawImage(img, 0, 0, CW, CH);
   if (trans) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = trans; ctx.drawImage(img, 0, 0, CW, CH); }
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   const sg = ctx.createLinearGradient(pq[0][0], pq[0][1], pq[0][0], pq[0][1] + hPx * .06); sg.addColorStop(0, 'rgba(0,0,0,.25)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.fill();
@@ -1306,7 +1309,7 @@ function paintBlinds(ctx, img, panes, o) {
   if (o.after) o.after(i, pq, fq);
  });
  // Vordergrund aus dem Foto wieder darüberlegen
- if (o.fg && o.fg.naturalWidth) {
+ if (o.fg && (o.fg.naturalWidth || o.fg.width)) {
   const t = paintBlinds.fgc || (paintBlinds.fgc = document.createElement('canvas')); t.width = CW; t.height = CH; const g = t.getContext('2d');
   g.drawImage(img, 0, 0, CW, CH); g.globalCompositeOperation = 'destination-in'; g.drawImage(o.fg, 0, 0, CW, CH); g.globalCompositeOperation = 'source-over';
   ctx.drawImage(t, 0, 0);
@@ -1397,10 +1400,11 @@ function renderStudio() {
     const m = paneCenter(pq); wx.save(); wx.beginPath(); wx.arc(m[0], m[1], fs, 0, 7); wx.fillStyle = 'rgba(160,40,40,.9)'; wx.fill(); wx.strokeStyle = '#fff'; wx.lineWidth = 3; const z = fs * .4; wx.beginPath(); wx.moveTo(m[0] - z, m[1] - z); wx.lineTo(m[0] + z, m[1] + z); wx.moveTo(m[0] + z, m[1] - z); wx.lineTo(m[0] - z, m[1] + z); wx.stroke(); wx.restore();
    }
   }});
+ if (S.fgMode && S.fg) { const t = document.createElement('canvas'); t.width = winCv.width; t.height = winCv.height; const g = t.getContext('2d'); g.drawImage(S.fg, 0, 0, t.width, t.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(184,137,90,.45)'; g.fillRect(0, 0, t.width, t.height); wx.drawImage(t, 0, 0); }
  $('#sdropL').textContent = Math.round(S.drop * 100) + ' %';
  const parts = printParts(), prTotal = parts.reduce((s, p) => s + printPrice(p[1]), 0);
  $('#prPrice').textContent = parts.length ? `${tl(prTotal)}${parts.length > 1 ? ` (${parts.length} Plissees)` : ''}` : '–';
- const canv = S.pr ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit) winCv.style.touchAction = canv;
+ const canv = S.pr ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit && !S.fgMode) winCv.style.touchAction = canv;
  const n = panes.length;
  const druck = !S.pr ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ') || '–'}${S.split && S.prT.length > 1 ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : ''}, zusammen ${tl(prTotal)} (Motiv sende ich separat)`;
  const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nStoff: ${COLORS[S.c][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
@@ -1427,14 +1431,92 @@ function motifPt(x, y) {
  return null;
 }
 const setPs = v => { S.ps = Math.max(.1, Math.min(1, v)); $('#prSize').value = Math.round(S.ps * 100); };
+// ---------- Gegenstände vor dem Fenster (Vordergrund-Maske) ----------
+const fgStack = [];
+function fgReset(img) {
+ const m = document.createElement('canvas'); m.width = S.win.width; m.height = S.win.height;
+ if (img && img.naturalWidth) m.getContext('2d').drawImage(img, 0, 0, m.width, m.height);
+ S.fg = m; fgStack.length = 0; $('#winFgUndo').hidden = true;
+}
+const fgPush = () => { fgStack.push(S.fg.getContext('2d').getImageData(0, 0, S.fg.width, S.fg.height)); if (fgStack.length > 12) fgStack.shift(); $('#winFgUndo').hidden = false; };
+function setFgMode(on) {
+ S.fgMode = on; $('#winFg').setAttribute('aria-pressed', on); $('#winFg').textContent = on ? 'Fertig' : 'Gegenstand vorne';
+ if (on) { setEdit(false); winCv.style.touchAction = 'none'; hint('Tippen Sie auf eine Pflanze, ein Möbelstück o. Ä. vor dem Fenster – oder malen Sie mit dem Finger darüber. Es bleibt dann vor dem Plissee.'); }
+ else if (!S.edit) winCv.style.touchAction = S.pr ? 'none' : 'pan-y';
+}
+// Zauberstab: zusammenhängende, ähnlich gefärbte Fläche ab dem Tipp-Punkt
+function fgWand(x, y) {
+ const k = Math.min(1, 480 / S.win.width), W = Math.round(S.win.width * k), H = Math.round(S.win.height * k);
+ const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', {willReadFrequently: true});
+ g.filter = 'blur(1px)'; g.drawImage(S.win, 0, 0, W, H); const D = g.getImageData(0, 0, W, H).data;
+ const sx = Math.round(x * k), sy = Math.round(y * k), R = Math.round(Math.max(W, H) * .3), seen = new Uint8Array(W * H), out = [];
+ const col = i => [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]], ref = col(sy * W + sx);
+ // Toleranz: so groß wie möglich, solange die Fläche klein bleibt
+ let best = null;
+ for (const tol of [22, 30, 38, 46]) {
+  seen.fill(0); out.length = 0; const st = [sy * W + sx]; seen[st[0]] = 1; let mean = ref.slice(), n = 1, over = false;
+  while (st.length) {
+   const i = st.pop(), px = i % W, py = (i / W) | 0; out.push(i);
+   if (out.length > W * H * .12) { over = true; break; }
+   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nx = px + dx, ny = py + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H || Math.abs(nx - sx) > R || Math.abs(ny - sy) > R) continue;
+    const j = ny * W + nx; if (seen[j]) continue; seen[j] = 1;
+    const q = col(j); if (Math.hypot(q[0] - mean[0], q[1] - mean[1], q[2] - mean[2]) <= tol) { st.push(j); n++; mean = mean.map((v, t) => v + (q[t] - v) / n); }
+   }
+  }
+  if (over) break; best = out.slice();
+ }
+ if (!best || best.length < 6) return false;
+ const m = document.createElement('canvas'); m.width = W; m.height = H; const mg = m.getContext('2d'), id = mg.createImageData(W, H);
+ for (const i of best) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = 255; id.data[i * 4 + 3] = 255; }
+ mg.putImageData(id, 0, 0);
+ fgPush(); const fg = S.fg.getContext('2d'); fg.save(); fg.filter = 'blur(1px)'; for (const o of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) fg.drawImage(m, o[0] / k, o[1] / k, S.fg.width, S.fg.height); fg.restore();
+ return true;
+}
+const fgBrush = (a, b) => { const g = S.fg.getContext('2d'), r = Math.max(6, S.win.width / 70); g.save(); g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = r * 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.restore(); };
+// Automatisch: Gegenstände, die von unten (Fensterbank) ins Glas ragen
+function autoForeground() {
+ const k = Math.min(1, 480 / S.win.width), W = Math.round(S.win.width * k), H = Math.round(S.win.height * k);
+ const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(S.win, 0, 0, W, H); const D = g.getImageData(0, 0, W, H).data;
+ const at = (x, y) => { x = Math.round(x * k); y = Math.round(y * k); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+ let found = 0;
+ for (const pq of S.panes) {
+  const hPx = Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]), N = 60, below = [], cols = [];
+  for (let t = 0; t <= N; t++) { const b = lerp(pq[3], pq[2], .04 + .92 * t / N); below.push(at(b[0], b[1] + hPx * .03)); }
+  const ok = below.filter(Boolean); if (ok.length < N / 2) continue;
+  const ref = [0, 1, 2].map(i => ok.map(p => p[i]).sort((a, b) => a - b)[ok.length >> 1]);
+  below.forEach((p, t) => cols.push(p && dist(p, ref) > 60));
+  // zusammenhängende Abschnitte, die sich vom Rahmen/der Fensterbank abheben
+  for (let t = 0; t <= N;) {
+   if (!cols[t]) { t++; continue; } let e = t; while (e + 1 <= N && cols[e + 1]) e++;
+   const w = (e - t + 1) / N;
+   if (w >= .04 && w <= .45) {
+    const mid = (t + e) / 2 / N, base = lerp(pq[3], pq[2], .04 + .92 * mid), x = base[0], y = base[1] - hPx * .02;
+    const before = S.fg.getContext('2d').getImageData(0, 0, S.fg.width, S.fg.height);
+    if (fgWand(x, y)) {
+     // nur behalten, wenn die Fläche unten am Glas bleibt (nicht bis oben in die Aussicht wächst)
+     const m = S.fg.getContext('2d').getImageData(0, 0, S.fg.width, S.fg.height).data; let top = Infinity;
+     for (let yy = 0; yy < S.fg.height; yy += 4) { for (let xx = Math.round(x - 2); xx < x + 3; xx++) if (m[(yy * S.fg.width + xx) * 4 + 3] > 128) { top = yy; break; } if (top < Infinity) break; }
+     if (top < base[1] - hPx * .5) { S.fg.getContext('2d').putImageData(before, 0, 0); fgStack.pop(); } else found++;
+    }
+   }
+   t = e + 1;
+  }
+ }
+ fgStack.length = 0; $('#winFgUndo').hidden = true;
+ return found;
+}
 const cvPt = (cv, e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
 let dragP = null, mDrag = null, rDrag = null;
 const pts = new Map(); let pinch = null;
 const pinchStart = () => { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), ps: S.ps}; mDrag = rDrag = null; };
 const pinchMove = () => { if (!pinch || pts.size < 2) return false; const [a, b] = [...pts.values()]; setPs(pinch.ps * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d); renderStudio(); return true; };
 const ptrEnd = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; dragP = mDrag = rDrag = null; };
+let fgDraw = null;
 winCv.addEventListener('pointerdown', async e => {
  const p = cvPt(winCv, e);
+ if (S.fgMode) { fgDraw = {p0: p, last: p, moved: false}; winCv.setPointerCapture(e.pointerId); return; }
  if (S.edit) {
   // Löschen über das rote ×, sonst Ecke ziehen
   const r0 = winCv.width / winCv.getBoundingClientRect().width * 26, fs = Math.max(16, winCv.width / 34);
@@ -1456,12 +1538,16 @@ winCv.addEventListener('pointerdown', async e => {
  try { hint('Scheibe wird gesucht …'); const cv = await loadCV('vendor/opencv.js'), q = cvPaneAt(cv, S.win, p[0], p[1]) || rayPaneAt(S.win, p[0], p[1]); if (q) { S.panes.push(q); panesChanged(); hint('Plissee hinzugefügt. Entfernen über „Ecken anpassen“.'); } else hint('Hier wurde keine Glasscheibe gefunden – nutzen Sie „Ecken anpassen“.'); renderStudio(); } catch (err) { console.warn(err); }
 });
 winCv.addEventListener('pointermove', e => {
+ if (fgDraw) { const p = cvPt(winCv, e); if (!fgDraw.moved && Math.hypot(p[0] - fgDraw.p0[0], p[1] - fgDraw.p0[1]) > winCv.width / 120) { fgDraw.moved = true; fgPush(); fgBrush(fgDraw.p0, p); } else if (fgDraw.moved) fgBrush(fgDraw.last, p); fgDraw.last = p; if (fgDraw.moved) renderStudio(); return; }
  if (pts.has(e.pointerId)) { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pinchMove()) return; }
  const p = cvPt(winCv, e);
  if (dragP) { S.panes[dragP[0]][dragP[1]] = [Math.max(0, Math.min(winCv.width, p[0])), Math.max(0, Math.min(winCv.height, p[1]))]; renderStudio(); return; }
  if (mDrag) { const m = motifPt(p[0], p[1]); if (m) { S.px = Math.max(0, Math.min(1, m[0] - mDrag[0])); S.py = Math.max(0, Math.min(1, m[1] - mDrag[1])); renderStudio(); } }
 });
+winCv.addEventListener('pointerup', () => { if (!fgDraw) return; const d = fgDraw; fgDraw = null; if (!d.moved) { if (fgWand(d.p0[0], d.p0[1])) hint('Freigestellt. Weitere Gegenstände antippen oder übermalen – „Fertig“, wenn alles passt.'); else hint('Hier konnte nichts freigestellt werden – malen Sie mit dem Finger darüber.'); } renderStudio(); });
 ['pointerup', 'pointercancel'].forEach(t => { winCv.addEventListener(t, ptrEnd); fabCv.addEventListener(t, ptrEnd); });
+$('#winFg').addEventListener('click', () => { setFgMode(!S.fgMode); renderStudio(); });
+$('#winFgUndo').addEventListener('click', () => { const d = fgStack.pop(); if (d) S.fg.getContext('2d').putImageData(d, 0, 0); $('#winFgUndo').hidden = !fgStack.length; renderStudio(); });
 const wheelSize = e => { if (!S.pr) return; e.preventDefault(); setPs(S.ps * Math.exp(-e.deltaY * .0015)); renderStudio(); };
 winCv.addEventListener('wheel', e => { const p = cvPt(winCv, e); if (motifPt(p[0], p[1])) wheelSize(e); }, {passive: false});
 fabCv.addEventListener('wheel', wheelSize, {passive: false});
