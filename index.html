@@ -306,9 +306,9 @@ details p{color:var(--mut);margin:12px 0 0;max-width:70ch;animation:up .4s}
 .plzrow{margin-top:6px}.plzrow label{font-weight:500;font-size:15px}.plzrow .cm{max-width:200px}
 .wksumt{border-top:1px solid var(--line);padding-top:10px;font-size:18px}
 .wkwa{text-align:center;text-decoration:underline}
-.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 22px;counter-reset:st;flex-wrap:wrap}
-.steps li{counter-increment:st;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--mut);font-size:14px;font-weight:500}
-.steps li::before{content:counter(st) ". "}.steps li.on{background:var(--acc);color:#fff}.steps li.ok{color:var(--ink)}.steps a{color:inherit}
+.ksteps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 22px;counter-reset:st;flex-wrap:wrap}
+.ksteps li{counter-increment:st;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--mut);font-size:14px;font-weight:500}
+.ksteps li::before{content:counter(st) ". "}.ksteps li.on{background:var(--acc);color:#fff}.ksteps li.ok{color:var(--ink)}.ksteps a{color:inherit}
 .kbox{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:20px;margin:0 0 16px}
 .kbox legend{font:400 20px Marcellus,serif;padding:0 8px}.kbox h3{margin:18px 0 8px;font-size:17px}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.frow.f31{grid-template-columns:3fr 1fr}.frow.f13{grid-template-columns:1fr 2fr}
@@ -513,7 +513,7 @@ footer a{color:#fff}
     <label class="btn sm"><input type="file" id="winUp" accept="image/*,.heic,.heif" hidden>Foto hochladen</label>
     <button class="btn sm ghost" id="winReset" type="button">Standardfenster</button></div>
    <div class="cwrap"><canvas id="winCv" aria-label="Plissee-Vorschau auf dem Fenster"></canvas></div>
-   <div class="flrow"><div class="seg" id="sfl" aria-label="Fensteraufteilung"><button type="button" data-c="1" data-r="1" title="1 Feld"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="3" width="22" height="24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="1" title="2 Flügel nebeneinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="1" data-r="2" title="2 Felder übereinander"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-c="2" data-r="2" title="4 Felder (2 × 2)"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 3h22v24H4zM15 3v24M4 15h22" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+   <div class="flrow">
    <button class="btn sm ghost" id="winEdit" type="button" aria-pressed="false">Ecken anpassen</button>
    <button class="btn sm ghost" id="winFg" type="button" aria-pressed="false" title="Pflanzen, Möbel usw. vor dem Fenster bleiben vor dem Plissee">Gegenstand vorne</button>
    <button class="btn sm ghost" id="winFgUndo" type="button" hidden>Rückgängig</button></div>
@@ -629,7 +629,7 @@ footer a{color:#fff}
 
 <section id="ks" hidden><div class="wrap">
  <div class="crumb"><a href="#top">Startseite</a> / <a href="#warenkorb">Warenkorb</a> / <span>Kasse</span></div>
- <ol class="steps"><li class="ok"><a href="#warenkorb">Warenkorb</a></li><li class="on">Daten &amp; Zahlung</li><li>Bestätigung</li></ol>
+ <ol class="ksteps"><li class="ok"><a href="#warenkorb">Warenkorb</a></li><li class="on">Daten &amp; Zahlung</li><li>Bestätigung</li></ol>
  <div class="wkgrid">
   <form id="ksForm" novalidate>
    <fieldset class="kbox"><legend>1. Kontakt</legend>
@@ -686,7 +686,7 @@ footer a{color:#fff}
 </div></section>
 
 <section id="kd" hidden><div class="wrap kdone">
- <ol class="steps"><li class="ok">Warenkorb</li><li class="ok">Daten &amp; Zahlung</li><li class="on">Bestätigung</li></ol>
+ <ol class="ksteps"><li class="ok">Warenkorb</li><li class="ok">Daten &amp; Zahlung</li><li class="on">Bestätigung</li></ol>
  <h1 class="wkh">Vielen Dank!</h1>
  <p class="lead">Ihre Bestellung wurde in WhatsApp vorbereitet. Bitte senden Sie die Nachricht dort ab – wir melden uns schnell mit der Bestätigung und dem Termin.</p>
  <p><a class="btn pri" id="kdWa" href="#" target="_blank" rel="noopener">WhatsApp erneut öffnen</a> <a class="btn ghost2" href="#top">Zur Startseite</a></p>
@@ -1868,7 +1868,7 @@ async function loadImg(file, cb) {
  catch (e) { console.warn('HEIC', e); hint('Das HEIC-Foto konnte nicht geöffnet werden – bitte als JPG senden.'); }
 }
 $('#winUp').addEventListener('change', e => loadImg(e.target.files[0], im => setWindowImage(im)));
-$('#sfl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setLayout(+b.dataset.c, +b.dataset.r); renderStudio(); });
+// Fensteraufteilung wird automatisch erkannt (keine festen Vorlagen)
 $('#winEdit').addEventListener('click', () => { setEdit(!S.edit); renderStudio(); });
 $('#winReset').addEventListener('click', async () => { setEdit(false); await defaultWindow(); hint('Beispielfenster mit 2 Flügeln. Laden Sie Ihr eigenes Foto hoch – wir erkennen die Glasscheiben automatisch.'); renderStudio(); });
 $('#prUp').addEventListener('change', e => loadImg(e.target.files[0], im => { const n = S.panes.length; if (S.split && S.prT.length < 2) S.prT = [...Array(n).keys()]; S.pr = im; if (S.split) { S.ps = .8; } e.target.value = ''; updPrTargets(); renderStudio(); }));
