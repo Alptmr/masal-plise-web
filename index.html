@@ -758,13 +758,13 @@ const PRODUCTS = [
 // Produkt -> Beispielfenster
 const PSCENE = {'plissee': 'wohnzimmer', 'plissee-insektenschutz': 'balkontuer', 'wabenplissee': 'schlafzimmer', 'dachfenster-plissee': 'dachfenster', 'wintergarten-plissee': 'wintergarten'};
 // Stoffserien (Alp, 2026-12-14): [Name, Lichtschutz in %, Preis €/m², Mindestpreis je Plissee €, nur für Produkt]
-// Mindestpreise für MIRA, HIRA, Premium im Verhältnis 25/33 wie bei MASAL (gerundet). PP: kein %-Wert genannt.
-const LIGHT = [['MASAL', 50, 33, 25], ['MIRA', 70, 38, 29], ['HIRA', 80, 39, 30], ['CT Honeycomb', 100, 44, 30, 'wabenplissee'], ['Blackout', 100, 44, 30], ['Masal Premium', 65, 36, 27], ['PP Serie', 0, 33, 25]];
+// Mindestpreise für MIRA, HIRA, Premium im Verhältnis 25/33 wie bei MASAL (gerundet). % = Abdunkelung (Alp); Preise inkl. MwSt.
+const LIGHT = [['MASAL', 50, 33, 25], ['MIRA', 70, 38, 29], ['HIRA', 80, 39, 30], ['CT Honeycomb', 100, 44, 30, 'wabenplissee'], ['Blackout', 100, 44, 30], ['Masal Premium', 65, 36, 27], ['PP Serie', 50, 33, 25]];
 const serOp = i => (LIGHT[i] && LIGHT[i][1] || 50) / 100;
-const serName = i => LIGHT[i][0] + (LIGHT[i][1] ? ` (${LIGHT[i][1]} %)` : '');
+const serName = i => LIGHT[i][0] + (LIGHT[i][1] ? ` (${LIGHT[i][1]} % Abdunkelung)` : '');
 // welche Serien je Produkt: Wabenplissee nur Honeycomb, Insektenschutz keine, sonst alle außer Honeycomb; Studio alle
 const serFor = P => !P ? LIGHT.map((_, i) => i) : P[0] === 'plissee-insektenschutz' ? [] : LIGHT.map((L, i) => i).filter(i => P[0] === 'wabenplissee' ? LIGHT[i][4] === 'wabenplissee' : !LIGHT[i][4]);
-const serBtns = (list, cur) => list.map(i => `<button data-i="${i}" aria-pressed="${i === cur}">${LIGHT[i][0]}<small>${LIGHT[i][1] ? LIGHT[i][1] + ' % · ' : ''}${LIGHT[i][2]} €/m² · mind. ${LIGHT[i][3]} €</small></button>`).join('');
+const serBtns = (list, cur) => list.map(i => `<button data-i="${i}" aria-pressed="${i === cur}">${LIGHT[i][0]}<small>${LIGHT[i][1] ? LIGHT[i][1] + ' % Abdunkelung · ' : ''}${LIGHT[i][2]} €/m² · mind. ${LIGHT[i][3]} €</small></button>`).join('');
 // Preis je Plissee: Fläche × m²-Preis, mindestens Mindestpreis der Serie
 const serPrice = (i, wcm, hcm) => Math.max(wcm * hcm / 1e4 * LIGHT[i][2], LIGHT[i][3]);
 const MOUNT = [['Mit Schrauben','Verschraubt',0],['Klemmhalter','Ohne Bohrung',4]];
