@@ -775,6 +775,9 @@ function cordCol(i, fab) {
  return '#' + m.slice(1).map(h => Math.round(parseInt(h, 16) * .72).toString(16).padStart(2, '0')).join('');
 }
 const cordTxt = i => i ? CORDS[i][0] : 'passend zum Stoff (Masal wählt)';
+// Aufpreis Schienenfarbe (Alp): Weiß und Anthrazit ohne Aufpreis, alle anderen +8 € je Plissee
+const railFee = i => ['Weiß', 'Anthrazit'].includes(RAILS[i][0]) ? 0 : 8;
+const railTxt = i => RAILS[i][0] + (railFee(i) ? ` (+${railFee(i)} € je Plissee)` : '');
 const railSw = ([, c, wood]) => wood ? `background:repeating-linear-gradient(100deg,${c} 0 3px,#3a1c16 3px 5px,#5e3025 5px 9px)` : `background:${c}`;
 // Füllung der Schiene: Farbe oder generiertes Holzmuster
 function railFill(i) {
@@ -980,17 +983,17 @@ function animPrice(to) {
 const seg = (el, arr, key) => { el.innerHTML = arr.map(([a, b, x], i) => `<button data-i="${i}" aria-pressed="${st[key] === i}">${a}<small>${b}${x > 2 ? ' · +' + tl(x) + (key === 'm' ? ' je Plissee' : '') : x > 1 ? ' · ×' + x : ''}</small></button>`).join(''); };
 function calc() {
  const P = st.p, area = Math.max(st.w * st.h / 1e4, .5);
- const unit = area * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2];
+ const unit = area * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2] + railFee(st.r);
  const total = unit * st.q;
  animPrice(total);
  $('#punit').textContent = `${area.toFixed(2).replace('.', ',')} m² × ${st.q} Stück`;
  if (document.activeElement !== $('#pwn')) $('#pwn').value = fcm(st.w); if (document.activeElement !== $('#phn')) $('#phn').value = fcm(st.h); $('#pw').value = st.w; $('#ph').value = st.h;
- $('#prail').textContent = RAILS[st.r][0];
+ $('#prail').textContent = railTxt(st.r);
  $('#pdim').textContent = `${fcm(st.w)} × ${fcm(st.h)} cm`;
  $('#pcol').textContent = COLORS[st.c][0];
  $('#pq').textContent = st.q;
  scene3d.setDims(st.w, st.h); scene3d.setLight(st.l); scene3d.setRail(railFill(st.r)); scene3d.setCord(st.cd); $('#pcord').textContent = CORDS[st.cd][0]; scene3d.setColor(COLORS[st.c][1]);
- const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${fcm(st.w)} x ${fcm(st.h)} cm, ${st.q} Stück\nStofffarbe: ${COLORS[st.c][0]}\nSchienenfarbe: ${RAILS[st.r][0]}\nSchnurfarbe: ${cordTxt(st.cd)}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
+ const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${fcm(st.w)} x ${fcm(st.h)} cm, ${st.q} Stück\nStofffarbe: ${COLORS[st.c][0]}\nSchienenfarbe: ${railTxt(st.r)}\nSchnurfarbe: ${cordTxt(st.cd)}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
  $('#pbuy').href = waUrl(msg);
 }
 const TABS = [
@@ -1730,7 +1733,7 @@ function renderStudio() {
  const canv = anyMot() ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit && !S.fgMode) winCv.style.touchAction = canv;
  const n = panes.length;
  const druck = !parts.length ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ')}${S.split ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : parts.length > 1 ? ' (je Plissee eigenes Motiv)' : ''}, zusammen ${tl(prTotal)} (Motive sende ich separat)`;
- const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nMaße: ${dimsText()}\nStofffarbe: ${COLORS[S.c][0]}\nSchienenfarbe: ${RAILS[S.r][0]}\nSchnurfarbe: ${cordTxt(S.cd)}\nMontage: ${MOUNT[S.m][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
+ const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nMaße: ${dimsText()}\nStofffarbe: ${COLORS[S.c][0]}\nSchienenfarbe: ${railTxt(S.r)}\nSchnurfarbe: ${cordTxt(S.cd)}\nMontage: ${MOUNT[S.m][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
  $('#sOrder').href = waUrl(msg);
 }
 const paneCenter = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
@@ -1931,10 +1934,10 @@ $('#sdims').addEventListener('input', e => { const el = e.target.closest('input'
  S.dims[+el.dataset.i][k] = v; renderStudio(); });
 $('#sdims').addEventListener('change', e => { const el = e.target.closest('input'); if (!el || !el.value) return; el.value = S.dims[+el.dataset.i][el.dataset.k] = el.dataset.k === 'q' ? String(Math.max(1, Math.min(50, +el.value || 1))) : fcm(cmVal(el.value, lim(el.dataset.k, true))); renderStudio(); });
 $('#srails').innerHTML = RAILS.map((R, i) => `<button data-i="${i}" title="${R[0]}" aria-label="Schiene ${R[0]}" style="${railSw(R)}" aria-pressed="${i === S.r}"></button>`).join('');
-$('#srailN').textContent = RAILS[S.r][0];
+$('#srailN').textContent = railTxt(S.r);
 $('#scords').innerHTML = cordDots('#scords', S.cd); $('#scordN').textContent = CORDS[S.cd][0];
 $('#scords').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.cd = +b.dataset.i; $$('#scords button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#scordN').textContent = CORDS[S.cd][0]; renderStudio(); });
-$('#srails').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.r = +b.dataset.i; $$('#srails button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#srailN').textContent = RAILS[S.r][0]; renderStudio(); });
+$('#srails').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.r = +b.dataset.i; $$('#srails button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#srailN').textContent = railTxt(S.r); renderStudio(); });
 $('#scols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === S.c}"></button>`).join('');
 const studioColor = i => { S.c = i; $$('#scols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); renderStudio(); };
 $('#scols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) studioColor(+b.dataset.i); });
@@ -2016,18 +2019,18 @@ $('#wkList').addEventListener('click', e => {
  saveCart(); renderCart();
 });
 $('#padd').addEventListener('click', () => {
- const P = st.p, unit = Math.max(st.w * st.h / 1e4, .5) * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2];
+ const P = st.p, unit = Math.max(st.w * st.h / 1e4, .5) * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2] + railFee(st.r);
  addToCart({name: P[1], unit: Math.round(unit), q: st.q, n: 1, col: COLORS[st.c][1], img: snap($('#c3d')),
-  lines: [`Maße: ${fcm(st.w)} × ${fcm(st.h)} cm`, `Stofffarbe: ${COLORS[st.c][0]}`, `Schienenfarbe: ${RAILS[st.r][0]}`, `Schnurfarbe: ${cordTxt(st.cd)}`, `Licht: ${LIGHT[st.l][0]}`, `Montage: ${MOUNT[st.m][0]} · Bedienung: ${MECH[st.k][0]}`, `Druck: ${PRINT[st.b][0]}`]});
+  lines: [`Maße: ${fcm(st.w)} × ${fcm(st.h)} cm`, `Stofffarbe: ${COLORS[st.c][0]}`, `Schienenfarbe: ${railTxt(st.r)}`, `Schnurfarbe: ${cordTxt(st.cd)}`, `Licht: ${LIGHT[st.l][0]}`, `Montage: ${MOUNT[st.m][0]} · Bedienung: ${MECH[st.k][0]}`, `Druck: ${PRINT[st.b][0]}`]});
 });
 $('#sAdd').addEventListener('click', () => {
  const n = S.panes.length; if (!n) { hint('Bitte zuerst ein Fenster mit mindestens einem Plissee wählen.'); return; }
  const base = PRODUCTS[0][5] * LIGHT[S.l][2], parts = printParts(), pp = parts.reduce((a, p) => a + printPrice(p[1]), 0);
  const ok = S.dims.length === n && S.dims.every(d => d && cmNum(d.w) >= 30 && cmNum(d.h) >= 30);
  const nq = S.dims.reduce((a, d) => a + (+(d && d.q) || 1), 0);
- const unit = ok ? Math.round(MOUNT[S.m][2] * nq + S.dims.reduce((a, d) => a + Math.max(cmNum(d.w) * cmNum(d.h) / 1e4, .5) * base * (+d.q || 1), 0) + pp) : null;
+ const unit = ok ? Math.round((MOUNT[S.m][2] + railFee(S.r)) * nq + S.dims.reduce((a, d) => a + Math.max(cmNum(d.w) * cmNum(d.h) / 1e4, .5) * base * (+d.q || 1), 0) + pp) : null;
   addToCart({name: `Plissee nach Ihrem Entwurf (${nq} ${nq === 1 ? 'Plissee' : 'Plissees'})`, unit, n: nq, col: COLORS[S.c][1], img: snap(winCv),
-  lines: [`Fenster: ${layoutName()}`, `Maße: ${dimsText()}`, `Stofffarbe: ${COLORS[S.c][0]}`, `Schienenfarbe: ${RAILS[S.r][0]}`, `Schnurfarbe: ${cordTxt(S.cd)}`, `Montage: ${MOUNT[S.m][0]}${MOUNT[S.m][2] ? ' (+' + tl(MOUNT[S.m][2]) + ' je Plissee)' : ''}`, `Licht: ${LIGHT[S.l][0]}`, `Druck: ${parts.length ? parts.map(p => paneName(p[0])).join(', ') + (S.split ? ' (aufgeteilt)' : '') + ' – Motiv separat senden' : 'Nein'}`]});
+  lines: [`Fenster: ${layoutName()}`, `Maße: ${dimsText()}`, `Stofffarbe: ${COLORS[S.c][0]}`, `Schienenfarbe: ${railTxt(S.r)}`, `Schnurfarbe: ${cordTxt(S.cd)}`, `Montage: ${MOUNT[S.m][0]}${MOUNT[S.m][2] ? ' (+' + tl(MOUNT[S.m][2]) + ' je Plissee)' : ''}`, `Licht: ${LIGHT[S.l][0]}`, `Druck: ${parts.length ? parts.map(p => paneName(p[0])).join(', ') + (S.split ? ' (aufgeteilt)' : '') + ' – Motiv separat senden' : 'Nein'}`]});
  if (!ok) hint('Im Warenkorb. Tragen Sie unter „Ihre Maße“ alle Breiten und Höhen ein, dann berechnen wir den Preis.');
 });
 updCartBadge();
