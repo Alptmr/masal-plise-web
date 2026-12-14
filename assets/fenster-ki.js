@@ -216,18 +216,50 @@
    const A = q[s], B = q[(s + 1) % 4], dx = B[0] - A[0], dy = B[1] - A[1], ln = Math.hypot(dx, dy) || 1; let n = [dy / ln, -dx / ln];
    if (((A[0] + B[0]) / 2 - cx) * n[0] + ((A[1] + B[1]) / 2 - cy) * n[1] < 0) n = [-n[0], -n[1]];
    const po = [], pi = [];
-   for (let k = 0; k < 30; k++) { const t = .1 + .8 * k / 29, x = A[0] + dx * t, y = A[1] + dy * t; for (const o of [3, 5, 7]) po.push(px(x + n[0] * o, y + n[1] * o)); for (const o of [4, 7, 10]) pi.push(px(x - n[0] * o, y - n[1] * o)); }
+   for (let k = 0; k < 30; k++) { const t = .1 + .8 * k / 29, x = A[0] + dx * t, y = A[1] + dy * t; for (const o of [3, 5, 7]) po.push(px(x + n[0] * o * I.u, y + n[1] * o * I.u)); for (const o of [4, 7, 10]) pi.push(px(x - n[0] * o * I.u, y - n[1] * o * I.u)); }
    const med = j => { const a = po.map(p => p[j]).sort((p, q) => p - q); return a[a.length >> 1]; }, m = [med(0), med(1), med(2)];
    us += po.filter(p => Math.max(Math.abs(p[0] - m[0]), Math.abs(p[1] - m[1]), Math.abs(p[2] - m[2])) < 28).length / po.length;
    const mi = [0, 1, 2].map(j => pi.reduce((s, p) => s + p[j], 0) / pi.length); ds += Math.max(...mi.map((v, j) => Math.abs(v - m[j])));
   }
   const mask = qmask(q, W, H); let g = 0, a = 0; for (const i of mask) { g += K[i]; a++; }
   const gf = a ? g / a : 0;
-  // durchgehende Kante im Inneren (Sprosse/Rahmen quer durch) -> wahrscheinlich mehrere Scheiben
-  const at = (u, v) => { const x = (1 - v) * ((1 - u) * q[0][0] + u * q[1][0]) + v * ((1 - u) * q[3][0] + u * q[2][0]), y = (1 - v) * ((1 - u) * q[0][1] + u * q[1][1]) + v * ((1 - u) * q[3][1] + u * q[2][1]); const xi = Math.min(W - 1, Math.max(0, Math.round(x))), yi = Math.min(H - 1, Math.max(0, Math.round(y))); return I.Ed[yi * W + xi]; };
-  let bar = 0;
-  for (let t = .1; t <= .9; t += 1 / 80) { let su = 0, sv = 0; for (let k = 0; k < 40; k++) { const o = .04 + .92 * k / 39; su += at(t, o); sv += at(o, t); } bar = Math.max(bar, su / 40, sv / 40); }
   return {q, sc: us / 4 * Math.min(1, ds / 4 / 25) * gf, gf, mask: new Set(mask), a};
+ }
+ // Kandidaten aus Rahmenfarbe: Rahmen einfarbig maskieren, Löcher darin = Scheiben (exakt, auch schräg)
+ function frameHoles(cv, I) {
+  const {W, H, K, rgb, O} = I, N = W * H;
+  let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let i = 0; i < N; i++) if (K[i]) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return [];
+  const mg = Math.floor(Math.min(W, H) * .04); x0 = Math.max(0, x0 - mg); y0 = Math.max(0, y0 - mg); x1 = Math.min(W, x1 + mg + 1); y1 = Math.min(H, y1 + mg + 1);
+  // Lab
+  const m = new cv.Mat(H, W, cv.CV_8UC3); m.data.set(rgb); const lab = new cv.Mat(); cv.cvtColor(m, lab, cv.COLOR_RGB2Lab); const L = new Float32Array(lab.data); m.delete(); lab.delete();
+  // Farbmodi glatter Nicht-Außen-Pixel nahe Glas
+  const hist = new Map();
+  for (let y = y0 + 1; y < y1 - 1; y += 2) for (let x = x0 + 1; x < x1 - 1; x += 2) {
+   const i = y * W + x; if (O[i]) continue; const gx = Math.abs(L[(i + 1) * 3] - L[(i - 1) * 3]), gy = Math.abs(L[(i + W) * 3] - L[(i - W) * 3]); if (gx + gy > 20) continue;
+   const k = ((L[i * 3] / 12) | 0) * 10000 + ((L[i * 3 + 1] / 12) | 0) * 100 + ((L[i * 3 + 2] / 12) | 0); const e = hist.get(k) || [0, 0, 0, 0]; e[0]++; e[1] += L[i * 3]; e[2] += L[i * 3 + 1]; e[3] += L[i * 3 + 2]; hist.set(k, e);
+  }
+  // nur dunkle Rahmen (Anthrazit/Schwarz): bei weißen Rahmen ist heller Himmel nicht unterscheidbar
+  const modes = [...hist.values()].sort((a, b) => b[0] - a[0]).slice(0, 3).map(e => [e[1] / e[0], e[2] / e[0], e[3] / e[0]]).filter(c => c[0] < 115);
+  const out = [], RA = (x1 - x0) * (y1 - y0);
+  for (const fc of modes) for (const T of [16, 24]) {
+   const free = new cv.Mat(H, W, cv.CV_8UC1, new cv.Scalar(0)), fd = free.data;
+   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * W + x, d = Math.hypot(L[i * 3] - fc[0], L[i * 3 + 1] - fc[1], L[i * 3 + 2] - fc[2]); fd[i] = (d < T && !O[i]) ? 0 : 1; }
+   const k5 = cv.Mat.ones(5, 5, cv.CV_8U); cv.morphologyEx(free, free, cv.MORPH_OPEN, k5); k5.delete();
+   const F = new Uint8Array(free.data); free.delete();
+   const lb = new Int32Array(N), st = new Int32Array(N); let n = 0;
+   for (let s0 = 0; s0 < N; s0++) {
+    if (!F[s0] || lb[s0]) continue; n++; let sp = 0; st[sp++] = s0; lb[s0] = n; let a = 0, g = 0, edge = false, mn = 1e9, mxs = -1e9, mxd = -1e9, mnd = 1e9, tl, tr, br, bl;
+    while (sp) { const p = st[--sp], x = p % W, y = (p / W) | 0; a++; g += K[p];
+     if ((x <= x0 && x0 > 0) || (y <= y0 && y0 > 0) || (x >= x1 - 1 && x1 < W) || (y >= y1 - 1 && y1 < H)) edge = true;
+     const s = x + y, df = x - y; if (s < mn) { mn = s; tl = [x, y]; } if (s > mxs) { mxs = s; br = [x, y]; } if (df > mxd) { mxd = df; tr = [x, y]; } if (df < mnd) { mnd = df; bl = [x, y]; }
+     for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < N && F[q] && !lb[q]) { lb[q] = n; st[sp++] = q; } }
+    if (edge || a < RA * .015 || g < .5 * a) continue;
+    const Q = [tl, tr, br, bl]; if (!convex(Q)) continue; const fill = a / area(Q); if (fill < .9 || fill > 1.12) continue;
+    Q.fill = fill; out.push(Q);
+   }
+  }
+  return out;
  }
  function qmask(q, W, H) {
   const xs = q.map(p => p[0]), ys = q.map(p => p[1]), x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(W - 1, Math.ceil(Math.max(...xs))), y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(H - 1, Math.ceil(Math.max(...ys)));
@@ -247,7 +279,9 @@
    keep.push(c);
   }
   const dims = q => { const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return [(d(q[0], q[1]) + d(q[3], q[2])) / 2, (d(q[0], q[3]) + d(q[1], q[2])) / 2]; };
-  keep = keep.filter(c => { const [w, h] = dims(c.q); return Math.min(w, h) / Math.max(w, h) > .12; });
+  const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), adiff = (x, y) => { let d = Math.abs(x - y) % Math.PI; return Math.min(d, Math.PI - d); };
+  const regular = q => adiff(ang(q[0], q[1]), ang(q[3], q[2])) < .22 && adiff(ang(q[0], q[3]), ang(q[1], q[2])) < .26;
+  keep = keep.filter(c => { const [w, h] = dims(c.q); return Math.min(w, h) / Math.max(w, h) > .12 && regular(c.q); });
   const sel = [];
   for (const c of keep.sort((p, q) => q.sc * q.a ** .3 - p.sc * p.a ** .3)) if (sel.every(o => inter(c.mask, o.mask) < .15 * Math.min(c.a, o.a))) sel.push(c);
   if (!sel.length) return sel;
@@ -256,7 +290,12 @@
  }
  // Hauptfunktion: liefert Scheiben (Vierecke im Koordinatensystem von src) oder null
  async function detect(cv, src, extra) {
-  const k = Math.min(1, 640 / Math.max(src.width, src.height)), W = Math.round(src.width * k), H = Math.round(src.height * k);
+  let best = null;
+  for (const md of [640, 900]) { const r = await detectAt(cv, src, extra, md); if (r && (!best || r.q > best.q)) best = r; }
+  return best ? best.panes : null;
+ }
+ async function detectAt(cv, src, extra, md) {
+  const k = Math.min(1, md / Math.max(src.width, src.height)), W = Math.round(src.width * k), H = Math.round(src.height * k);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(src, 0, 0, W, H);
   const px = g.getImageData(0, 0, W, H).data, s = await segment(px, W, H), K = glassMask(s, W, H);
   if (!K.some(v => v)) return null;
@@ -267,18 +306,17 @@
   cv.cvtColor(m, gr, cv.COLOR_RGBA2GRAY); cv.GaussianBlur(gr, gr, new cv.Size(5, 5), 0); cv.Canny(gr, ed, 40, 110);
   cv.HoughLinesP(ed, ln, 1, Math.PI / 360, 30, Math.min(H, W) * .05, 5);
   const segs = []; for (let i = 0; i < ln.rows; i++) segs.push(Array.from(ln.data32S.slice(i * 4, i * 4 + 4)));
-  const e2 = new cv.Mat(), gr2 = new cv.Mat(); cv.cvtColor(m, gr2, cv.COLOR_RGBA2GRAY); cv.GaussianBlur(gr2, gr2, new cv.Size(3, 3), 0); cv.Canny(gr2, e2, 30, 90);
-  const kk = cv.Mat.ones(3, 3, cv.CV_8U); cv.dilate(e2, e2, kk); const Ed = new Uint8Array(e2.data).map(v => v ? 1 : 0); e2.delete(); gr2.delete(); kk.delete();
   m.delete(); gr.delete(); ed.delete(); ln.delete();
-  const I = {W, H, K, rgb, O, segs, Ed}, cands = [];
+  const I = {W, H, K, rgb, O, segs, u: Math.max(W, H) / 640}, cands = [];
   for (const exp of [1.04, 1.1, 1.18]) for (const q of runOnce(cv, I, exp, [.4, .5, .6])) cands.push(score(I, q));
+  for (const q of frameHoles(cv, I)) { const c = score(I, q); if (q.fill > .95) c.sc *= 1.3; cands.push(c); }
   for (const q of extra || []) cands.push(score(I, q.map(([x, y]) => [x * k, y * k])));
   const sel = select(cands.filter(c => c.gf >= .5 && c.sc >= .2));
   if (!sel.length) return null;
   // Lesereihenfolge: Zeilen von oben, dann links nach rechts
   const ctr = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
   sel.sort((a, b) => { const A = ctr(a.q), B = ctr(b.q), hh = Math.min(...a.q.map(p => p[1])) - Math.max(...a.q.map(p => p[1])); return Math.abs(A[1] - B[1]) < Math.abs(hh) * .5 ? A[0] - B[0] : A[1] - B[1]; });
-  return sel.map(c => c.q.map(([x, y]) => [x / k, y / k]));
+  return {q: sel.reduce((t, c) => t + c.sc * c.a, 0) / (W * H), panes: sel.map(c => c.q.map(([x, y]) => [x / k, y / k]))};
  }
  window.FensterKI = {detect, warm: () => session().catch(() => null)};
 })();
