@@ -758,7 +758,20 @@ const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Kl
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
 // Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
 const printPrice = ps => Math.round((60 + 40 * Math.min(1, Math.max(0, (ps - .1) / .9))) / 5) * 5;
-const RAILS = [['Weiß', '#f3f3f1'], ['Silber', '#b9bcbf'], ['Anthrazit', '#3b3e42'], ['Schwarz', '#1c1c1e'], ['Braun', '#5b4636']];
+// Schienenfarben laut Masal-Sortiment (Mahagoni Eiche mit Holzmaserung)
+const RAILS = [['Weiß', '#f3f3f1'], ['Silber', '#c3c7ca'], ['Anthrazit', '#3a3f44'], ['Schwarz', '#1b1b1d'], ['Braun', '#4a3326'], ['Mahagoni Eiche', '#4d271f', 1], ['Beige', '#cdb88e']];
+const railSw = ([, c, wood]) => wood ? `background:repeating-linear-gradient(100deg,${c} 0 3px,#3a1c16 3px 5px,#5e3025 5px 9px)` : `background:${c}`;
+// Füllung der Schiene: Farbe oder generiertes Holzmuster
+function railFill(i) {
+ const [, c, wood] = RAILS[i] || RAILS[0]; if (!wood) return c;
+ if (!railFill.p) {
+  const t = document.createElement('canvas'); t.width = 240; t.height = 24; const g = t.getContext('2d');
+  g.fillStyle = c; g.fillRect(0, 0, 240, 24); let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 26; k++) { const y = r() * 24, a = .08 + r() * .2; g.strokeStyle = r() < .5 ? `rgba(40,12,8,${a})` : `rgba(140,70,50,${a})`; g.lineWidth = .5 + r() * 1.4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 240; x += 20) g.lineTo(x, y + Math.sin(x * .03 + k) * 1.6); g.stroke(); }
+  railFill.p = document.createElement('canvas').getContext('2d').createPattern(t, 'repeat');
+ }
+ return railFill.p;
+}
 const MECH = [['Griff','Manuell',0],['Kette','Für große Fenster',19]];
 const FEATS = [
  ['Jedes Maß','Maßanfertigung für quadratische, rechteckige, schräge oder dreieckige Fenster.','<rect class="m" x="10" y="12" width="36" height="32" rx="2"/><path class="a" d="M8 50h40M8 47v6M48 47v6"/>'],
@@ -960,7 +973,7 @@ function calc() {
  $('#pdim').textContent = `${st.w} × ${st.h} cm`;
  $('#pcol').textContent = COLORS[st.c][0];
  $('#pq').textContent = st.q;
- scene3d.setDims(st.w, st.h); scene3d.setLight(st.l); scene3d.setRail(RAILS[st.r][1]); scene3d.setColor(COLORS[st.c][1]);
+ scene3d.setDims(st.w, st.h); scene3d.setLight(st.l); scene3d.setRail(railFill(st.r)); scene3d.setColor(COLORS[st.c][1]);
  const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${st.w} x ${st.h} cm, ${st.q} Stück\nStofffarbe: ${COLORS[st.c][0]}\nSchienenfarbe: ${RAILS[st.r][0]}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
  $('#pbuy').href = waUrl(msg);
 }
@@ -981,7 +994,7 @@ function openProduct(slug) {
  $('#pcrumb').textContent = P[1]; $('#ptag').textContent = P[2]; $('#pname').textContent = P[1]; $('#pdesc').textContent = P[3];
  $('#pw').value = st.w; $('#ph').value = st.h;
  $('#pcols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === st.c}"></button>`).join('');
- $('#prails').innerHTML = RAILS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="Schiene ${n}" style="background:${c}" aria-pressed="${i === st.r}"></button>`).join('');
+ $('#prails').innerHTML = RAILS.map((R, i) => `<button data-i="${i}" title="${R[0]}" aria-label="Schiene ${R[0]}" style="${railSw(R)}" aria-pressed="${i === st.r}"></button>`).join('');
  seg($('#plight'), LIGHT, 'l'); seg($('#pmount'), MOUNT, 'm'); seg($('#pmech'), MECH, 'k'); seg($('#pprint'), PRINT, 'b'); $$('#pprint small')[1].textContent = 'ab 60 €, max. 100 €';
  $('#rel').innerHTML = PRODUCTS.filter(p => p !== P).slice(0, 3).map(card).join('');
  watch($('#rel')); fillThumbs();
@@ -1675,7 +1688,7 @@ function renderStudio() {
   fx.restore();
  }
  const multi = panes.length > 1, fs = Math.max(16, winCv.width / 34);
- paintBlinds(wx, S.win, panes, {drop: S.drop, col: COLORS[S.c][1], l: S.l, frame: S.frame, rail: RAILS[S.r][1], fg: S.fg,
+ paintBlinds(wx, S.win, panes, {drop: S.drop, col: COLORS[S.c][1], l: S.l, frame: S.frame, rail: railFill(S.r), fg: S.fg,
   deco: i => motOf(i) ? prDeco(prRegion(i), false, motOf(i)) : null,
   after: (i, pq, fq) => {
    const cx = (pq[0][0] + pq[1][0]) / 2, cy = (pq[0][1] + pq[1][1]) / 2 + fs * 1.4;
@@ -1888,7 +1901,7 @@ function renderDims() {
 const dimsText = () => S.dims.map((d, i) => d && (d.w || d.h) ? `${paneName(i)} ${d.w || '?'} x ${d.h || '?'} cm, ${d.q || 1} Stück` : null).filter(Boolean).join(', ') || 'noch nicht angegeben';
 $('#sdims').addEventListener('input', e => { const el = e.target.closest('input'); if (!el) return; S.dims[+el.dataset.i][el.dataset.k] = el.value.replace(/[^0-9]/g, '').slice(0, 3); renderStudio(); });
 $('#sdims').addEventListener('change', e => { const el = e.target.closest('input'); if (!el || !el.value) return; el.value = S.dims[+el.dataset.i][el.dataset.k] = el.dataset.k === 'q' ? String(Math.max(1, Math.min(50, +el.value || 1))) : String(cmVal(el.value)); renderStudio(); });
-$('#srails').innerHTML = RAILS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="Schiene ${n}" style="background:${c}" aria-pressed="${i === S.r}"></button>`).join('');
+$('#srails').innerHTML = RAILS.map((R, i) => `<button data-i="${i}" title="${R[0]}" aria-label="Schiene ${R[0]}" style="${railSw(R)}" aria-pressed="${i === S.r}"></button>`).join('');
 $('#srailN').textContent = RAILS[S.r][0];
 $('#srails').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.r = +b.dataset.i; $$('#srails button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#srailN').textContent = RAILS[S.r][0]; renderStudio(); });
 $('#scols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === S.c}"></button>`).join('');
