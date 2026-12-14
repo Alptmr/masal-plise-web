@@ -1377,9 +1377,9 @@ function detectWindow(src) {
 
 // Fensterscheiben-Erkennung mit OpenCV.js: geschlossene Vierecke (Scheiben) finden und als Gruppe zurückgeben
 let cvReady = null;
-let kiReady = null;
+let kiReady = null; const KI_VER = '4';
 function loadKI() {
- if (!kiReady) kiReady = new Promise((res, rej) => { if (window.FensterKI) return res(); const s = document.createElement('script'); s.src = 'assets/fenster-ki.js'; s.onload = () => res(); s.onerror = e => { kiReady = null; rej(e); }; document.head.appendChild(s); });
+ if (!kiReady) kiReady = new Promise((res, rej) => { if (window.FensterKI) return res(); const s = document.createElement('script'); s.src = 'assets/fenster-ki.js?v=' + KI_VER; s.onload = () => res(); s.onerror = e => { kiReady = null; rej(e); }; document.head.appendChild(s); });
  return kiReady;
 }
 function loadCV(src) {
