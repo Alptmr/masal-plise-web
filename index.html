@@ -527,6 +527,7 @@ footer a{color:#fff}
    <div class="cdots" id="scols"></div>
    <div class="seg" id="slight" style="margin-top:12px"></div>
    <div style="margin-top:16px"><b style="font-size:15px">Schienenfarbe: <span id="srailN"></span></b><div class="cdots rdots" id="srails" style="margin-top:8px"></div></div>
+   <div style="margin-top:16px"><b style="font-size:15px">Montage</b><div class="seg" id="smount" style="margin-top:8px"></div></div>
    <div class="shead" style="margin-top:22px"><b>3. Druck (optional)</b>
     <label class="btn sm"><input type="file" id="prUp" accept="image/*,.heic,.heif" hidden><span id="prUpT">Logo / Foto hinzufügen</span></label>
     <button class="btn sm ghost" id="prDel" type="button" hidden>Entfernen</button></div>
@@ -755,7 +756,7 @@ const PRODUCTS = [
 // Produkt -> Beispielfenster
 const PSCENE = {'plissee': 'wohnzimmer', 'plissee-insektenschutz': 'balkontuer', 'wabenplissee': 'schlafzimmer', 'dachfenster-plissee': 'dachfenster', 'wintergarten-plissee': 'wintergarten'};
 const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','100 % blickdicht · Blackout',1.35]];
-const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Klemmträger','Ohne Bohren',12]];
+const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Klemmhalter','Ohne Bohrung',4]];
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
 // Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
 const printPrice = ps => Math.round((60 + 40 * Math.min(1, Math.max(0, (ps - .1) / .9))) / 5) * 5;
@@ -962,7 +963,7 @@ function animPrice(to) {
  const f = now => { const k = Math.min(1, (now - t0) / 500), e = 1 - (1 - k) ** 3; shown = from + (to - from) * e; el.textContent = tl(shown); if (k < 1) requestAnimationFrame(f); };
  requestAnimationFrame(f);
 }
-const seg = (el, arr, key) => { el.innerHTML = arr.map(([a, b, x], i) => `<button data-i="${i}" aria-pressed="${st[key] === i}">${a}<small>${b}${x > 2 ? ' · +' + tl(x) : x > 1 ? ' · ×' + x : ''}</small></button>`).join(''); };
+const seg = (el, arr, key) => { el.innerHTML = arr.map(([a, b, x], i) => `<button data-i="${i}" aria-pressed="${st[key] === i}">${a}<small>${b}${x > 2 ? ' · +' + tl(x) + (key === 'm' ? ' je Plissee' : '') : x > 1 ? ' · ×' + x : ''}</small></button>`).join(''); };
 function calc() {
  const P = st.p, area = Math.max(st.w * st.h / 1e4, .5);
  const unit = area * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2];
@@ -1024,7 +1025,7 @@ $('#qp').addEventListener('click', () => { st.q = Math.min(50, st.q + 1); calc()
 $('#tl').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { tab = +b.dataset.i; drawTabs(); } });
 
 // ---------- Am eigenen Fenster testen ----------
-const S = {c: 0, r: 0, dims: [], l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', edit: false, photo: false, prT: [0], split: false, mot: [], spm: null, act: 0, ps0: .45};
+const S = {c: 0, r: 0, dims: [], m: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', edit: false, photo: false, prT: [0], split: false, mot: [], spm: null, act: 0, ps0: .45};
 // Druckmotive: je Flügel ein eigenes (S.mot[i]) oder eines über mehrere Flügel aufgeteilt (S.spm über S.prT).
 // S.pr / S.px / S.py / S.ps zeigen immer auf das gerade bearbeitete Motiv.
 const curM = () => S.split ? S.spm : S.mot[S.act];
@@ -1712,7 +1713,7 @@ function renderStudio() {
  const canv = anyMot() ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit && !S.fgMode) winCv.style.touchAction = canv;
  const n = panes.length;
  const druck = !parts.length ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ')}${S.split ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : parts.length > 1 ? ' (je Plissee eigenes Motiv)' : ''}, zusammen ${tl(prTotal)} (Motive sende ich separat)`;
- const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nMaße: ${dimsText()}\nStofffarbe: ${COLORS[S.c][0]}\nSchienenfarbe: ${RAILS[S.r][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
+ const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nMaße: ${dimsText()}\nStofffarbe: ${COLORS[S.c][0]}\nSchienenfarbe: ${RAILS[S.r][0]}\nMontage: ${MOUNT[S.m][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
  $('#sOrder').href = waUrl(msg);
 }
 const paneCenter = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
@@ -1919,6 +1920,8 @@ $('#scols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="
 const studioColor = i => { S.c = i; $$('#scols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); renderStudio(); };
 $('#scols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) studioColor(+b.dataset.i); });
 $('#slight').innerHTML = LIGHT.map(([a, b], i) => `<button data-i="${i}" aria-pressed="${i === S.l}">${a}<small>${b}</small></button>`).join('');
+$('#smount').innerHTML = MOUNT.map(([a, b, x], i) => `<button data-i="${i}" aria-pressed="${i === S.m}">${a}<small>${b}${x ? ' · +' + tl(x) + ' je Plissee' : ''}</small></button>`).join('');
+$('#smount').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.m = +b.dataset.i; $$('#smount button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 $('#slight').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.l = +b.dataset.i; $$('#slight button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderStudio(); });
 setEdit(false); defaultWindow().then(renderStudio);
 $('#ptry').addEventListener('click', () => { studioColor(st.c); S.l = st.l; $$('#slight button').forEach((x, i) => x.setAttribute('aria-pressed', i === S.l)); renderStudio(); });
@@ -2002,10 +2005,10 @@ $('#sAdd').addEventListener('click', () => {
  const n = S.panes.length; if (!n) { hint('Bitte zuerst ein Fenster mit mindestens einem Plissee wählen.'); return; }
  const base = PRODUCTS[0][5] * LIGHT[S.l][2], parts = printParts(), pp = parts.reduce((a, p) => a + printPrice(p[1]), 0);
  const ok = S.dims.length === n && S.dims.every(d => d && cmNum(d.w) >= 30 && cmNum(d.h) >= 30);
- const unit = ok ? Math.round(S.dims.reduce((a, d) => a + Math.max(cmNum(d.w) * cmNum(d.h) / 1e4, .5) * base * (+d.q || 1), 0) + pp) : null;
  const nq = S.dims.reduce((a, d) => a + (+(d && d.q) || 1), 0);
- addToCart({name: `Plissee nach Ihrem Entwurf (${nq} ${nq === 1 ? 'Plissee' : 'Plissees'})`, unit, n: nq, col: COLORS[S.c][1], img: snap(winCv),
-  lines: [`Fenster: ${layoutName()}`, `Maße: ${dimsText()}`, `Stofffarbe: ${COLORS[S.c][0]}`, `Schienenfarbe: ${RAILS[S.r][0]}`, `Licht: ${LIGHT[S.l][0]}`, `Druck: ${parts.length ? parts.map(p => paneName(p[0])).join(', ') + (S.split ? ' (aufgeteilt)' : '') + ' – Motiv separat senden' : 'Nein'}`]});
+ const unit = ok ? Math.round(MOUNT[S.m][2] * nq + S.dims.reduce((a, d) => a + Math.max(cmNum(d.w) * cmNum(d.h) / 1e4, .5) * base * (+d.q || 1), 0) + pp) : null;
+  addToCart({name: `Plissee nach Ihrem Entwurf (${nq} ${nq === 1 ? 'Plissee' : 'Plissees'})`, unit, n: nq, col: COLORS[S.c][1], img: snap(winCv),
+  lines: [`Fenster: ${layoutName()}`, `Maße: ${dimsText()}`, `Stofffarbe: ${COLORS[S.c][0]}`, `Schienenfarbe: ${RAILS[S.r][0]}`, `Montage: ${MOUNT[S.m][0]}${MOUNT[S.m][2] ? ' (+' + tl(MOUNT[S.m][2]) + ' je Plissee)' : ''}`, `Licht: ${LIGHT[S.l][0]}`, `Druck: ${parts.length ? parts.map(p => paneName(p[0])).join(', ') + (S.split ? ' (aufgeteilt)' : '') + ' – Motiv separat senden' : 'Nein'}`]});
  if (!ok) hint('Im Warenkorb. Tragen Sie unter „Ihre Maße“ alle Breiten und Höhen ein, dann berechnen wir den Preis.');
 });
 updCartBadge();
