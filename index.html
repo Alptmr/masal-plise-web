@@ -784,8 +784,8 @@ function cordCol(i, fab) {
  return '#' + m.slice(1).map(h => Math.round(parseInt(h, 16) * .72).toString(16).padStart(2, '0')).join('');
 }
 const cordTxt = i => i ? CORDS[i][0] : 'passend zum Stoff (Masal wählt)';
-// Aufpreis Schienenfarbe (Alp): Weiß und Anthrazit ohne Aufpreis, alle anderen +8 € je Plissee
-const railFee = i => ['Weiß', 'Anthrazit'].includes(RAILS[i][0]) ? 0 : RAILS[i][0] === 'Silber' ? 4 : 8; // Silber (Alu): 4 € (Alp)
+// Aufpreis Schienenfarbe (Alp): Weiß und Anthrazit ohne Aufpreis, alle anderen +4 € je Plissee
+const railFee = i => ['Weiß', 'Anthrazit'].includes(RAILS[i][0]) ? 0 : 4; // alle anderen Farben +4 € (Alp)
 const railTxt = i => RAILS[i][0] + (railFee(i) ? ` (+${railFee(i)} € je Plissee)` : '');
 const railSw = ([, c, wood]) => wood ? `background:repeating-linear-gradient(100deg,${c} 0 3px,#3a1c16 3px 5px,#5e3025 5px 9px)` : `background:${c}`;
 // Füllung der Schiene: Farbe oder generiertes Holzmuster
