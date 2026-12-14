@@ -183,12 +183,70 @@
  }
  const area = q => Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % 4]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2;
  const convex = q => { let sg = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4], z = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(z) < 1e-6) return false; const s = Math.sign(z); if (sg && s !== sg) return false; sg = s; } return true; };
+ // Fluchtpunkte der Rahmenstreben -> Entzerrung, die Sprossen exakt waagrecht/senkrecht macht
+ function eig3min(M) { // kleinster Eigenvektor einer symmetrischen 3×3-Matrix (Jacobi)
+  const A = M.map(r => r.slice()), V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let it = 0; it < 50; it++) {
+   let p = 0, q = 1; for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) if (Math.abs(A[i][j]) > Math.abs(A[p][q])) { p = i; q = j; }
+   if (Math.abs(A[p][q]) < 1e-12) break;
+   const th = .5 * Math.atan2(2 * A[p][q], A[q][q] - A[p][p]), c = Math.cos(th), s = Math.sin(th);
+   for (let k = 0; k < 3; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b; }
+   for (let k = 0; k < 3; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b; }
+   for (let k = 0; k < 3; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - s * b; V[k][q] = s * a + c * b; }
+  }
+  let m = 0; for (let i = 1; i < 3; i++) if (A[i][i] < A[m][m]) m = i; return [V[0][m], V[1][m], V[2][m]];
+ }
+ const inv3 = m => { const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, D = -(b * i - c * h), E = a * i - c * g, F = -(a * h - b * g), G = b * f - c * e, Hh = -(a * f - c * d), Ii = a * e - b * d, det = a * A + b * B + c * C; return [A / det, D / det, G / det, B / det, E / det, Hh / det, C / det, F / det, Ii / det]; };
+ function vpSetup(I) {
+  const {W, H, K, segs} = I; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let i = 0; i < W * H; i++) if (K[i]) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return null;
+  const mx = (x1 - x0) * .08, my = (y1 - y0) * .08, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sc = Math.max(x1 - x0, y1 - y0) / 2;
+  const S = new Int32Array((W + 1) * (H + 1)); for (let y = 0; y < H; y++) { let r = 0; for (let x = 0; x < W; x++) { r += K[y * W + x]; S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + r; } }
+  const near = (x, y) => { const R = Math.max(4, Math.round(Math.min(W, H) * .02)), a = Math.max(0, Math.round(x) - R), b = Math.max(0, Math.round(y) - R), c = Math.min(W, Math.round(x) + R), d = Math.min(H, Math.round(y) + R); if (c <= a || d <= b) return false; const n = S[d * (W + 1) + c] - S[b * (W + 1) + c] - S[d * (W + 1) + a] + S[b * (W + 1) + a]; return n > .15 * (c - a) * (d - b); };
+  const vs = [], hs = [];
+  for (const [ax, ay, bx, by] of segs) {
+   if (!near((ax + bx) / 2, (ay + by) / 2) || !near(ax * .8 + bx * .2, ay * .8 + by * .2) || !near(ax * .2 + bx * .8, ay * .2 + by * .8)) continue;
+   if (Math.min(ax, bx) < x0 - mx || Math.max(ax, bx) > x1 + mx || Math.min(ay, by) < y0 - my || Math.max(ay, by) > y1 + my) continue;
+   const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy), a = Math.abs(Math.atan2(dy, dx));
+   const p = [(ax - cx) / sc, (ay - cy) / sc, 1], q = [(bx - cx) / sc, (by - cy) / sc, 1];
+   const l = [p[1] - q[1], q[0] - p[0], p[0] * q[1] - p[1] * q[0]], n = Math.hypot(l[0], l[1]); const L = [l[0] / n, l[1] / n, l[2] / n, len];
+   if (Math.abs(a - Math.PI / 2) < .25) vs.push(L); else if (a < .32 || a > Math.PI - .32) hs.push(L);
+  }
+  const vp = Ls => { if (Ls.length < 3) return null; let use = Ls, v;
+   for (let it = 0; it < 3; it++) { const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (const l of use) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M[i][j] += l[3] * l[i] * l[j]; v = eig3min(M);
+    const res = use.map(l => Math.abs(l[0] * v[0] + l[1] * v[1] + l[2] * v[2]) / Math.hypot(v[0], v[1], v[2] * 1)); const sorted = res.slice().sort((p, q) => p - q), cut = sorted[Math.floor(sorted.length * .75)] * 2 + 1e-6; use = use.filter((l, i) => res[i] <= cut); if (use.length < 3) break; }
+   return v; };
+  const vv = vp(vs), vh = vp(hs); if (!vv || !vh) return null;
+  // H: vh -> (1,0,0), vv -> (0,1,0), Mittelpunkt -> (0,0,1)
+  const B = [vh[0], vv[0], 0, vh[1], vv[1], 0, vh[2], vv[2], 1], Hm = inv3(B); if (!Hm.every(Number.isFinite)) return null;
+  const f = (x, y) => { const X = (x - cx) / sc, Y = (y - cy) / sc, w = Hm[6] * X + Hm[7] * Y + Hm[8]; return [(Hm[0] * X + Hm[1] * Y + Hm[2]) / w, (Hm[3] * X + Hm[4] * Y + Hm[5]) / w, w]; };
+  const us = [], ws = []; let neg = 0;
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (K[y * W + x]) { const [u, v, w] = f(x, y); if (w <= 0) neg++; us.push(u); ws.push(v); }
+  if (neg > us.length * .02) return null;
+  const pc = (a, t) => { const s2 = a.slice().sort((p, q) => p - q); return s2[Math.min(s2.length - 1, Math.floor(s2.length * t))]; };
+  return {Hi: inv3(Hm), cx, cy, sc, u0: pc(us, .01), u1: pc(us, .99), v0: pc(ws, .01), v1: pc(ws, .99)};
+ }
+ function vpQuad(I, exp) {
+  const r = I.vpRect, du = (r.u1 - r.u0) * (exp - 1) / 2, dv = (r.v1 - r.v0) * (exp - 1) / 2, Hi = r.Hi;
+  const back = (u, v) => { const w = Hi[6] * u + Hi[7] * v + Hi[8]; return [((Hi[0] * u + Hi[1] * v + Hi[2]) / w) * r.sc + r.cx, ((Hi[3] * u + Hi[4] * v + Hi[5]) / w) * r.sc + r.cy]; };
+  let Q = [back(r.u0 - du, r.v0 - dv), back(r.u1 + du, r.v0 - dv), back(r.u1 + du, r.v1 + dv), back(r.u0 - du, r.v1 + dv)];
+  // Reihenfolge oben-links, oben-rechts, unten-rechts, unten-links sicherstellen
+  const c = [Q.reduce((s, p) => s + p[0], 0) / 4, Q.reduce((s, p) => s + p[1], 0) / 4];
+  Q.sort((p, q) => Math.atan2(p[1] - c[1], p[0] - c[0]) - Math.atan2(q[1] - c[1], q[0] - c[0]));
+  let i0 = 0; for (let i = 1; i < 4; i++) if (Q[i][0] + Q[i][1] < Q[i0][0] + Q[i0][1]) i0 = i; Q = [0, 1, 2, 3].map(k => Q[(i0 + k) % 4]);
+  if (!convex(Q) || Q.some(p => !Number.isFinite(p[0]))) return null;
+  return Q.map(([x, y]) => [Math.min(I.W - 1, Math.max(0, x)), Math.min(I.H - 1, Math.max(0, y))]);
+ }
  function runOnce(cv, I, exp, thrs) {
   const {W, H, K, rgb, O, segs} = I;
-  let Q = outerQuad(K, W, H); if (!Q) return [];
-  const cx = Q.reduce((s, p) => s + p[0], 0) / 4, cy = Q.reduce((s, p) => s + p[1], 0) / 4;
-  Q = Q.map(([x, y]) => [cx + (x - cx) * exp, cy + (y - cy) * exp]);
-  Q = snapSides(Q, segs, W, H).map(([x, y]) => [Math.min(W - 1, Math.max(0, x)), Math.min(H - 1, Math.max(0, y))]);
+  let Q = I.vpRect ? vpQuad(I, exp) : null;
+  if (!Q) {
+   Q = outerQuad(K, W, H); if (!Q) return [];
+   const cx = Q.reduce((s, p) => s + p[0], 0) / 4, cy = Q.reduce((s, p) => s + p[1], 0) / 4;
+   Q = Q.map(([x, y]) => [cx + (x - cx) * exp, cy + (y - cy) * exp]);
+   Q = snapSides(Q, segs, W, H).map(([x, y]) => [Math.min(W - 1, Math.max(0, x)), Math.min(H - 1, Math.max(0, y))]);
+  }
   const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const qw = Math.max(d(Q[0], Q[1]), d(Q[3], Q[2])), qh = Math.max(d(Q[0], Q[3]), d(Q[1], Q[2])), sc = 500 / Math.max(qw, qh);
   const RW = Math.max(20, Math.floor(qw * sc)), RH = Math.max(20, Math.floor(qh * sc));
@@ -309,13 +367,18 @@
   m.delete(); gr.delete(); ed.delete(); ln.delete();
   const I = {W, H, K, rgb, O, segs, u: Math.max(W, H) / 640}, cands = [];
   for (const exp of [1.04, 1.1, 1.18]) for (const q of runOnce(cv, I, exp, [.4, .5, .6])) cands.push(score(I, q));
+  I.vpRect = vpSetup(I);
+  if (I.vpRect) for (const exp of [1.04, 1.12]) for (const q of runOnce(cv, I, exp, [.4, .5, .6])) cands.push(score(I, q));
   for (const q of frameHoles(cv, I)) { const c = score(I, q); if (q.fill > .95) c.sc *= 1.3; cands.push(c); }
   for (const q of extra || []) cands.push(score(I, q.map(([x, y]) => [x * k, y * k])));
-  const sel = select(cands.filter(c => c.gf >= .5 && c.sc >= .2));
+  let sel = select(cands.filter(c => c.gf >= .5 && c.sc >= .2));
   if (!sel.length) return null;
   // Lesereihenfolge: Zeilen von oben, dann links nach rechts
   const ctr = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
   sel.sort((a, b) => { const A = ctr(a.q), B = ctr(b.q), hh = Math.min(...a.q.map(p => p[1])) - Math.max(...a.q.map(p => p[1])); return Math.abs(A[1] - B[1]) < Math.abs(hh) * .5 ? A[0] - B[0] : A[1] - B[1]; });
+  // deutlich dunkler als die übrigen Scheiben -> Wand/Rahmen, kein Glas
+  const lum = c => { let t = 0, n = 0; for (const i of c.mask) { t += .299 * rgb[i * 3] + .587 * rgb[i * 3 + 1] + .114 * rgb[i * 3 + 2]; n++; } return n ? t / n : 0; };
+  const Ls = sel.map(lum), Lmax = Math.max(...Ls); sel = sel.filter((c, i) => Ls[i] >= .3 * Lmax);
   return {q: sel.reduce((t, c) => t + c.sc * c.a, 0) / (W * H), panes: sel.map(c => c.q.map(([x, y]) => [x / k, y / k]))};
  }
  window.FensterKI = {detect, warm: () => session().catch(() => null)};
