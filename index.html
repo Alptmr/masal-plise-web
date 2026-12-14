@@ -756,7 +756,7 @@ const PRODUCTS = [
 // Produkt -> Beispielfenster
 const PSCENE = {'plissee': 'wohnzimmer', 'plissee-insektenschutz': 'balkontuer', 'wabenplissee': 'schlafzimmer', 'dachfenster-plissee': 'dachfenster', 'wintergarten-plissee': 'wintergarten'};
 const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','100 % blickdicht · Blackout',1.35]];
-const MOUNT = [['Glasleiste','Ohne Schrauben',0],['Rahmen','Verschraubt',0],['Klemmhalter','Ohne Bohrung',4]];
+const MOUNT = [['Glasleiste','Mit Schrauben',0],['Rahmen','Verschraubt',0],['Klemmhalter','Ohne Bohrung',4]];
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
 // Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
 const printPrice = ps => Math.round((60 + 40 * Math.min(1, Math.max(0, (ps - .1) / .9))) / 5) * 5;
