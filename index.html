@@ -1782,11 +1782,13 @@ function autoForeground() {
  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
  let found = 0;
  for (const pq of S.panes) {
-  const hPx = Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]), N = 60, below = [], cols = [];
-  for (let t = 0; t <= N; t++) { const b = lerp(pq[3], pq[2], .04 + .92 * t / N); below.push(at(b[0], b[1] + hPx * .03)); }
-  const ok = below.filter(Boolean); if (ok.length < N / 2) continue;
-  const ref = [0, 1, 2].map(i => ok.map(p => p[i]).sort((a, b) => a - b)[ok.length >> 1]);
-  below.forEach((p, t) => cols.push(p && dist(p, ref) > 60));
+  const hPx = Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]), N = 60, cols = [];
+  // Ein Gegenstand vor dem Fenster (Pflanze auf der Fensterbank) verdeckt auch Rahmen und Bank UNTER dem Glas –
+  // Dinge draußen hinter der Scheibe (Balkonmöbel) enden am Rahmen. Darum zwei Tiefen unter der Glaskante prüfen.
+  const rows = [.03, .065].map(dy => { const r = []; for (let t = 0; t <= N; t++) { const b = lerp(pq[3], pq[2], .04 + .92 * t / N); r.push(at(b[0], b[1] + hPx * dy)); } return r; });
+  const refs = rows.map(r => { const ok = r.filter(Boolean); return ok.length < N / 2 ? null : [0, 1, 2].map(i => ok.map(p => p[i]).sort((a, b) => a - b)[ok.length >> 1]); });
+  if (refs.some(r => !r)) continue;
+  for (let t = 0; t <= N; t++) cols.push(rows.every((r, j) => r[t] && dist(r[t], refs[j]) > 60));
   // zusammenhängende Abschnitte, die sich vom Rahmen/der Fensterbank abheben
   for (let t = 0; t <= N;) {
    if (!cols[t]) { t++; continue; } let e = t; while (e + 1 <= N && cols[e + 1]) e++;
