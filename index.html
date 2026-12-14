@@ -1095,6 +1095,12 @@ async function setWindowImage(img) {
   // Linienerkennung gewinnt, wenn die Konturerkennung nur kleine Teilflächen findet (z. B. Aussicht hinter leerem Glas)
   const hA = ph.map(ar), even = ph.length >= 2 && Math.min(...hA) >= .3 * Math.max(...hA);
   panes = ph.length >= 2 && (po.length ? sum(po) < .35 * sum(ph) : even) ? ph : po;
+  // KI-Erkennung (Fensterbereich per Segmentierung + Rahmenstreben); klassische Ergebnisse dienen als zusätzliche Kandidaten
+  try {
+   hint('KI analysiert das Fenster …');
+   await loadKI(); const kp = await FensterKI.detect(cv, c, [...po, ...ph]);
+   if (kp && kp.length) panes = kp;
+  } catch (e) { console.warn('KI', e); }
  } catch (e) { console.warn('OpenCV', e); }
  if (!panes || !panes.length) panes = gridPanes(detectWindow(c));
  S.panes = panes; S.frame = frameColor(c, panes);
@@ -1371,6 +1377,11 @@ function detectWindow(src) {
 
 // Fensterscheiben-Erkennung mit OpenCV.js: geschlossene Vierecke (Scheiben) finden und als Gruppe zurückgeben
 let cvReady = null;
+let kiReady = null;
+function loadKI() {
+ if (!kiReady) kiReady = new Promise((res, rej) => { if (window.FensterKI) return res(); const s = document.createElement('script'); s.src = 'assets/fenster-ki.js'; s.onload = () => res(); s.onerror = e => { kiReady = null; rej(e); }; document.head.appendChild(s); });
+ return kiReady;
+}
 function loadCV(src) {
  if (cvReady) return cvReady;
  cvReady = new Promise((res, rej) => {
@@ -1919,6 +1930,7 @@ async function loadImg(file, cb) {
  try { hint('iPhone-Foto (HEIC) wird umgewandelt …'); const h = await loadHeic(); blob = await h({blob: file, type: 'image/jpeg', quality: .9}); cb(await show(blob)); }
  catch (e) { console.warn('HEIC', e); hint('Das HEIC-Foto konnte nicht geöffnet werden – bitte als JPG senden.'); }
 }
+$('#winUp').closest('label').addEventListener('click', () => { loadCV('vendor/opencv.js').catch(() => {}); loadKI().then(() => FensterKI.warm()).catch(() => {}); }, {once: true});
 $('#winUp').addEventListener('change', e => loadImg(e.target.files[0], im => setWindowImage(im)));
 // Fensteraufteilung wird automatisch erkannt (keine festen Vorlagen)
 $('#winEdit').addEventListener('click', () => { setEdit(!S.edit); renderStudio(); });

@@ -1,0 +1,8 @@
+onnxruntime-web 1.20.1 (ort.wasm.min.js, ort-wasm-simd-threaded.*)
+  Copyright (c) Microsoft Corporation. MIT License. https://github.com/microsoft/onnxruntime/blob/main/LICENSE
+
+fenster-ade20k.onnx
+  DeepLabV3+ MobileNetV2, trained on ADE20K, from the TensorFlow Models DeepLab model zoo
+  (deeplabv3_mnv2_ade20k_train_2018_12_03). Apache License 2.0.
+  https://github.com/tensorflow/models/tree/master/research/deeplab
+  Converted TFLite -> ONNX with tf2onnx; dilated convolutions given explicit padding.
