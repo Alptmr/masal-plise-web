@@ -524,8 +524,8 @@ footer a{color:#fff}
   </div>
   <div class="spane">
    <div class="shead"><b>2. Stoff</b></div>
-   <div class="cdots" id="scols"></div>
-   <div class="seg" id="slight" style="margin-top:12px"></div>
+   <b style="font-size:15px">Serie</b><div class="seg" id="slight" style="margin:8px 0 14px"></div>
+   <b style="font-size:15px" id="sstoffT">Stoff</b><div class="cdots" id="scols" style="margin-top:8px"></div><p class="note" style="margin:6px 0 0">Die Stofffarben je Serie folgen in Kürze – bis dahin Beispielfarben.</p>
    <div style="margin-top:16px"><b style="font-size:15px">Schienenfarbe: <span id="srailN"></span></b><div class="cdots rdots" id="srails" style="margin-top:8px"></div></div>
    <div style="margin-top:16px"><b style="font-size:15px">Schnurfarbe: <span id="scordN"></span></b><div class="cdots rdots" id="scords" style="margin-top:8px"></div></div>
    <div style="margin-top:16px"><b style="font-size:15px">Montage</b><div class="seg" id="smount" style="margin-top:8px"></div></div>
@@ -622,7 +622,7 @@ footer a{color:#fff}
    <div class="wkrow" id="wkSvcRowA" hidden><span>Aufmaß-Service</span><b id="wkSvcA"></b></div>
    <div class="wkrow" id="wkSvcRowM" hidden><span>Montage-Service</span><b id="wkSvcM"></b></div>
    <div class="wkrow wksumt"><span>Gesamt</span><b id="wkGrand">0 €</b></div>
-   <p class="note" id="wkNote">Beispielpreise inkl. MwSt. – die aktuelle Preisliste folgt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.</p>
+   <p class="note" id="wkNote">Preise inkl. MwSt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.</p>
    <a class="btn pri" id="wkGo" href="#kasse">Zur Kasse</a>
    <a class="btn ghost2" href="#produkte">Weiter einkaufen</a>
    <a class="note wkwa" id="wkSend" href="#" target="_blank" rel="noopener">Lieber per WhatsApp bestellen</a>
@@ -706,15 +706,15 @@ footer a{color:#fff}
    <h1 id="pname"></h1>
    <p class="lead" id="pdesc"></p>
    <div class="price"><b id="pprice">0 ₺</b><span id="punit"></span></div>
-   <p class="note" style="margin:0">Beispielpreis inkl. MwSt. – die aktuelle Preisliste folgt.</p>
+   <p class="note" style="margin:0">Preis inkl. MwSt., abhängig von Serie und Maß.</p>
    <div class="opt"><b>Maße</b><div class="dimrow">
     <label>Breite (cm)<input type="text" class="cm" id="pwn" inputmode="decimal" autocomplete="off" value="120"><input type="range" id="pw" min="30" max="300" step="0.5" value="120" aria-label="Breite"></label>
     <label>Höhe (cm)<input type="text" class="cm" id="phn" inputmode="decimal" autocomplete="off" value="150"><input type="range" id="ph" min="30" max="300" step="0.5" value="150" aria-label="Höhe"></label>
-   </div><p class="note bigmsg" id="pbig" hidden>Größer als 150 cm breit oder 220 cm hoch? Solche Maße fertigen wir auf Anfrage – <a href="https://wa.me/4923259087580?text=Hallo%20Masal%20Plissee%20Studio%2C%20ich%20brauche%20ein%20Plissee%20gr%C3%B6%C3%9Fer%20als%20150%20x%20220%20cm.%20K%C3%B6nnen%20Sie%20mich%20beraten%3F" target="_blank" rel="noopener">bitte per WhatsApp Infos einholen</a>.</p><div class="qrow"><span>Anzahl (Stück)</span><div class="qty"><button id="qm" type="button" aria-label="Weniger">−</button><output id="pq">1</output><button id="qp" type="button" aria-label="Mehr">+</button></div></div><p class="note" style="margin:6px 0 0">Glasmaß von Dichtung zu Dichtung, 30–300 cm. Das genaue Aufmaß prüfen wir vor Ort.</p></div>
-   <div class="opt"><b>Farbe: <span id="pcol"></span></b><div class="cdots" id="pcols"></div></div>
+   </div><p class="note bigmsg" id="pbig" hidden>Größer als 150 cm breit oder 220 cm hoch? Solche Maße fertigen wir auf Anfrage – <a href="https://wa.me/4923259087580?text=Hallo%20Masal%20Plissee%20Studio%2C%20ich%20brauche%20ein%20Plissee%20gr%C3%B6%C3%9Fer%20als%20150%20x%20220%20cm.%20K%C3%B6nnen%20Sie%20mich%20beraten%3F" target="_blank" rel="noopener">bitte per WhatsApp Infos einholen</a>.</p><div class="qrow"><span>Anzahl (Stück)</span><div class="qty"><button id="qm" type="button" aria-label="Weniger">−</button><output id="pq">1</output><button id="qp" type="button" aria-label="Mehr">+</button></div></div><p class="note" style="margin:6px 0 0">Glasmaß von Dichtung zu Dichtung, max. 150 × 220 cm. Das genaue Aufmaß prüfen wir vor Ort.</p></div>
+   <div class="opt" id="pserO"><b>Serie</b><div class="seg" id="plight"></div></div>
+   <div class="opt"><b><span id="pstoffT">Stoff</span>: <span id="pcol"></span></b><div class="cdots" id="pcols"></div><p class="note" id="pstoffN" style="margin:6px 0 0"></p></div>
    <div class="opt"><b>Schienenfarbe: <span id="prail"></span></b><div class="cdots rdots" id="prails"></div></div>
    <div class="opt"><b>Schnurfarbe: <span id="pcord"></span></b><div class="cdots rdots" id="pcords"></div><p class="note" style="margin:6px 0 0">Oder wählen Sie „Passend“ – dann suchen wir aus diesen Farben die schönste zu Ihrem Stoff aus.</p></div>
-   <div class="opt"><b>Lichtdurchlässigkeit</b><div class="seg" id="plight"></div></div>
    <div class="opt"><b>Montage</b><div class="seg" id="pmount"></div></div>
    <div class="opt"><b>Bedienung</b><div class="seg" id="pmech"></div></div>
    <div class="opt"><b>Druck</b><div class="seg" id="pprint"></div></div>
@@ -750,14 +750,23 @@ const COLORS = [
  ['Grau','#9aa0a7','Verdunkelnd'],['Anthrazit','#3c3f45','Blackout']];
 // slug, Name, Etikett, Beschreibung, Farbe, Beispielpreis pro m² (€)
 const PRODUCTS = [
- ['plissee','Plissee','Am beliebtesten','Wird am Glasfalz oder am Rahmen montiert und lässt sich von oben und von unten öffnen.','#e9dcc6',89],
+ ['plissee','Plissee','Am beliebtesten','Wird am Glasfalz oder am Rahmen montiert und lässt sich von oben und von unten öffnen.','#e9dcc6',33],
  ['plissee-insektenschutz','Plissee-Insektenschutz','Für den Sommer','Faltbares Insektenschutzgitter: an der Balkontür seitlich, am Fenster nach oben verschiebbar.','#4a4f58',109],
- ['wabenplissee','Wabenplissee (Duette)','Wärmedämmung','Die doppellagige Wabenstruktur hilft, den Raum im Sommer kühl und im Winter warm zu halten.','#cdb48e',139],
- ['dachfenster-plissee','Dachfenster-Plissee','Schräge Fenster','Läuft in Seitenschienen und hängt auch an schrägen und waagerechten Fenstern nicht durch.','#c98f8b',159],
- ['wintergarten-plissee','Wintergarten-Plissee','Große Flächen','Maßgefertigte Lösungen für Glasdächer und große Glasflächen.','#d9a62e',189]];
+ ['wabenplissee','Wabenplissee','Wärmedämmung','Die doppellagige Wabenstruktur hilft, den Raum im Sommer kühl und im Winter warm zu halten.','#cdb48e',44],
+ ['dachfenster-plissee','Dachfenster-Plissee','Schräge Fenster','Läuft in Seitenschienen und hängt auch an schrägen und waagerechten Fenstern nicht durch.','#c98f8b',33],
+ ['wintergarten-plissee','Wintergarten-Plissee','Große Flächen','Maßgefertigte Lösungen für Glasdächer und große Glasflächen.','#d9a62e',33]];
 // Produkt -> Beispielfenster
 const PSCENE = {'plissee': 'wohnzimmer', 'plissee-insektenschutz': 'balkontuer', 'wabenplissee': 'schlafzimmer', 'dachfenster-plissee': 'dachfenster', 'wintergarten-plissee': 'wintergarten'};
-const LIGHT = [['Transparent','Weiches Licht',1],['Abdunkelnd','Spendet Schatten',1.15],['Verdunkelnd','100 % blickdicht · Blackout',1.35]];
+// Stoffserien (Alp, 2026-12-14): [Name, Lichtschutz in %, Preis €/m², Mindestpreis je Plissee €, nur für Produkt]
+// Mindestpreise für MIRA, HIRA, Premium im Verhältnis 25/33 wie bei MASAL (gerundet). PP: kein %-Wert genannt.
+const LIGHT = [['MASAL', 50, 33, 25], ['MIRA', 70, 38, 29], ['HIRA', 80, 39, 30], ['CT Honeycomb', 100, 44, 30, 'wabenplissee'], ['Blackout', 100, 44, 30], ['Masal Premium', 65, 36, 27], ['PP Serie', 0, 33, 25]];
+const serOp = i => (LIGHT[i] && LIGHT[i][1] || 50) / 100;
+const serName = i => LIGHT[i][0] + (LIGHT[i][1] ? ` (${LIGHT[i][1]} %)` : '');
+// welche Serien je Produkt: Wabenplissee nur Honeycomb, Insektenschutz keine, sonst alle außer Honeycomb; Studio alle
+const serFor = P => !P ? LIGHT.map((_, i) => i) : P[0] === 'plissee-insektenschutz' ? [] : LIGHT.map((L, i) => i).filter(i => P[0] === 'wabenplissee' ? LIGHT[i][4] === 'wabenplissee' : !LIGHT[i][4]);
+const serBtns = (list, cur) => list.map(i => `<button data-i="${i}" aria-pressed="${i === cur}">${LIGHT[i][0]}<small>${LIGHT[i][1] ? LIGHT[i][1] + ' % · ' : ''}${LIGHT[i][2]} €/m² · mind. ${LIGHT[i][3]} €</small></button>`).join('');
+// Preis je Plissee: Fläche × m²-Preis, mindestens Mindestpreis der Serie
+const serPrice = (i, wcm, hcm) => Math.max(wcm * hcm / 1e4 * LIGHT[i][2], LIGHT[i][3]);
 const MOUNT = [['Mit Schrauben','Verschraubt',0],['Klemmhalter','Ohne Bohrung',4]];
 const PRINT = [['Ohne Druck','Uni-Stoff',0],['Logo- / Fotodruck','60–100 € je nach Größe',60]];
 // Druckpreis: 60 € (kleinstes Motiv) bis 100 € (volle Breite), automatisch nach Motivgröße
@@ -983,22 +992,22 @@ function animPrice(to) {
 const seg = (el, arr, key) => { el.innerHTML = arr.map(([a, b, x], i) => `<button data-i="${i}" aria-pressed="${st[key] === i}">${a}<small>${b}${x > 2 ? ' · +' + tl(x) + (key === 'm' ? ' je Plissee' : '') : x > 1 ? ' · ×' + x : ''}</small></button>`).join(''); };
 function calc() {
  const P = st.p, area = Math.max(st.w * st.h / 1e4, .5);
- const unit = area * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2] + railFee(st.r);
+ const unit = (serFor(P).length ? serPrice(st.l, st.w, st.h) : area * P[5]) + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2] + railFee(st.r);
  const total = unit * st.q;
  animPrice(total);
- $('#punit').textContent = `${area.toFixed(2).replace('.', ',')} m² × ${st.q} Stück`;
+ $('#punit').textContent = serFor(P).length ? `${(st.w * st.h / 1e4).toFixed(2).replace('.', ',')} m² × ${LIGHT[st.l][2]} €/m² (mind. ${LIGHT[st.l][3]} € je Plissee) × ${st.q} Stück` : `${area.toFixed(2).replace('.', ',')} m² × ${st.q} Stück`;
  if (document.activeElement !== $('#pwn')) $('#pwn').value = fcm(st.w); if (document.activeElement !== $('#phn')) $('#phn').value = fcm(st.h); $('#pw').value = st.w; $('#ph').value = st.h;
  $('#prail').textContent = railTxt(st.r);
  $('#pdim').textContent = `${fcm(st.w)} × ${fcm(st.h)} cm`;
  $('#pcol').textContent = COLORS[st.c][0];
  $('#pq').textContent = st.q;
- scene3d.setDims(st.w, st.h); scene3d.setLight(st.l); scene3d.setRail(railFill(st.r)); scene3d.setCord(st.cd); $('#pcord').textContent = CORDS[st.cd][0]; scene3d.setColor(COLORS[st.c][1]);
- const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${fcm(st.w)} x ${fcm(st.h)} cm, ${st.q} Stück\nStofffarbe: ${COLORS[st.c][0]}\nSchienenfarbe: ${railTxt(st.r)}\nSchnurfarbe: ${cordTxt(st.cd)}\nLicht: ${LIGHT[st.l][0]}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
+ scene3d.setDims(st.w, st.h); scene3d.setLight(serFor(P).length ? st.l : 0); $('#pstoffT').textContent = serFor(P).length ? 'Stoff der Serie ' + LIGHT[st.l][0] : 'Farbe'; $('#pstoffN').textContent = serFor(P).length ? 'Die Stofffarben dieser Serie folgen in Kürze – bis dahin Beispielfarben.' : ''; scene3d.setRail(railFill(st.r)); scene3d.setCord(st.cd); $('#pcord').textContent = CORDS[st.cd][0]; scene3d.setColor(COLORS[st.c][1]);
+ const msg = `Hallo Masal Plissee Studio, ich möchte bestellen.\nProdukt: ${P[1]}\nMaße: ${fcm(st.w)} x ${fcm(st.h)} cm, ${st.q} Stück\nStofffarbe: ${COLORS[st.c][0]}\nSchienenfarbe: ${railTxt(st.r)}\nSchnurfarbe: ${cordTxt(st.cd)}\nSerie: ${serFor(st.p).length ? serName(st.l) : '–'}\nMontage: ${MOUNT[st.m][0]}\nBedienung: ${MECH[st.k][0]}\nDruck: ${PRINT[st.b][0]}\nBeispielpreis laut Website: ${tl(total)}`;
  $('#pbuy').href = waUrl(msg);
 }
 const TABS = [
  ['Beschreibung', P => `<p>${P[3]}</p><p>Alle Plissees von Masal Plissee Studio werden nach den Maßen Ihres Fensters gefertigt. Der Stoff ist zwischen zwei Schienen gespannt – so bleibt das Plissee in jeder Höhe stehen und lässt sich von oben wie von unten öffnen.</p>`],
- ['Technische Daten', P => `<table class="stack"><tbody><tr><th>Produkt</th><td>${P[1]}</td></tr><tr><th>Stoff</th><td>Plisseestoff aus Polyester (Beispielangabe)</td></tr><tr><th>Maßbereich</th><td>Breite 30–300 cm, Höhe 30–300 cm</td></tr><tr><th>Farben</th><td>${COLORS.length} Farben</td></tr><tr><th>Montage</th><td>${MOUNT.map(m => m[0]).join(', ')}</td></tr><tr><th>Bedienung</th><td>${MECH.map(m => m[0]).join(', ')}</td></tr><tr><th>Druck</th><td>Logo- oder Fotodruck möglich</td></tr></tbody></table><p class="note">Beispielangaben – die echten Produktdaten folgen.</p>`],
+ ['Technische Daten', P => `<table class="stack"><tbody><tr><th>Produkt</th><td>${P[1]}</td></tr><tr><th>Stoff</th><td>Plisseestoff aus Polyester (Beispielangabe)</td></tr><tr><th>Maßbereich</th><td>Breite 30–150 cm, Höhe 30–220 cm (größer auf Anfrage)</td></tr><tr><th>Farben</th><td>${COLORS.length} Farben</td></tr><tr><th>Montage</th><td>${MOUNT.map(m => m[0]).join(', ')}</td></tr><tr><th>Bedienung</th><td>${MECH.map(m => m[0]).join(', ')}</td></tr><tr><th>Druck</th><td>Logo- oder Fotodruck möglich</td></tr></tbody></table><p class="note">Beispielangaben – die echten Produktdaten folgen.</p>`],
  ['Richtig messen', () => `<div class="measure"><video src="assets/video/richtig-messen.mp4?v=2" poster="assets/video/richtig-messen.jpg?v=2" autoplay muted loop playsinline preload="metadata" aria-label="Video: Glasmaß von Innenkante zu Innenkante der Glasleiste messen"></video>
   <ol><li>Messen Sie die Breite auf dem Glas: von der Innenkante der linken Glasleiste bis zur Innenkante der rechten Glasleiste – nicht den Fensterrahmen.</li><li>Messen Sie ebenso die Höhe: von der Innenkante der oberen bis zur Innenkante der unteren Glasleiste.</li><li>Messen Sie bei mehreren Flügeln jede Scheibe einzeln.</li><li>Notieren Sie die Maße in Zentimetern – das genaue Aufmaß übernehmen wir vor Ort.</li><li>Unsicher? Wir zeigen es Ihnen per Videoanruf (Video-Aufmaß, 5 €) – wählbar im Warenkorb.</li></ol></div>`],
  ['Lieferung und Montage', () => `<p>Nach Ihrer Bestellung vereinbaren wir einen Montagetermin. Unser Team montiert das Plissee und zeigt Ihnen die Bedienung.</p><p class="note">Lieferzeit und Einzugsgebiet folgen.</p>`]];
@@ -1015,7 +1024,7 @@ function openProduct(slug) {
  $('#pcols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === st.c}"></button>`).join('');
  $('#pcords').innerHTML = cordDots('#pcords', st.cd);
  $('#prails').innerHTML = RAILS.map((R, i) => `<button data-i="${i}" title="${R[0]}" aria-label="Schiene ${R[0]}" style="${railSw(R)}" aria-pressed="${i === st.r}"></button>`).join('');
- seg($('#plight'), LIGHT, 'l'); seg($('#pmount'), MOUNT, 'm'); seg($('#pmech'), MECH, 'k'); seg($('#pprint'), PRINT, 'b'); $$('#pprint small')[1].textContent = 'ab 60 €, max. 100 €';
+ { const L = serFor(P); if (!L.includes(st.l)) st.l = L.length ? L[0] : 0; $('#pserO').hidden = !L.length; $('#plight').innerHTML = serBtns(L, st.l); } seg($('#pmount'), MOUNT, 'm'); seg($('#pmech'), MECH, 'k'); seg($('#pprint'), PRINT, 'b'); $$('#pprint small')[1].textContent = 'ab 60 €, max. 100 €';
  $('#rel').innerHTML = PRODUCTS.filter(p => p !== P).slice(0, 3).map(card).join('');
  watch($('#rel')); fillThumbs();
  tab = 0; drawTabs();
@@ -1044,7 +1053,7 @@ $('#qp').addEventListener('click', () => { st.q = Math.min(50, st.q + 1); calc()
 $('#tl').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { tab = +b.dataset.i; drawTabs(); } });
 
 // ---------- Am eigenen Fenster testen ----------
-const S = {c: 0, r: 0, cd: 0, dims: [], m: 0, l: 1, drop: .7, win: null, panes: [], frame: '#292a2b', edit: false, photo: false, prT: [0], split: false, mot: [], spm: null, act: 0, ps0: .45};
+const S = {c: 0, r: 0, cd: 0, dims: [], m: 0, l: 0, drop: .7, win: null, panes: [], frame: '#292a2b', edit: false, photo: false, prT: [0], split: false, mot: [], spm: null, act: 0, ps0: .45};
 // Druckmotive: je Flügel ein eigenes (S.mot[i]) oder eines über mehrere Flügel aufgeteilt (S.spm über S.prT).
 // S.pr / S.px / S.py / S.ps zeigen immer auf das gerade bearbeitete Motiv.
 const curM = () => S.split ? S.spm : S.mot[S.act];
@@ -1560,7 +1569,7 @@ function railProfile(ctx, a, b, n, h, col, handle) {
 function paintBlinds(ctx, img, panes, o) {
  const d = o.drop, CW = ctx.canvas.width, CH = ctx.canvas.height;
  ctx.clearRect(0, 0, CW, CH); ctx.drawImage(img, 0, 0, CW, CH);
- const T = [.62, .32, 0][o.l]; // Lichtdurchlässigkeit des Stoffs (Verdunkelnd: keine)
+ const op = serOp(o.l), T = op >= 1 ? 0 : Math.min(.62, 1.24 * (1 - op)); // Lichtdurchlässigkeit des Stoffs (Blackout: keine)
  const bgSoft = T ? diffuseBg(img, CW, CH) : null, cords = [.07, .93];
  panes.forEach((pq, i) => {
   const hPx = (Math.hypot(pq[3][0] - pq[0][0], pq[3][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[1][0], pq[2][1] - pq[1][1])) / 2, wPx = (Math.hypot(pq[1][0] - pq[0][0], pq[1][1] - pq[0][1]) + Math.hypot(pq[2][0] - pq[3][0], pq[2][1] - pq[3][1])) / 2;
@@ -1614,12 +1623,12 @@ function paintBlinds(ctx, img, panes, o) {
  }
  // Raum wird dunkler, je weiter das Plissee schließt (Verdunkelnd: fast dunkel). Unbedecktes Glas bleibt hell,
  // lichtdurchlässige Stoffe leuchten im Gegenlicht weiter.
- const dark = [.2, .48, .88][o.l] * Math.pow(Math.max(0, Math.min(1, d)), 1.5);
+ const dark = (op >= 1 ? .88 : .2 + (op - .5) * 1.1) * Math.pow(Math.max(0, Math.min(1, d)), 1.5);
  if (dark > .01 && panes.length) {
   const t = paintBlinds.dk || (paintBlinds.dk = document.createElement('canvas')); t.width = CW; t.height = CH; const g = t.getContext('2d');
   const v = 1 - dark; g.fillStyle = `rgb(${Math.round(255 * v * .9)},${Math.round(255 * v * .94)},${Math.round(255 * v)})`; g.fillRect(0, 0, CW, CH);
   g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${Math.round(CW / 90)}px)`; g.fillStyle = '#000';
-  const glow = [.85, .45, 0][o.l];
+  const glow = op >= 1 ? 0 : Math.min(.85, 1.37 * T);
   panes.forEach(pq => {
    const bl = lerp(pq[0], pq[3], d), br = lerp(pq[1], pq[2], d);
    g.globalAlpha = 1; poly(g, [bl, br, pq[2], pq[3]]); g.fill();
@@ -1628,7 +1637,7 @@ function paintBlinds(ctx, img, panes, o) {
   g.filter = 'none'; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(t, 0, 0); ctx.restore();
   // Verdunkelnd: feine Lichtkante an den Schienen
-  if (o.l === 2) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.strokeStyle = `rgba(255,240,210,${.5 * dark})`; ctx.lineWidth = Math.max(1, CW / 500); ctx.filter = `blur(${Math.max(1, CW / 600)}px)`;
+  if (op >= 1) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.strokeStyle = `rgba(255,240,210,${.5 * dark})`; ctx.lineWidth = Math.max(1, CW / 500); ctx.filter = `blur(${Math.max(1, CW / 600)}px)`;
    panes.forEach(pq => { const bl = lerp(pq[0], pq[3], d), br = lerp(pq[1], pq[2], d); ctx.beginPath(); ctx.moveTo(pq[0][0], pq[0][1]); ctx.lineTo(bl[0], bl[1]); ctx.moveTo(pq[1][0], pq[1][1]); ctx.lineTo(br[0], br[1]); ctx.stroke(); });
    ctx.restore(); }
  }
@@ -1733,7 +1742,7 @@ function renderStudio() {
  const canv = anyMot() ? 'none' : 'pan-y'; fabCv.style.touchAction = canv; if (!S.edit && !S.fgMode) winCv.style.touchAction = canv;
  const n = panes.length;
  const druck = !parts.length ? 'Nein' : `Ja, auf ${parts.map(p => paneName(p[0])).join(', ')}${S.split ? ' (ein Motiv über mehrere Plissees aufgeteilt)' : parts.length > 1 ? ' (je Plissee eigenes Motiv)' : ''}, zusammen ${tl(prTotal)} (Motive sende ich separat)`;
- const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nMaße: ${dimsText()}\nStofffarbe: ${COLORS[S.c][0]}\nSchienenfarbe: ${railTxt(S.r)}\nSchnurfarbe: ${cordTxt(S.cd)}\nMontage: ${MOUNT[S.m][0]}\nLicht: ${LIGHT[S.l][0]}\nDruck: ${druck}`;
+ const msg = `Hallo Masal Plissee Studio, ich habe einen Entwurf für mein Fenster erstellt.\nFenster: ${layoutName()} (${n} ${n === 1 ? 'Plissee' : 'Plissees'})\nMaße: ${dimsText()}\nStofffarbe: ${COLORS[S.c][0]}\nSchienenfarbe: ${railTxt(S.r)}\nSchnurfarbe: ${cordTxt(S.cd)}\nMontage: ${MOUNT[S.m][0]}\nSerie: ${serName(S.l)}\nDruck: ${druck}`;
  $('#sOrder').href = waUrl(msg);
 }
 const paneCenter = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
@@ -1941,12 +1950,12 @@ $('#srails').addEventListener('click', e => { const b = e.target.closest('button
 $('#scols').innerHTML = COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i === S.c}"></button>`).join('');
 const studioColor = i => { S.c = i; $$('#scols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); renderStudio(); };
 $('#scols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) studioColor(+b.dataset.i); });
-$('#slight').innerHTML = LIGHT.map(([a, b], i) => `<button data-i="${i}" aria-pressed="${i === S.l}">${a}<small>${b}</small></button>`).join('');
+$('#slight').innerHTML = serBtns(serFor(null), S.l); $('#sstoffT').textContent = 'Stoff der Serie ' + LIGHT[S.l][0];
 $('#smount').innerHTML = MOUNT.map(([a, b, x], i) => `<button data-i="${i}" aria-pressed="${i === S.m}">${a}<small>${b}${x ? ' · +' + tl(x) + ' je Plissee' : ''}</small></button>`).join('');
 $('#smount').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.m = +b.dataset.i; $$('#smount button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-$('#slight').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.l = +b.dataset.i; $$('#slight button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderStudio(); });
+$('#slight').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.l = +b.dataset.i; $$('#slight button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#sstoffT').textContent = 'Stoff der Serie ' + LIGHT[S.l][0]; renderStudio(); });
 setEdit(false); defaultWindow().then(renderStudio);
-$('#ptry').addEventListener('click', () => { studioColor(st.c); S.l = st.l; $$('#slight button').forEach((x, i) => x.setAttribute('aria-pressed', i === S.l)); renderStudio(); });
+$('#ptry').addEventListener('click', () => { studioColor(st.c); S.l = st.l; $$('#slight button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.i === S.l)); $('#sstoffT').textContent = 'Stoff der Serie ' + LIGHT[S.l][0]; renderStudio(); });
 new IntersectionObserver((es, o) => { if (!es[0].isIntersecting || reduce) return; o.disconnect(); dropIn(); }, {threshold: .3}).observe(winCv);
 // router
 // ---------- Warenkorb ----------
@@ -1997,7 +2006,7 @@ function renderCart() {
    <button class="wkdel" data-a="x">Entfernen</button></div></article>`).join('');
  const n = cart.reduce((a, it) => a + it.q, 0), tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);
  $('#wkCount').textContent = n; $('#wkTotal').textContent = tl(tot) + (cart.some(it => it.unit == null) ? ' *' : '');
- $('#wkNote').textContent = (cart.some(it => it.unit == null) ? '* Ohne Artikel, deren Preis erst nach dem Aufmaß feststeht. ' : '') + 'Beispielpreise inkl. MwSt. – die aktuelle Preisliste folgt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.';
+ $('#wkNote').textContent = (cart.some(it => it.unit == null) ? '* Ohne Artikel, deren Preis erst nach dem Aufmaß feststeht. ' : '') + 'Preise inkl. MwSt. Das genaue Aufmaß prüfen wir vor Ort, erst dann wird der Endpreis bestätigt.';
  const kmT = SVC.km != null ? ` (${SVC.km} km × 0,99 €)` : '';
  $('#svcA').checked = SVC.a; $('#svcV').checked = SVC.v; $('#svcM').checked = SVC.m; $('#plzRow').hidden = !(SVC.a || SVC.m);
  if (document.activeElement !== $('#svcPlz')) $('#svcPlz').value = SVC.plz;
@@ -2019,18 +2028,18 @@ $('#wkList').addEventListener('click', e => {
  saveCart(); renderCart();
 });
 $('#padd').addEventListener('click', () => {
- const P = st.p, unit = Math.max(st.w * st.h / 1e4, .5) * P[5] * LIGHT[st.l][2] + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2] + railFee(st.r);
+ const P = st.p, unit = (serFor(P).length ? serPrice(st.l, st.w, st.h) : Math.max(st.w * st.h / 1e4, .5) * P[5]) + PRINT[st.b][2] + MOUNT[st.m][2] + MECH[st.k][2] + railFee(st.r);
  addToCart({name: P[1], unit: Math.round(unit), q: st.q, n: 1, col: COLORS[st.c][1], img: snap($('#c3d')),
-  lines: [`Maße: ${fcm(st.w)} × ${fcm(st.h)} cm`, `Stofffarbe: ${COLORS[st.c][0]}`, `Schienenfarbe: ${railTxt(st.r)}`, `Schnurfarbe: ${cordTxt(st.cd)}`, `Licht: ${LIGHT[st.l][0]}`, `Montage: ${MOUNT[st.m][0]} · Bedienung: ${MECH[st.k][0]}`, `Druck: ${PRINT[st.b][0]}`]});
+  lines: [`Maße: ${fcm(st.w)} × ${fcm(st.h)} cm`, `Stofffarbe: ${COLORS[st.c][0]}`, `Schienenfarbe: ${railTxt(st.r)}`, `Schnurfarbe: ${cordTxt(st.cd)}`, ...(serFor(st.p).length ? [`Serie: ${serName(st.l)}`] : []), `Montage: ${MOUNT[st.m][0]} · Bedienung: ${MECH[st.k][0]}`, `Druck: ${PRINT[st.b][0]}`]});
 });
 $('#sAdd').addEventListener('click', () => {
  const n = S.panes.length; if (!n) { hint('Bitte zuerst ein Fenster mit mindestens einem Plissee wählen.'); return; }
- const base = PRODUCTS[0][5] * LIGHT[S.l][2], parts = printParts(), pp = parts.reduce((a, p) => a + printPrice(p[1]), 0);
+ const parts = printParts(), pp = parts.reduce((a, p) => a + printPrice(p[1]), 0);
  const ok = S.dims.length === n && S.dims.every(d => d && cmNum(d.w) >= 30 && cmNum(d.h) >= 30);
  const nq = S.dims.reduce((a, d) => a + (+(d && d.q) || 1), 0);
- const unit = ok ? Math.round((MOUNT[S.m][2] + railFee(S.r)) * nq + S.dims.reduce((a, d) => a + Math.max(cmNum(d.w) * cmNum(d.h) / 1e4, .5) * base * (+d.q || 1), 0) + pp) : null;
+ const unit = ok ? Math.round((MOUNT[S.m][2] + railFee(S.r)) * nq + S.dims.reduce((a, d) => a + serPrice(S.l, cmNum(d.w), cmNum(d.h)) * (+d.q || 1), 0) + pp) : null;
   addToCart({name: `Plissee nach Ihrem Entwurf (${nq} ${nq === 1 ? 'Plissee' : 'Plissees'})`, unit, n: nq, col: COLORS[S.c][1], img: snap(winCv),
-  lines: [`Fenster: ${layoutName()}`, `Maße: ${dimsText()}`, `Stofffarbe: ${COLORS[S.c][0]}`, `Schienenfarbe: ${railTxt(S.r)}`, `Schnurfarbe: ${cordTxt(S.cd)}`, `Montage: ${MOUNT[S.m][0]}${MOUNT[S.m][2] ? ' (+' + tl(MOUNT[S.m][2]) + ' je Plissee)' : ''}`, `Licht: ${LIGHT[S.l][0]}`, `Druck: ${parts.length ? parts.map(p => paneName(p[0])).join(', ') + (S.split ? ' (aufgeteilt)' : '') + ' – Motiv separat senden' : 'Nein'}`]});
+  lines: [`Fenster: ${layoutName()}`, `Maße: ${dimsText()}`, `Stofffarbe: ${COLORS[S.c][0]}`, `Schienenfarbe: ${railTxt(S.r)}`, `Schnurfarbe: ${cordTxt(S.cd)}`, `Montage: ${MOUNT[S.m][0]}${MOUNT[S.m][2] ? ' (+' + tl(MOUNT[S.m][2]) + ' je Plissee)' : ''}`, `Serie: ${serName(S.l)}`, `Druck: ${parts.length ? parts.map(p => paneName(p[0])).join(', ') + (S.split ? ' (aufgeteilt)' : '') + ' – Motiv separat senden' : 'Nein'}`]});
  if (!ok) hint('Im Warenkorb. Tragen Sie unter „Ihre Maße“ alle Breiten und Höhen ein, dann berechnen wir den Preis.');
 });
 updCartBadge();
