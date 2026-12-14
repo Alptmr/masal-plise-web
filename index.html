@@ -423,6 +423,18 @@ footer a{color:#fff}
 .bar{position:fixed;left:0;top:0;height:3px;background:var(--acc);z-index:40;width:0}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv,.hero h1 span,.hero .lead,.hero .acts,.dots{opacity:1;transform:none}.gal .media::after{display:none}.zz path{stroke-dashoffset:0}.measure .ar{stroke-dashoffset:0}}
+
+/* Mobil */
+html,body{overflow-x:clip}
+.tabs [role=tab]{flex:none}
+@media(max-width:600px){
+ #plight button,#slight button{flex:1 1 100%}
+ .seg button{flex:1 1 calc(50% - 8px)}
+ .wkitem .wkr{flex-wrap:wrap}.wkitem .wkp{flex:1 1 100%;white-space:normal;font-size:18px}
+ .wa{width:50px;height:50px;right:12px;bottom:12px}.wa svg{width:26px;height:26px}
+ .sec{padding-top:56px;padding-bottom:56px}
+ input,select,textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -585,7 +597,7 @@ footer a{color:#fff}
 
 <section class="sec" id="faq"><div class="wrap" style="max-width:900px">
  <h2 class="rv">Häufige Fragen</h2>
- <div id="faq"></div>
+ <div id="faqList"></div>
 </div></section>
 <section class="sec legal" id="impressum"><div class="wrap" style="max-width:900px">
  <h2>Impressum</h2>
@@ -860,7 +872,7 @@ const card = ([slug, t, g, p, c, base], i) => `<a class="card rv" href="#produkt
 $('#prods').innerHTML = PRODUCTS.map(card).join('');
 $('#feats').innerHTML = FEATS.map(([b, p, ic]) => `<div class="rv"><svg class="ico" viewBox="0 0 56 56">${ic}</svg><b>${b}</b><p>${p}</p></div>`).join('');
 $('#steps').insertAdjacentHTML('beforeend', STEPS.map(([t, p], i) => `<li class="rv"><span>${i + 1}</span><h3>${t}</h3><p>${p}</p></li>`).join(''));
-$('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+$('#faqList').innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 $('#sw').innerHTML = COLORS.map(([n, c, k], i) => `<button data-i="${i}" class="rv"><i class="tex" style="background-image:url(${fabricTex(c).toDataURL('image/jpeg', .8)})"></i><span>${n}</span><small>${k}</small></button>`).join('');
 $('#dots').insertAdjacentHTML('beforeend', COLORS.map(([n, c], i) => `<button data-i="${i}" title="${n}" aria-label="${n}" style="background:${c}" aria-pressed="${i ? 'false' : 'true'}"></button>`).join(''));
 $('#gal').innerHTML = GAL.map(([f, t, sub, vid]) => `<figure><div class="media">${vid ? `<video src="assets/gallery/${f}.mp4" poster="assets/gallery/${f}.jpg" muted loop playsinline autoplay preload="metadata" aria-label="${t}: ${sub}"></video>` : `<img src="assets/gallery/${f}.jpg" alt="${t}: ${sub}" loading="lazy">`}</div>
@@ -887,6 +899,9 @@ function onScroll() {
 addEventListener('scroll', onScroll, {passive: true});
 bur.addEventListener('click', () => { const o = menu.classList.toggle('open'); bur.setAttribute('aria-expanded', o); });
 menu.addEventListener('click', e => { if (e.target.tagName === 'A') { menu.classList.remove('open'); bur.setAttribute('aria-expanded', false); } });
+const closeMenu = () => { menu.classList.remove('open'); bur.setAttribute('aria-expanded', false); };
+addEventListener('hashchange', closeMenu); addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+document.addEventListener('click', e => { if (menu.classList.contains('open') && !menu.contains(e.target) && !bur.contains(e.target)) closeMenu(); });
 
 // reveal on scroll
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .15});
