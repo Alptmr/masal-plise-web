@@ -21,7 +21,7 @@
  }
  function session() {
   // Modell als .onnx laden; wo nur Textdateien ausgeliefert werden, als Base64-Text
-  const model = async () => { try { const r = await fetch('vendor/ort/fenster-ade20k.onnx'); if (r.ok) return new Uint8Array(await r.arrayBuffer()); } catch (e) { /* weiter */ }
+  const model = async () => { for (const f of ['fenster-ade20k.onnx']) try { const r = await fetch('vendor/ort/' + f); if (r.ok) { const u = new Uint8Array(await r.arrayBuffer()); if (u.length > 1e6) return u; } } catch (e) { /* weiter */ }
    const t = (await (await fetch('vendor/ort/fenster-ade20k.onnx.b64.txt')).text()).trim(), b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   if (!sessP) sessP = Promise.all([loadOrt(), model()]).then(([o, m]) => o.InferenceSession.create(m, {executionProviders: ['wasm']})).catch(e => { sessP = null; throw e; });
   return sessP;
@@ -344,13 +344,61 @@
   for (const c of keep.sort((p, q) => q.sc * q.a ** .3 - p.sc * p.a ** .3)) if (sel.every(o => inter(c.mask, o.mask) < .15 * Math.min(c.a, o.a))) sel.push(c);
   if (!sel.length) return sel;
   const amax = Math.max(...sel.map(c => c.a));
-  return sel.filter(c => c.a > .12 * amax);
+  // kleine Flügel (z. B. schmale Drehflügel) behalten, wenn sie eindeutig als Scheibe erkannt sind
+  return sel.filter(c => c.a > .12 * amax || (c.a > .05 * amax && c.sc >= .75 && c.gf >= .9 && (([w, h]) => Math.min(w, h) / Math.max(w, h))(dims(c.q)) > .4));
+ }
+ // Scheiben einer Reihe teilen Ober-/Unterkante: zu kurz erkannte Scheiben (z. B. dunkles Auto hinter dem Glas) bis zur Linie der Nachbarn verlängern
+ function alignRows(sel) {
+  const top = q => [q[0], q[1]], bot = q => [q[3], q[2]], yAt = ([a, b], x) => a[1] + (b[1] - a[1]) * (x - a[0]) / ((b[0] - a[0]) || 1);
+  const span = q => [Math.min(q[0][1], q[1][1]), Math.max(q[2][1], q[3][1])];
+  const orig = sel.map(c => c.q.map(p => p.slice()));
+  sel.forEach((c, i) => {
+   const q = c.q, [t0, b0] = span(q), h = b0 - t0, w = Math.max(q[1][0], q[2][0]) - Math.min(q[0][0], q[3][0]);
+   const nb = orig.filter((o, j) => { if (j === i) return false; const [t1, b1] = span(o), ov = Math.min(b0, b1) - Math.max(t0, t1);
+    const gap = Math.max(Math.min(o[0][0], o[3][0]) - Math.max(q[1][0], q[2][0]), Math.min(q[0][0], q[3][0]) - Math.max(o[1][0], o[2][0]));
+    return ov > .4 * Math.min(h, b1 - t1) && gap > -.1 * w && gap < .5 * w; });
+   if (!nb.length) return;
+   for (const [side, ia, ib, dir] of [[bot, 3, 2, 1], [top, 0, 1, -1]]) {
+    const tg = [ia, ib].map(k => { const ys = nb.map(o => yAt(side(o), q[k][0])); return ys.reduce((s, v) => s + v, 0) / ys.length; });
+    const d = tg.map((y, n) => (y - q[[ia, ib][n]][1]) * dir);
+    if (!d.every(v => v > .06 * h && v < .7 * h)) continue;
+    // keine Verlängerung in eine andere Scheibe hinein
+    const xl = Math.min(q[0][0], q[3][0]), xr = Math.max(q[1][0], q[2][0]);
+    const hit = orig.some((o, j) => { if (j === i) return false; const ol = Math.min(o[0][0], o[3][0]), or = Math.max(o[1][0], o[2][0]); if (Math.min(xr, or) - Math.max(xl, ol) < .2 * Math.min(xr - xl, or - ol)) return false;
+     const [t1, b1] = span(o); return dir > 0 ? t1 > b0 - .2 * h && t1 < Math.max(...tg) + .02 * h : b1 < t0 + .2 * h && b1 > Math.min(...tg) - .02 * h; });
+    if (!hit) { q[ia][1] = tg[0]; q[ib][1] = tg[1]; }
+   }
+  });
  }
  // Hauptfunktion: liefert Scheiben (Vierecke im Koordinatensystem von src) oder null
  async function detect(cv, src, extra) {
-  let best = null;
-  for (const md of [640, 900]) { const r = await detectAt(cv, src, extra, md); if (r && (!best || r.q > best.q)) best = r; }
-  return best ? best.panes : null;
+  // mehrere Auflösungen, Ergebnis per Abstimmung: stabil gegen Bildgröße/Zuschnitt, findet auch kleine Flügel
+  const runs = [];
+  for (const md of [640, 760, 900]) { const r = await detectAt(cv, src, extra, md); if (r && r.panes.length) runs.push(r); }
+  if (!runs.length) return null;
+  // zweiter Durchgang auf dem Fensterausschnitt: mehr Auflösung für kleine Flügel
+  {
+   const pts = runs.flatMap(r => r.panes.flat()), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+   let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const mx = (x1 - x0) * .1, my = (y1 - y0) * .1;
+   x0 = Math.max(0, Math.floor(x0 - mx)); y0 = Math.max(0, Math.floor(y0 - my)); x1 = Math.min(src.width, Math.ceil(x1 + mx)); y1 = Math.min(src.height, Math.ceil(y1 + my));
+   if ((x1 - x0) * (y1 - y0) < .7 * src.width * src.height && x1 - x0 > 50 && y1 - y0 > 50) {
+    const cc = document.createElement('canvas'); cc.width = x1 - x0; cc.height = y1 - y0; cc.getContext('2d', {willReadFrequently: true}).drawImage(src, -x0, -y0);
+    const ex = (extra || []).map(q => q.map(([x, y]) => [x - x0, y - y0]));
+    for (const md of [640, 900]) { const r = await detectAt(cv, cc, ex, md); if (r && r.panes.length) { r.panes = r.panes.map(q => q.map(([x, y]) => [x + x0, y + y0])); runs.push(r); } }
+   }
+  }
+  const f = Math.min(1, 320 / Math.max(src.width, src.height)), GW = Math.ceil(src.width * f) + 1, GH = Math.ceil(src.height * f) + 1;
+  const all = [];
+  runs.forEach((r, ri) => r.panes.forEach((q, j) => all.push({q, ri, sc: r.sc[j], m: new Set(qmask(q.map(([x, y]) => [x * f, y * f]), GW, GH))})));
+  const iou = (a, b) => { const i = inter(a.m, b.m); return i / (a.m.size + b.m.size - i || 1); };
+  for (const c of all) { const v = new Set([c.ri]); for (const o of all) if (o.ri !== c.ri && iou(c, o) > .6) v.add(o.ri); c.v = v.size; c.a = c.m.size; }
+  const need = runs.length >= 3 ? 2 : 1, sel = [];
+  for (const c of all.filter(c => c.v >= need && c.a > 0).sort((p, q) => q.v - p.v || q.sc * q.a ** .3 - p.sc * p.a ** .3))
+   if (sel.every(o => inter(c.m, o.m) < .15 * Math.min(c.a, o.a))) sel.push(c);
+  alignRows(sel);
+  const ctr = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
+  sel.sort((a, b) => { const A = ctr(a.q), B = ctr(b.q), hh = Math.min(...a.q.map(p => p[1])) - Math.max(...a.q.map(p => p[1])); return Math.abs(A[1] - B[1]) < Math.abs(hh) * .5 ? A[0] - B[0] : A[1] - B[1]; });
+  return sel.length ? sel.map(c => c.q) : null;
  }
  async function detectAt(cv, src, extra, md) {
   const k = Math.min(1, md / Math.max(src.width, src.height)), W = Math.round(src.width * k), H = Math.round(src.height * k);
@@ -379,7 +427,7 @@
   // deutlich dunkler als die übrigen Scheiben -> Wand/Rahmen, kein Glas
   const lum = c => { let t = 0, n = 0; for (const i of c.mask) { t += .299 * rgb[i * 3] + .587 * rgb[i * 3 + 1] + .114 * rgb[i * 3 + 2]; n++; } return n ? t / n : 0; };
   const Ls = sel.map(lum), Lmax = Math.max(...Ls); sel = sel.filter((c, i) => Ls[i] >= .3 * Lmax);
-  return {q: sel.reduce((t, c) => t + c.sc * c.a, 0) / (W * H), panes: sel.map(c => c.q.map(([x, y]) => [x / k, y / k]))};
+  return {q: sel.reduce((t, c) => t + c.sc * c.a, 0) / (W * H), sc: sel.map(c => c.sc), panes: sel.map(c => c.q.map(([x, y]) => [x / k, y / k]))};
  }
  window.FensterKI = {detect, warm: () => session().catch(() => null)};
 })();

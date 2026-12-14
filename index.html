@@ -1087,7 +1087,7 @@ async function setWindowImage(img) {
  const c = document.createElement('canvas'); c.width = winCv.width; c.height = winCv.height; c.getContext('2d', {willReadFrequently: true}).drawImage(img, 0, 0, c.width, c.height);
  S.win = c; S.photo = true; fgReset(null); S.panes = []; setEdit(false); setFgMode(false);
  hint('Fenster wird erkannt …'); renderStudio();
- let panes = null;
+ let panes = null, kiFail = '';
  try {
   const cv = await loadCV('vendor/opencv.js'), po = cvPanes(cv, c) || [];
   let ph = []; try { ph = cvHoughPanes(cv, c) || []; } catch (e) { console.warn('Hough', e); }
@@ -1097,16 +1097,17 @@ async function setWindowImage(img) {
   panes = ph.length >= 2 && (po.length ? sum(po) < .35 * sum(ph) : even) ? ph : po;
   // KI-Erkennung (Fensterbereich per Segmentierung + Rahmenstreben); klassische Ergebnisse dienen als zusätzliche Kandidaten
   try {
-   hint('KI analysiert das Fenster …');
-   await loadKI(); const kp = await FensterKI.detect(cv, c, [...po, ...ph]);
-   if (kp && kp.length) panes = kp;
+   hint('KI analysiert das Fenster … (dauert ca. 10–20 Sekunden)');
+   let kp = null;
+   for (let t = 0; t < 2 && !kp; t++) try { await loadKI(); kp = await FensterKI.detect(cv, c, [...po, ...ph]) || []; } catch (e) { console.warn('KI', e); kiFail = String(e && e.message || e).slice(0, 60); }
+   if (kp && kp.length) { panes = kp; kiFail = ''; }
   } catch (e) { console.warn('KI', e); }
  } catch (e) { console.warn('OpenCV', e); }
  if (!panes || !panes.length) panes = gridPanes(detectWindow(c));
  S.panes = panes; S.frame = frameColor(c, panes);
  const nFg = autoForeground();
  panesChanged();
- hint(`${panes.length} ${panes.length === 1 ? 'Glasscheibe' : 'Glasscheiben'} erkannt.${nFg ? ' Gegenstände vor dem Fenster bleiben vorne.' : ''} Steht etwas vor dem Glas, tippen Sie auf „Gegenstand vorne“. Fehlt eine Scheibe, tippen Sie auf das Glas – über „Ecken anpassen“ korrigieren oder entfernen Sie Plissees.`);
+ hint(`${panes.length} ${panes.length === 1 ? 'Glasscheibe' : 'Glasscheiben'} erkannt.${nFg ? ' Gegenstände vor dem Fenster bleiben vorne.' : ''} Steht etwas vor dem Glas, tippen Sie auf „Gegenstand vorne“. Fehlt eine Scheibe, tippen Sie auf das Glas – über „Ecken anpassen“ korrigieren oder entfernen Sie Plissees.${kiFail ? ' (Einfache Erkennung – KI nicht verfügbar: ' + kiFail + ')' : ''}`);
  dropIn();
 }
 // Scheibenerkennung über lange gerade Kanten (Hough-Linien): robust bei Perspektive und Aussicht hinter dem Glas
@@ -1377,7 +1378,7 @@ function detectWindow(src) {
 
 // Fensterscheiben-Erkennung mit OpenCV.js: geschlossene Vierecke (Scheiben) finden und als Gruppe zurückgeben
 let cvReady = null;
-let kiReady = null; const KI_VER = '4';
+let kiReady = null; const KI_VER = '6';
 function loadKI() {
  if (!kiReady) kiReady = new Promise((res, rej) => { if (window.FensterKI) return res(); const s = document.createElement('script'); s.src = 'assets/fenster-ki.js?v=' + KI_VER; s.onload = () => res(); s.onerror = e => { kiReady = null; rej(e); }; document.head.appendChild(s); });
  return kiReady;
