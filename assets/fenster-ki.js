@@ -20,7 +20,10 @@
   return ortP;
  }
  function session() {
-  if (!sessP) sessP = loadOrt().then(o => o.InferenceSession.create('vendor/ort/fenster-ade20k.onnx', {executionProviders: ['wasm']})).catch(e => { sessP = null; throw e; });
+  // Modell als .onnx laden; wo nur Textdateien ausgeliefert werden, als Base64-Text
+  const model = async () => { try { const r = await fetch('vendor/ort/fenster-ade20k.onnx'); if (r.ok) return new Uint8Array(await r.arrayBuffer()); } catch (e) { /* weiter */ }
+   const t = (await (await fetch('vendor/ort/fenster-ade20k.onnx.b64.txt')).text()).trim(), b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  if (!sessP) sessP = Promise.all([loadOrt(), model()]).then(([o, m]) => o.InferenceSession.create(m, {executionProviders: ['wasm']})).catch(e => { sessP = null; throw e; });
   return sessP;
  }
  // Segmentierung: Klassen-Index je Pixel (W×H)
