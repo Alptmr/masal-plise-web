@@ -370,6 +370,67 @@
    }
   });
  }
+ // Reihen vervollständigen: zwischen zwei Rahmenstreben einer Reihe liegt ohne Plissee meist ein übersehener Flügel
+ function gridFill(src, sel, f, GW, GH, RS) {
+  if (sel.length < 2) return;
+  const k = Math.min(1, 900 / Math.max(src.width, src.height)), W = Math.round(src.width * k), H = Math.round(src.height * k);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(src, 0, 0, W, H);
+  const P = g.getImageData(0, 0, W, H).data, px = (x, y) => { const i = (Math.min(H - 1, Math.max(0, y | 0)) * W + Math.min(W - 1, Math.max(0, x | 0))) * 4; return [P[i], P[i + 1], P[i + 2]]; };
+  const Q = sel.map(c => c.q.map(([x, y]) => [x * k, y * k]));
+  // Rahmenfarbe: schmaler Ring direkt außerhalb der Scheiben
+  const ring = [[], [], []];
+  for (const q of Q) { const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+   for (let e = 0; e < 4; e++) { const a = q[e], b = q[(e + 1) % 4]; for (let t = .2; t <= .8; t += .05) { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1;
+    for (const o of [5, 7]) { const v = px(x + dx / d * o, y + dy / d * o); for (let j = 0; j < 3; j++) ring[j].push(v[j]); } } } }
+  const med = a => a.sort((p, q) => p - q)[a.length >> 1], fc = ring.map(med);
+  const isF = v => Math.hypot(v[0] - fc[0], v[1] - fc[1], v[2] - fc[2]) < 34;
+  const yAt = (a, b, x) => a[1] + (b[1] - a[1]) * (x - a[0]) / ((b[0] - a[0]) || 1);
+  const xs = Q.flat().map(p => p[0]); let XL = Math.min(...xs), XR = Math.max(...xs);
+  if (XL < .03 * W) XL = 0; if (XR > .97 * W) XR = W - 1;
+  // Reihen bilden
+  const rows = [];
+  Q.forEach((q, i) => { const t = Math.min(q[0][1], q[1][1]), b = Math.max(q[2][1], q[3][1]); const r = rows.find(r => Math.min(b, r.b) - Math.max(t, r.t) > .5 * Math.min(b - t, r.b - r.t)); if (r) { r.ids.push(i); r.t = Math.min(r.t, t); r.b = Math.max(r.b, b); } else rows.push({ids: [i], t, b}); });
+  const add = [];
+  for (const r of rows) {
+   const qs = r.ids.map(i => Q[i]);
+   // Ober-/Unterkante als Gerade durch die Ecken der Reihe
+   const fit = pts => { const n = pts.length, mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n; let sxx = 0, sxy = 0; for (const p of pts) { sxx += (p[0] - mx) ** 2; sxy += (p[0] - mx) * (p[1] - my); } const m = sxx > 1 ? sxy / sxx : 0; return x => my + m * (x - mx); };
+   const top = fit(qs.flatMap(q => [q[0], q[1]])), bot = fit(qs.flatMap(q => [q[3], q[2]]));
+   const hMed = med(qs.map(q => (q[3][1] - q[0][1] + q[2][1] - q[1][1]) / 2)); if (hMed < 12) continue;
+   const cov = x => qs.some(q => { const ym = (top(x) + bot(x)) / 2; const xl = q[0][0] + (q[3][0] - q[0][0]) * ((ym - q[0][1]) / ((q[3][1] - q[0][1]) || 1)), xr = q[1][0] + (q[2][0] - q[1][0]) * ((ym - q[1][1]) / ((q[2][1] - q[1][1]) || 1)); return x >= xl - 2 && x <= xr + 2; });
+   const bar = [];
+   for (let x = Math.round(XL); x <= Math.round(XR); x++) { const t = top(x), b = bot(x); let n = 0, fr = 0; for (let y = t + (b - t) * .1; y < b - (b - t) * .1; y += 2) { n++; if (isF(px(x, y))) fr++; } bar.push(n ? fr / n > .85 : true); }
+   // freie Abschnitte zwischen Streben
+   let x = 0; const N = bar.length, minW = Math.max(8, .25 * hMed);
+   while (x < N) {
+    if (bar[x]) { x++; continue; }
+    let e = x; while (e < N && !bar[e]) e++;
+    let xa = XL + x, xb = XL + e - 1;
+    // Flügelrahmen (andere Farbe als der Blendrahmen): Ende an durchgehende senkrechte Kante nahe dem Rand legen
+    const lumv = v => .299 * v[0] + .587 * v[1] + .114 * v[2];
+    const vfrac = u => { let m = 0, cnt = 0; for (let y = top(u) + (bot(u) - top(u)) * .05; y < bot(u) - (bot(u) - top(u)) * .05; y += 2) { cnt++; if (Math.abs(lumv(px(u + 2, y)) - lumv(px(u - 2, y))) > 22) m++; } return cnt ? m / cnt : 0; };
+    { const w0 = xb - xa; let best = 0, bu = -1; for (let u = xa + 2; u < xa + w0 * .3; u++) { const v = vfrac(u); if (v > best) { best = v; bu = u; } } if (best > .8) xa = bu + 2;
+      best = 0; bu = -1; for (let u = xb - 2; u > xb - w0 * .3; u--) { const v = vfrac(u); if (v > best) { best = v; bu = u; } } if (best > .8) xb = bu - 2; }
+    const w = xb - xa;
+    let c = 0; for (let u = xa; u <= xb; u++) if (cov(u)) c++;
+    if (w >= minW && c < .2 * (w + 1)) {
+     const q = [[xa, top(xa)], [xb, top(xb)], [xb, bot(xb)], [xa, bot(xa)]];
+     // Glas, nicht Wand: Inhalt muss heller oder bunter als der Rahmen sein
+     let fr = 0, n = 0; for (let u = xa; u <= xb; u += 2) for (let y = top(u) + 3; y < bot(u) - 3; y += 3) { n++; if (isF(px(u, y))) fr++; }
+     const wMax = Math.max(...Q.map(q => Math.max(q[1][0], q[2][0]) - Math.min(q[0][0], q[3][0])));
+     // keine durchgehende senkrechte Kante im Inneren (Wand/Rahmenkante statt Glas)
+     const lum = v => .299 * v[0] + .587 * v[1] + .114 * v[2]; let vEdge = false;
+     for (let u = xa + Math.max(3, w * .12); u <= xb - Math.max(3, w * .12) && !vEdge; u++) { let m = 0, cnt = 0; for (let y = top(u) + 3; y < bot(u) - 3; y += 2) { cnt++; if (Math.abs(lum(px(u + 2, y)) - lum(px(u - 2, y))) > 22) m++; } if (cnt && m / cnt > .92) vEdge = true; }
+     // laut Segmentierung Glas/Außenbereich (keine Wand)
+     let gl = 0, km = [];
+     for (const R of RS) { if (!R.K || R.k == null) continue; const kq = q.map(([x, y]) => [x / k * R.k, y / k * R.k]), mm = qmask(kq, R.W, R.H); let g2 = 0; for (const i of mm) g2 += R.K[i]; if (mm.length && (!km.length || g2 / mm.length > gl / km.length)) { gl = g2; km = mm; } }
+     if (n && fr / n < .5 && w <= 1.5 * wMax && km.length && !vEdge && (gl / km.length > .55 || ((XL + x <= 1 || XL + e - 1 >= W - 2) && fr / n < .2))) add.push(q);
+    }
+    x = e;
+   }
+  }
+  for (const q of add) { const qq = q.map(([x, y]) => [x / k, y / k]), m = new Set(qmask(qq.map(([x, y]) => [x * f, y * f]), GW, GH)); if (m.size && sel.every(o => inter(m, o.m) < .15 * m.size)) sel.push({q: qq, sc: .5, v: 0, m}); }
+ }
  // Hauptfunktion: liefert Scheiben (Vierecke im Koordinatensystem von src) oder null
  async function detect(cv, src, extra) {
   // mehrere Auflösungen, Ergebnis per Abstimmung: stabil gegen Bildgröße/Zuschnitt, findet auch kleine Flügel
@@ -396,6 +457,7 @@
   for (const c of all.filter(c => c.v >= need && c.a > 0).sort((p, q) => q.v - p.v || q.sc * q.a ** .3 - p.sc * p.a ** .3))
    if (sel.every(o => inter(c.m, o.m) < .15 * Math.min(c.a, o.a))) sel.push(c);
   alignRows(sel);
+  try { gridFill(src, sel, f, GW, GH, runs); } catch (e) { console.warn('gridFill', e); }
   const ctr = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
   sel.sort((a, b) => { const A = ctr(a.q), B = ctr(b.q), hh = Math.min(...a.q.map(p => p[1])) - Math.max(...a.q.map(p => p[1])); return Math.abs(A[1] - B[1]) < Math.abs(hh) * .5 ? A[0] - B[0] : A[1] - B[1]; });
   return sel.length ? sel.map(c => c.q) : null;
@@ -427,7 +489,7 @@
   // deutlich dunkler als die übrigen Scheiben -> Wand/Rahmen, kein Glas
   const lum = c => { let t = 0, n = 0; for (const i of c.mask) { t += .299 * rgb[i * 3] + .587 * rgb[i * 3 + 1] + .114 * rgb[i * 3 + 2]; n++; } return n ? t / n : 0; };
   const Ls = sel.map(lum), Lmax = Math.max(...Ls); sel = sel.filter((c, i) => Ls[i] >= .3 * Lmax);
-  return {q: sel.reduce((t, c) => t + c.sc * c.a, 0) / (W * H), sc: sel.map(c => c.sc), panes: sel.map(c => c.q.map(([x, y]) => [x / k, y / k]))};
+  return {K, W, H, k, q: sel.reduce((t, c) => t + c.sc * c.a, 0) / (W * H), sc: sel.map(c => c.sc), panes: sel.map(c => c.q.map(([x, y]) => [x / k, y / k]))};
  }
  window.FensterKI = {detect, warm: () => session().catch(() => null)};
 })();
