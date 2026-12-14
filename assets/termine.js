@@ -6,6 +6,8 @@ export const CFG = {
  days: 14,                 // so weit im Voraus werden Termine angeboten
  hours: {1: [8, 18], 2: [8, 18], 3: [8, 18], 4: [8, 18], 5: [8, 18], 6: [9, 14]}, // Mo–Sa, So frei
  aufmassMin: 45,           // Dauer Aufmaß vor Ort
+ windowMin: 120,           // Kunde bekommt ein Zeitfenster (z. B. 08:00–10:00), Anruf 30 Min. vor Ankunft
+ nearGapMin: 60,           // „direkt davor/danach“: höchstens so viel Leerlauf zum Nachbartermin
  videoMin: 15,             // Dauer Video-Aufmaß
  nearKm: 20,               // „in der Nähe“: bis zu dieser Entfernung zu einem bestehenden Termin
  kmh: 45,                  // Durchschnittstempo für die Fahrzeit
@@ -46,21 +48,19 @@ export function suggest({events, plzMap, plz, type, today}) {
    for (let s = open; s + CFG.videoMin <= close; s += 15) if (free(s, s + CFG.videoMin, strict)) slots.push(s);
    if (slots.length) out.push({day, slots: thin(slots, 8), tag: null});
   } else {
-   const D = CFG.aufmassMin, slots = new Set();
-   let near = null;
-   for (const e of ev) {
-    const k = e.plz ? km(plzMap, e.plz, plz) : null;
-    if (k == null || k > CFG.nearKm) continue;
-    near = near == null ? k : Math.min(near, k);
-    const t = drive(k), own = ev.filter(x => x !== e).map(x => [x.start - drive(null), x.end + drive(null)]).concat([[e.start, e.end]]);
-    const after = round15(e.end + t), before = e.start - t - D - ((e.start - t - D) % 15);
-    if (free(after, after + D, own)) slots.add(after);
-    if (free(before, before + D, own)) slots.add(before);
-   }
-   if (slots.size) out.push({day, slots: [...slots].sort((a, b) => a - b), tag: 'near', km: near});
-   else if (!ev.length) { // ganz freier Tag: Anfahrt vom Lager
-    const t = drive(km(plzMap, CFG.home, plz)), s0 = round15(open + t);
-    out.push({day, slots: [s0, round15(s0 + 120), round15(s0 + 300)].filter(s => s + D <= close), tag: 'free'});
+   const D = CFG.aufmassMin, W = CFG.windowMin, wins = [];
+   for (let w = open; w + W <= close; w += W) wins.push(w);
+   // Besuch (45 Min.) irgendwo im Fenster möglich? cond(s) = zusätzliche Bedingung
+   const fits = (w, cond, list) => { for (let s = w; s + D <= w + W; s += 15) if (free(s, s + D, list) && cond(s)) return true; return false; };
+   const near = ev.map(e => ({e, k: e.plz ? km(plzMap, e.plz, plz) : null})).filter(x => x.k != null && x.k <= CFG.nearKm);
+   if (near.length) {
+    const nk = Math.min(...near.map(x => x.k)), list = ev.map(x => [x.start, x.end]);
+    const ok = wins.filter(w => fits(w, s => near.some(({e, k}) => { const t = drive(k); return (s >= e.end + t && s - e.end - t <= CFG.nearGapMin) || (s + D + t <= e.start && e.start - s - D - t <= CFG.nearGapMin); })
+     && ev.every(x => s >= x.end + drive(x.plz ? km(plzMap, x.plz, plz) : null) || s + D + drive(x.plz ? km(plzMap, x.plz, plz) : null) <= x.start), list));
+    if (ok.length) out.push({day, slots: ok, tag: 'near', km: nk, len: W});
+   } else if (!ev.length) { // ganz freier Tag: Anfahrt vom Lager
+    const t = drive(km(plzMap, CFG.home, plz)), ok = wins.filter(w => fits(w, s => s >= open + t, []));
+    if (ok.length) out.push({day, slots: ok, tag: 'free', len: W});
    }
   }
  }

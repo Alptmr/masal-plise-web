@@ -16,9 +16,9 @@ export async function onRequestPost({request, env}) {
   const list = suggest({events, plzMap, plz: plz || CFG.home, type, today: todayBerlin()});
   if (!isOffered(list, day, start)) return Response.json({error: 'Dieser Termin ist leider nicht mehr frei.', days: list}, {status: 409});
   const name = clean(b.name), addr = type === 'aufmass' ? `${clean(b.street)}, ${plz} ${clean(b.city)}` : '';
-  const id = await insertEvent(env, {day, start, dur: type === 'video' ? CFG.videoMin : CFG.aufmassMin,
-   summary: `${type === 'video' ? 'Video-Aufmaß' : 'Aufmaß'} – ${name}`, location: addr,
-   description: `Telefon: ${clean(b.phone)}\nE-Mail: ${clean(b.email)}\n${clean(b.note, 1000)}\n\nGebucht über die Website.`});
+  const id = await insertEvent(env, {day, start, dur: type === 'video' ? CFG.videoMin : CFG.windowMin,
+   summary: `${type === 'video' ? 'Video-Aufmaß' : 'Aufmaß (Zeitfenster)'} – ${name}`, location: addr,
+   description: `${type === 'video' ? '' : 'Kunde ca. 30 Min. vor Ankunft anrufen!\n'}Telefon: ${clean(b.phone)}\nE-Mail: ${clean(b.email)}\n${clean(b.note, 1000)}\n\nGebucht über die Website.`});
   return Response.json({ok: true, id});
  } catch (e) {
   return Response.json({error: String(e.message || e)}, {status: 502});

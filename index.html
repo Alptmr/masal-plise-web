@@ -1934,14 +1934,16 @@ async function loadSlots() {
 }
 function drawTerm() {
  const L = TERM.list; $('#kTermDemo').hidden = !TERM.demo;
- $('#kTermN').textContent = !L.length ? 'Zurzeit sind keine Termine frei – wir melden uns mit einem Vorschlag.' : TERM.type === 'aufmass' ? 'An Tagen mit „in Ihrer Nähe“ sind wir ohnehin in Ihrer Gegend. Wählen Sie Tag und Uhrzeit:' : 'Wählen Sie Tag und Uhrzeit für den Videoanruf (ca. 15 Minuten, per WhatsApp):';
+ $('#kTermN').textContent = !L.length ? 'Zurzeit sind keine Termine frei – wir melden uns mit einem Vorschlag.' : TERM.type === 'aufmass' ? 'Wählen Sie einen Tag und ein Zeitfenster. An Tagen mit „in Ihrer Nähe“ sind wir ohnehin in Ihrer Gegend. Wir rufen Sie ca. 30 Minuten vor unserer Ankunft an.' : 'Wählen Sie Tag und Uhrzeit für den Videoanruf (ca. 15 Minuten, per WhatsApp):';
  $('#kDays').innerHTML = L.map(d => `<button type="button" data-d="${d.day}" aria-pressed="${d.day === TERM.day}">${dayName(d.day)}<b>${dayNum(d.day)}</b>${d.tag === 'near' ? '<small>in Ihrer Nähe</small>' : ''}</button>`).join('');
  const D = L.find(d => d.day === TERM.day);
- $('#kSlots').innerHTML = D ? D.slots.map(m => `<button type="button" data-m="${m}" aria-pressed="${TERM.slot === m}">${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} Uhr</button>`).join('') : '';
+ $('#kSlots').innerHTML = D ? D.slots.map(m => `<button type="button" data-m="${m}" aria-pressed="${TERM.slot === m}">${tLabel(m, D)}</button>`).join('') : '';
 }
 $('#kDays').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; TERM.day = b.dataset.d; TERM.slot = null; drawTerm(); });
 $('#kSlots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; TERM.slot = +b.dataset.m; $('#kTermBox').classList.remove('bad'); drawTerm(); });
-const termText = () => TERM.type && TERM.slot != null ? `${TERM.type === 'aufmass' ? 'Aufmaß-Termin' : 'Videoanruf'}: ${dayName(TERM.day)} ${dayNum(TERM.day)}${TERM.day.slice(0, 4)}, ${String(Math.floor(TERM.slot / 60)).padStart(2, '0')}:${String(TERM.slot % 60).padStart(2, '0')} Uhr${TERM.demo ? ' (Wunschtermin)' : ''}` : '';
+const tHM = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const tLabel = (m, d) => d && d.len ? `${tHM(m)}–${tHM(m + d.len)} Uhr` : `${tHM(m)} Uhr`;
+const termText = () => TERM.type && TERM.slot != null ? `${TERM.type === 'aufmass' ? 'Aufmaß-Termin' : 'Videoanruf'}: ${dayName(TERM.day)} ${dayNum(TERM.day)}${TERM.day.slice(0, 4)}, ${tLabel(TERM.slot, TERM.list.find(d => d.day === TERM.day))}${TERM.type === 'aufmass' ? ' (Anruf ca. 30 Min. vor Ankunft)' : ''}${TERM.demo ? ' – Wunschtermin' : ''}` : '';
 // ---------- Kasse ----------
 function renderKasse() {
  const tot = cart.reduce((a, it) => a + (it.unit || 0) * it.q, 0);

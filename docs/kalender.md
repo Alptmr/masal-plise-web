@@ -23,5 +23,5 @@ tragen sie automatisch ein. Termine ohne PLZ blockieren nur ihre Zeit.
 
 ## Einstellungen
 
-In `assets/termine.js` (`CFG`): Arbeitszeiten, Dauer Aufmaß (45 min) und Videoanruf (15 min),
+In `assets/termine.js` (`CFG`): Arbeitszeiten, Zeitfenster für Kunden (2 Std., Anruf 30 Min. vorher), Dauer Aufmaß (45 min) und Videoanruf (15 min),
 Umkreis (20 km), Durchschnittstempo, Puffer, Abfahrtsort (Lager Herne, 44651).
